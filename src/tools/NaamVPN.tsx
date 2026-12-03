@@ -200,17 +200,46 @@ export default function NaamVPN() {
 
   return (
     <div className="space-y-12">
-      {/* Présentation */}
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-brand-dark to-brand p-6 text-white md:p-10">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/naamvpn-logo.png" alt="NaamVPN" className="h-12 w-auto drop-shadow md:h-16" />
-        <h2 className="mt-4 text-2xl font-extrabold md:text-4xl">Votre VPN privé, sur votre propre serveur.</h2>
-        <p className="mt-3 max-w-2xl text-white/85">Sécurisez votre connexion, cachez votre adresse IP et naviguez en privé, même sur un Wi-Fi public. Le mode furtif aide à retrouver Internet là où les réseaux bloquent les VPN. Mise en place en quelques minutes, sans abonnement.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#creer-vpn" className="rounded-xl bg-accent px-5 py-3 font-bold text-white shadow-lg hover:brightness-110">Créer mon VPN ↓</a>
-          <a href="#vpn-etapes" className="rounded-xl border border-white/50 px-5 py-3 font-semibold hover:bg-white/10">Comment ça marche</a>
+      {/* Présentation — thème sombre, anneau de connexion vert */}
+      <section className="overflow-hidden rounded-2xl p-6 md:p-10" style={{ background: "radial-gradient(1200px 500px at 80% -10%, #0b3b6f 0%, #04101f 55%, #020a14 100%)" }}>
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <div className="text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/naamvpn-logo.png" alt="NaamVPN" className="h-12 w-auto drop-shadow md:h-14" />
+            <h2 className="mt-5 text-3xl font-extrabold leading-tight md:text-4xl">Votre VPN privé, <span className="text-[#19c37d]">sur votre propre serveur.</span></h2>
+            <p className="mt-3 max-w-xl text-white/80">Sécurisez votre connexion, cachez votre adresse IP et naviguez en privé en quelques minutes. Le mode furtif aide à retrouver Internet là où les réseaux bloquent les VPN.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#creer-vpn" className="rounded-xl bg-[#19c37d] px-6 py-3 font-bold text-[#04101f] shadow-lg hover:brightness-110">Créer mon VPN ↓</a>
+              <a href="#vpn-etapes" className="rounded-xl border border-white/30 px-6 py-3 font-semibold text-white hover:bg-white/10">Comment ça marche</a>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {[["💻", "Windows"], ["🍎", "Mac"], ["🤖", "Android"], ["📱", "iPhone"]].map(([i, t]) => (
+                <span key={t} className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-white/90">{i} {t}</span>
+              ))}
+            </div>
+            <p className="mt-4 text-xs text-white/60">Gratuit · Sans inscription · Sans carte bancaire · Clés créées dans votre navigateur</p>
+          </div>
+          {/* Maquette de l'application : anneau « Connecté » vert */}
+          <div className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#0a1726] shadow-2xl">
+            <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
+              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" /><span className="h-3 w-3 rounded-full bg-[#febc2e]" /><span className="h-3 w-3 rounded-full bg-[#28c840]" />
+              <span className="ml-2 text-xs text-white/60">NaamVPN</span>
+            </div>
+            <div className="flex items-center justify-between px-4 py-2 text-xs text-white/60"><span>🛡️ VPN</span><span>📍 Serveurs</span><span>⚙️ Réglages</span></div>
+            <div className="flex flex-col items-center px-6 py-8">
+              <div className="grid h-44 w-44 place-items-center rounded-full" style={{ background: "conic-gradient(#19c37d 0deg 320deg, rgba(255,255,255,.08) 320deg 360deg)" }}>
+                <div className="grid h-[9.5rem] w-[9.5rem] place-items-center rounded-full bg-[#0a1726]">
+                  <div className="text-center"><p className="text-lg font-extrabold text-white">Connecté</p><p className="mt-1 text-[11px] text-[#19c37d]">en sécurité</p></div>
+                </div>
+              </div>
+              <p className="mt-5 text-sm text-white/80">📍 Serveur : <b className="text-white">votre pays au choix</b></p>
+              <button className="mt-3 rounded-lg border border-white/20 px-5 py-2 text-sm text-white/80">Déconnecter</button>
+              <div className="mt-4 flex w-full justify-between border-t border-white/10 pt-3 text-[11px] text-white/50">
+                <span>IP masquée : •••.•••.•••</span><span>Durée : 00:00:50</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <p className="mt-4 text-xs text-white/70">Gratuit · Sans inscription · Clés créées dans votre navigateur</p>
       </section>
 
       <section>
