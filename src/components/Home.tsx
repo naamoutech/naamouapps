@@ -123,7 +123,7 @@ const BUBBLES: [string, string, number, number, number][] = [
 ];
 function HeroBanner() {
   return (
-    <div className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size" }}>
+    <div className="relative mx-auto mt-6 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
       {/* Écran du téléphone */}
@@ -154,20 +154,19 @@ export default function Home() {
   return (
     <>
       {/* En-tête */}
-      <section className="relative overflow-hidden rounded-3xl bg-brand px-6 py-14 text-center text-white md:py-20">
+      <section className="relative overflow-hidden rounded-3xl bg-brand px-3 py-10 text-center text-white sm:px-5 md:py-12">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-icon.png" alt="NaamouApps" width={96} height={96} className="relative mx-auto mb-6 h-24 w-24 drop-shadow-xl" />
         <h1 className="relative mx-auto max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">Plusieurs applis, une solution pour chaque problème.</h1>
-        <p className="relative mx-auto mt-4 max-w-2xl text-lg text-white/85">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
-        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+        <HeroBanner />
+        <div className="relative mt-6 flex flex-wrap justify-center gap-3">
           <a href="#solutions" className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
           <Link href="/pro/" className="rounded-xl border border-white/40 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
         </div>
-        <div className="relative z-10 mx-auto mt-10 max-w-xl">
+        <p className="relative mx-auto mt-8 max-w-2xl text-lg text-white/85">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
+        <div className="relative z-10 mx-auto mt-6 max-w-xl">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Vous cherchez quelque chose de précis ? Ex. : facture, PDF, logo…"
-            className="w-full rounded-xl border-0 px-5 py-4 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
+            className="w-full rounded-xl border-0 bg-white px-5 py-4 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
           {q && (
             <div className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl bg-white text-left text-ink shadow-xl">
               {results.length ? results.slice(0, 6).map((t) => (
@@ -178,7 +177,6 @@ export default function Home() {
             </div>
           )}
         </div>
-        <HeroBanner />
       </section>
 
       {/* Chiffres clés */}
