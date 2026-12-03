@@ -123,7 +123,7 @@ const BUBBLES: [string, string, number, number, number][] = [
 ];
 function HeroBanner() {
   return (
-    <div className="relative mx-auto mt-6 max-w-[1600px] overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size" }}>
+    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(92%, calc((100svh - 4.2rem - 262px) * 3))" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
       {/* Écran du téléphone */}
@@ -156,20 +156,19 @@ export default function Home() {
 
   return (
     <>
-      {/* En-tête */}
-      <section className="relative -mt-8 mx-[calc(50%-50vw)] overflow-hidden bg-brand px-3 py-10 text-center text-white sm:px-6 md:py-12">
+      {/* En-tête : tout tient dans l'écran, l'image occupe l'essentiel du fond bleu */}
+      <section className="relative -mt-8 mx-[calc(50%-50vw)] flex min-h-[calc(100svh-4.2rem)] flex-col justify-center overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
-        <h1 className="relative mx-auto max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">Plusieurs applis, une solution pour chaque problème.</h1>
+        <h1 className="relative mx-auto text-3xl font-extrabold leading-tight md:text-4xl xl:text-[2.75rem]">Plusieurs applis, une solution pour chaque problème.</h1>
+        <p className="relative mx-auto mt-2 max-w-5xl text-base text-white/90 md:text-lg">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
         <HeroBanner />
-        <div className="relative mt-6 flex flex-wrap justify-center gap-3">
+        <div className="relative mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
           <a href="#solutions" className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
-          <Link href="/pro/" className="rounded-xl border border-white/40 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
-        </div>
-        <p className="relative mx-auto mt-8 max-w-2xl text-lg text-white/85">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
-        <div className="relative z-10 mx-auto mt-6 max-w-xl">
+          <Link href="/pro/" className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
+        <div className="relative z-10 w-full sm:w-96">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Vous cherchez quelque chose de précis ? Ex. : facture, PDF, logo…"
-            className="w-full rounded-xl border-0 bg-white px-5 py-4 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
+            className="w-full rounded-xl border-0 bg-white px-5 py-3 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
           {q && (
             <div className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl bg-white text-left text-ink shadow-xl">
               {results.length ? results.slice(0, 6).map((t) => (
@@ -179,6 +178,7 @@ export default function Home() {
               )) : <p className="px-4 py-3 text-sm text-muted">Aucune solution trouvée. Parcourez les catégories ci-dessous.</p>}
             </div>
           )}
+        </div>
         </div>
       </section>
 
