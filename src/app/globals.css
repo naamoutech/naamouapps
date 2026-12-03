@@ -77,3 +77,11 @@ body {
 body.solitaire > header, body.solitaire > footer, body.solitaire .hide-solo { display: none !important; }
 body.solitaire > main { max-width: none; padding: 12px 12px 72px; }
 body.solitaire .tool-window { margin-top: 0; min-height: calc(100vh - 96px); border-radius: 14px; }
+
+/* Mise en forme des documents A4 choisie par l'utilisateur */
+.doc-fmt[data-font] * { font-family: inherit !important; }
+.doc-fmt[data-lh] p, .doc-fmt[data-lh] li, .doc-fmt[data-lh] div, .doc-fmt[data-lh] td { line-height: inherit !important; }
+.doc-fmt[data-align="left"] p { text-align: left !important; }
+.doc-fmt[data-align="justify"] p { text-align: justify !important; }
+.doc-fmt[data-align="center"] p { text-align: center !important; }
+.doc-fmt[data-align="right"] p { text-align: right !important; }

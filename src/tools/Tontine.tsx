@@ -6,7 +6,7 @@ import { MONEYS, moneyLabel, moneyWords } from "@/lib/africa";
 import QRCode from "qrcode";
 import Scanner from "./tontine/Scanner";
 
-interface Collector { name: string; phones: string; zone: string; currency: string; commissionDays: number; note: string }
+interface Collector { name: string; phones: string; zone: string; currency: string; commissionDays: number; note: string; cardColor?: string }
 interface Client { id: string; num: number; name: string; phone: string; mise: number; created: string }
 interface Card { clientId: string; month: string; days: Record<number, string>; avances: { date: string; amount: number }[]; closed?: string }
 interface Store { collector: Collector; clients: Client[]; cards: Card[] }
@@ -54,7 +54,7 @@ function cardSvg(st: Store, client: Client, card: Card) {
   const line = (label: string, value: string, x: number, y: number, w: number) =>
     `<text x="${x}" y="${y}" font-size="21" font-weight="700" fill="#0f172a">${label}</text><text x="${x + 8 + label.length * 11}" y="${y - 2}" font-size="21" fill="#1e3a8a" font-family="'Comic Sans MS', 'Segoe Print', cursive">${esc(value)}</text><line x1="${x + label.length * 11}" y1="${y + 4}" x2="${w}" y2="${y + 4}" stroke="#0f172a" stroke-dasharray="2 4"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">
-  <rect width="${W}" height="${H}" rx="18" fill="#bfe3f5"/><rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="14" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <rect width="${W}" height="${H}" rx="18" fill="${st.collector.cardColor || "#bfe3f5"}"/><rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="14" fill="none" stroke="#0f172a" stroke-width="2"/>
   <text x="${W / 2}" y="62" font-size="44" font-weight="900" text-anchor="middle" fill="#0f172a">CARTE TONTINE</text>
   ${qrSvg(cardUrl(client), 778, 22, 100)}
   <text x="${W / 2}" y="96" font-size="22" font-weight="700" text-anchor="middle" fill="#0f172a">${esc(c.name ? `${c.name} — ` : "")}Tél : ${esc(c.phones || "………………")}</text>
@@ -209,6 +209,9 @@ export default function Tontine() {
           <label><span className="label">Monnaie</span><select className="field" value={c0.currency === "FCFA" ? "XOF" : c0.currency} onChange={(e) => setSt({ ...st, collector: { ...c0, currency: e.target.value } })}>{MONEYS.filter((m) => !["USD", "CNY", "AED"].includes(m.code)).map((m) => <option key={m.code} value={m.code}>{m.flag} {m.name}</option>)}</select></label>
           <label><span className="label">Votre commission par mois (en nombre de jours de mise)</span>
             <input className="field" type="number" min={0} max={5} value={c.commissionDays} onChange={(e) => setSt({ ...st, collector: { ...c, commissionDays: Math.max(0, +e.target.value) } })} /></label>
+          <div><span className="label">Couleur des cartes</span>
+            <div className="flex flex-wrap items-center gap-2">{["#bfe3f5", "#fde68a", "#bbf7d0", "#fecaca", "#e9d5ff", "#ffffff"].map((col) => <button key={col} onClick={() => setSt({ ...st, collector: { ...c0, cardColor: col } })} className={`h-9 w-9 rounded-full border-2 ${(c0.cardColor || "#bfe3f5") === col ? "border-brand ring-2 ring-brand/30" : "border-line"}`} style={{ background: col }} aria-label={col} />)}
+              <input type="color" value={c0.cardColor || "#bfe3f5"} onChange={(e) => setSt({ ...st, collector: { ...c0, cardColor: e.target.value } })} className="h-9 w-12 rounded border border-line" /></div></div>
           <label><span className="label">Note en bas de la carte</span><input className="field" value={c.note} onChange={(e) => setSt({ ...st, collector: { ...c, note: e.target.value } })} /></label>
           <p className="md:col-span-2 text-xs text-muted">Exemple : un client verse 2 000 {c.currency} par jour pendant 31 jours = 62 000 {c.currency}. Avec 1 jour de commission, vous gardez 2 000 {c.currency} et il reçoit 60 000 {c.currency}.</p>
           <button className="btn md:col-span-2 md:w-fit" onClick={() => setTab("clients")}>Enregistrer et ajouter mes clients →</button>
