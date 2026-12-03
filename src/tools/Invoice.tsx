@@ -20,7 +20,7 @@ interface DocData {
   client: Party; lines: Line[]; vat: string; discount: string; paid: string; payMode: string;
   reason: string; note: string; status: "brouillon" | "envoyé" | "payé";
 }
-interface Settings { seller: Party; logo: string; stamp: string; color: string; counters: Record<string, number> }
+interface Settings { seller: Party; logo: string; stamp: string; color: string; counters: Record<string, number>; template?: "epure" | "classique"; payTo?: string; account?: string; terms?: string }
 
 const CURR: Record<string, string> = { GNF: "francs guinéens", XOF: "francs CFA", EUR: "euros", USD: "dollars américains", CNY: "yuans" };
 const COLORS = ["#0a4aa3", "#1e3a8a", "#111827", "#7c2d12", "#6d28d9", "#be123c"];
@@ -39,7 +39,7 @@ const words = (n: number, cur: string) => {
 const newDoc = (kind: Kind, number: string): DocData => ({
   id: uid(), kind, number, date: today(), due: kind === "DEVIS" || kind === "PROFORMA" ? plus(30) : "", currency: "GNF",
   client: { ...EMPTY_PARTY }, lines: [{ label: "", qty: "1", price: "" }], vat: "0", discount: "0", paid: "", payMode: "Espèces",
-  reason: "", note: kind === "DEVIS" || kind === "PROFORMA" ? "Offre valable jusqu'à la date indiquée." : "Merci pour votre confiance.", status: "brouillon",
+  reason: "", note: kind === "DEVIS" || kind === "PROFORMA" ? "Offre valable jusqu'à la date indiquée." : "Merci de votre confiance", status: "brouillon",
 });
 
 function Paper({ d, s }: { d: DocData; s: Settings }) {
@@ -141,6 +141,116 @@ function Paper({ d, s }: { d: DocData; s: Settings }) {
     </div>
   );
 }
+
+// Modèle « Épuré » : grand titre fin, pastilles numéro/date, tableau à en-tête noir, pied de page paiement
+function PaperEpure({ d, s }: { d: DocData; s: Settings }) {
+  const sub = d.lines.reduce((a, l) => a + num(l.qty) * num(l.price), 0);
+  const disc = sub * num(d.discount) / 100, ht = sub - disc, tax = ht * num(d.vat) / 100, total = ht + tax;
+  const paid = num(d.paid), rest = Math.max(0, total - paid);
+  const isReceipt = d.kind === "REÇU", isBL = d.kind === "BON DE LIVRAISON";
+  const ink = "#111111", line = "#1a1a1a", seller = s.seller;
+  const th: React.CSSProperties = { padding: "3mm 2mm", fontWeight: 600, fontSize: "9.5pt", letterSpacing: "0.02em", textAlign: "center" };
+  const td: React.CSSProperties = { padding: "2.6mm 2mm", border: `1px solid ${line}`, textAlign: "center", fontSize: "9.5pt" };
+  const pill: React.CSSProperties = { border: `1px solid ${ink}`, borderRadius: "999px", padding: "1.4mm 5mm", fontSize: "10pt" };
+  const title = d.kind === "BON DE LIVRAISON" ? "BON DE LIVRAISON" : d.kind;
+  return (
+    <div style={{ background: "#f5f3ee", padding: "16mm 16mm 12mm", fontFamily: "'Helvetica Neue', Arial, sans-serif", color: ink, minHeight: "297mm", display: "flex", flexDirection: "column", fontSize: "10pt", lineHeight: 1.5 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <div>
+          <div style={{ fontSize: title.length > 10 ? "36pt" : "50pt", fontWeight: 300, letterSpacing: "-0.01em", lineHeight: 1 }}>{title}</div>
+          <div style={{ display: "flex", gap: "3mm", marginTop: "5mm" }}>
+            <span style={pill}>{d.kind === "FACTURE" ? "Facture" : d.kind === "REÇU" ? "Reçu" : d.kind === "DEVIS" ? "Devis" : d.kind === "PROFORMA" ? "Proforma" : "BL"} n°{d.number}</span>
+            <span style={pill}>{frDate(d.date)}</span>
+          </div>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {s.logo ? <img src={s.logo} alt="" style={{ maxHeight: "26mm", maxWidth: "45mm" }} /> : (
+          <svg viewBox="0 0 100 100" style={{ width: "22mm", height: "22mm" }}><path d={Array.from({ length: 32 }, (_, i) => { const a = (i / 32) * Math.PI * 2, r = i % 2 ? 40 : 48; return `${i ? "L" : "M"}${50 + r * Math.cos(a)} ${50 + r * Math.sin(a)}`; }).join("") + "Z"} fill="none" stroke={ink} strokeWidth="1.5" /></svg>
+        )}
+      </div>
+      <div style={{ borderTop: `1px solid ${ink}`, margin: "7mm 0 6mm" }} />
+
+      <div style={{ display: "flex", justifyContent: "space-between", gap: "10mm" }}>
+        <div>
+          <div style={{ fontWeight: 700, textTransform: "uppercase", marginBottom: "2mm" }}>{seller.name || "Votre entreprise"}</div>
+          {[seller.phone, seller.email, seller.address, seller.nif && `NIF : ${seller.nif}`].filter(Boolean).map((l, i) => <div key={i}>{l}</div>)}
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ fontWeight: 700, textTransform: "uppercase", marginBottom: "2mm" }}>{isBL ? "Livré à" : isReceipt ? "Reçu de" : "À l'attention de"}</div>
+          <div style={{ fontWeight: 700 }}>{d.client.name || "Nom du client"}</div>
+          {[d.client.phone, d.client.address, d.client.nif && `NIF : ${d.client.nif}`].filter(Boolean).map((l, i) => <div key={i}>{l}</div>)}
+        </div>
+      </div>
+
+      {isReceipt ? (
+        <div style={{ marginTop: "12mm", border: `1px solid ${line}`, padding: "8mm", fontSize: "11pt", lineHeight: 2, background: "#fff" }}>
+          <div>La somme de : <b>{fmt(paid || total)} {d.currency}</b></div>
+          <div style={{ fontStyle: "italic" }}>({words(paid || total, d.currency)})</div>
+          <div>Pour : <b>{d.reason || d.lines.filter((l) => l.label).map((l) => l.label).join(", ") || "…………"}</b></div>
+          <div>Mode de paiement : <b>{d.payMode}</b></div>
+          {paid > 0 && total > paid && <div>Reste à payer : <b>{fmt(rest)} {d.currency}</b></div>}
+        </div>
+      ) : (
+        <>
+          <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "10mm", background: "#fff" }}>
+            <thead><tr style={{ background: ink, color: "#fff" }}>
+              <th style={{ ...th, width: isBL ? "75%" : "40%" }}>DESCRIPTION</th>
+              {!isBL && <th style={th}>PRIX</th>}<th style={th}>QUANTITÉ</th>{!isBL && <th style={th}>TOTAL</th>}
+            </tr></thead>
+            <tbody>
+              {d.lines.filter((l) => l.label || num(l.price)).map((l, i) => (
+                <tr key={i}>
+                  <td style={td}>{l.label}</td>
+                  {!isBL && <td style={td}>{fmt(num(l.price))} {d.currency}</td>}
+                  <td style={td}>{String(num(l.qty)).padStart(2, "0")}</td>
+                  {!isBL && <td style={td}>{fmt(num(l.qty) * num(l.price))} {d.currency}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!isBL && (
+            <div style={{ marginTop: "6mm" }}>
+              <div style={{ marginLeft: "auto", width: "62mm", fontWeight: 700, fontSize: "11pt" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>Sous total :</span><span>{fmt(sub)} {d.currency}</span></div>
+                {num(d.discount) > 0 && <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>Remise ({fmt(num(d.discount))}%) :</span><span>− {fmt(disc)} {d.currency}</span></div>}
+                {num(d.vat) > 0 && <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>TVA ({fmt(num(d.vat))}%) :</span><span>{fmt(tax)} {d.currency}</span></div>}
+              </div>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "14mm", background: ink, color: "#fff", padding: "2.6mm 6mm", marginTop: "3mm", fontWeight: 700, fontSize: "12pt" }}>
+                <span>TOTAL :</span><span>{fmt(total)} {d.currency}</span>
+              </div>
+              {paid > 0 && (
+                <div style={{ marginLeft: "auto", width: "62mm", marginTop: "2mm", fontSize: "10pt" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}><span>Déjà payé :</span><span>{fmt(paid)} {d.currency}</span></div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}><span>Reste à payer :</span><span>{fmt(rest)} {d.currency}</span></div>
+                </div>
+              )}
+              <p style={{ marginTop: "4mm", fontSize: "9.5pt" }}>Arrêté{d.kind === "DEVIS" ? "" : "e"} à la somme de : <b>{words(total, d.currency)}</b>.</p>
+            </div>
+          )}
+        </>
+      )}
+
+      <div style={{ marginTop: "auto" }}>
+        <div style={{ borderTop: `1px solid ${ink}`, margin: "8mm 0 4mm" }} />
+        <div style={{ display: "flex", justifyContent: "space-between", gap: "10mm", fontSize: "9.5pt" }}>
+          <div>
+            <div style={{ fontWeight: 700 }}>Paiement à l&apos;ordre de {s.payTo || seller.name || "…………"}</div>
+            <div>{s.account ? s.account : `Mode de paiement : ${d.payMode}`}</div>
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <div style={{ fontWeight: 700 }}>{isBL ? "Signatures" : "Conditions de paiement"}</div>
+            <div>{isBL ? "Livré par / Reçu par" : (d.kind === "DEVIS" || d.kind === "PROFORMA") && d.due ? `Valable jusqu'au ${frDate(d.due)}` : d.due ? `À régler avant le ${frDate(d.due)}` : s.terms || "Paiement à réception"}</div>
+          </div>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {s.stamp && <img src={s.stamp} alt="" style={{ maxHeight: "24mm", display: "block", margin: "4mm 0 0 auto" }} />}
+        <div style={{ borderTop: `1px solid ${ink}`, margin: "4mm 0 3mm" }} />
+        <div style={{ textAlign: "center", fontSize: "10pt", letterSpacing: "0.04em" }}>{(d.note || "Merci de votre confiance").toUpperCase()}</div>
+      </div>
+    </div>
+  );
+}
+
 const Row = ({ l, v, strong }: { l: string; v: string; strong?: boolean }) => (
   <div style={{ display: "flex", justifyContent: "space-between", padding: "1.5mm 3mm", borderBottom: "1px solid #f5f5f4", fontWeight: strong ? 700 : 400, color: strong ? "#b91c1c" : undefined }}><span>{l}</span><span>{v}</span></div>
 );
@@ -306,7 +416,16 @@ export default function Invoice() {
               <label className="text-sm"><span className="label">Signature / cachet (image)</span><input type="file" accept="image/*" className="text-sm" onChange={(e) => image(e.target.files?.[0], "stamp")} />
                 {s.stamp && <button className="mt-1 block text-xs underline" onClick={() => upS({ stamp: "" })}>Retirer</button>}</label>
             </div>
-            <div><p className="label">Couleur des documents</p><div className="flex gap-2">{COLORS.map((c) => <button key={c} onClick={() => upS({ color: c })} className={`h-8 w-8 rounded-full ${s.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}</div></div>
+            <div><p className="label">Modèle de document</p>
+              <div className="grid grid-cols-2 gap-2">
+                {([["epure", "Épuré (noir et blanc)"], ["classique", "Classique (couleur)"]] as const).map(([k, l]) => (
+                  <button key={k} onClick={() => upS({ template: k })} className={`rounded-lg border px-3 py-2 text-sm ${(s.template || "epure") === k ? "border-brand bg-brand-soft font-semibold" : "border-line bg-white"}`}>{l}</button>
+                ))}
+              </div></div>
+            <label className="block"><span className="label">Paiement à l&apos;ordre de (facultatif)</span><input className="field" value={s.payTo || ""} onChange={(e) => upS({ payTo: e.target.value })} placeholder={s.seller.name || "Nom de l'entreprise"} /></label>
+            <label className="block"><span className="label">Coordonnées de paiement (compte, Mobile Money…)</span><input className="field" value={s.account || ""} onChange={(e) => upS({ account: e.target.value })} placeholder="N° de compte 0123 4567 8901 / Orange Money 620 00 00 00" /></label>
+            <label className="block"><span className="label">Conditions de paiement par défaut</span><input className="field" value={s.terms || ""} onChange={(e) => upS({ terms: e.target.value })} placeholder="Paiement sous 30 jours" /></label>
+            <div><p className="label">Couleur des documents (modèle Classique)</p><div className="flex gap-2">{COLORS.map((c) => <button key={c} onClick={() => upS({ color: c })} className={`h-8 w-8 rounded-full ${s.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}</div></div>
             <p className="text-xs text-muted">Pas encore de logo ? Créez-le gratuitement avec notre <a href="/image/createur-logo/" className="font-medium text-brand underline">créateur de logo</a>.</p>
           </div>
         )}
@@ -342,8 +461,13 @@ export default function Invoice() {
       </div>
 
       <div className="min-w-0 space-y-4">
+        <div className="flex gap-1 rounded-lg bg-paper p-1 sm:w-fit">
+          {([["epure", "Modèle Épuré"], ["classique", "Modèle Classique"]] as const).map(([k, l]) => (
+            <button key={k} onClick={() => upS({ template: k })} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${(s.template || "epure") === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{l}</button>
+          ))}
+        </div>
         <DocActions name={`${d.kind.toLowerCase().replace(/\s+/g, "-").replace("ç", "c")}-${d.number}`} />
-        <A4Preview><Paper d={d} s={s} /></A4Preview>
+        <A4Preview>{(s.template || "epure") === "epure" ? <PaperEpure d={d} s={s} /> : <Paper d={d} s={s} />}</A4Preview>
         <p className="text-xs text-muted">🔒 Vos documents, clients et réglages restent dans cet appareil. Pensez à enregistrer chaque document pour le retrouver dans l&apos;historique.</p>
       </div>
     </div>
