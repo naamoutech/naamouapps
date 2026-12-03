@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Tool, toolPath, getCategory } from "@/lib/tools";
+import { Tool, toolPath } from "@/lib/tools";
 
 export default function ToolCard({ tool, action }: { tool: Tool; action?: React.ReactNode }) {
   return (
@@ -11,7 +11,6 @@ export default function ToolCard({ tool, action }: { tool: Tool; action?: React.
       </div>
       <h3 className="mt-3 font-semibold group-hover:text-brand">{tool.name}</h3>
       <p className="mt-1 text-sm text-muted">{tool.short}</p>
-      <span className="mt-3 text-xs font-medium uppercase tracking-wide text-brand">{getCategory(tool.category)?.name}</span>
     </div>
   );
 }
