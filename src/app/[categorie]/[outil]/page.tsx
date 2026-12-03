@@ -22,12 +22,12 @@ export default async function ToolPage({ params }: P) {
   const c = getCategory(t.category)!;
   return (
     <>
-      <nav className="text-sm text-muted">
+      <nav className="hide-solo text-sm text-muted">
         <Link href="/" className="hover:text-brand">Accueil</Link> /{" "}
         <Link href={`/${c.id}/`} className="hover:text-brand">{c.name}</Link> / {t.name}
       </nav>
       <ToolShell id={`${t.category}/${t.slug}`} name={t.name} icon={t.icon} description={t.description} />
-      <section className="mt-12">
+      <section className="hide-solo mt-12">
         <h2 className="mb-4 text-lg font-bold">Outils proches</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {relatedTools(t).map((r) => (

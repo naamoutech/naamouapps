@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState } from "react";
 import { load, pushRecent, toggleFavorite } from "@/lib/storage";
+import Solitaire from "./Solitaire";
 
 const Loading = () => <p className="py-10 text-center text-muted">Chargement de l'outil…</p>;
 
@@ -58,18 +59,21 @@ export default function ToolShell({ id, name, icon, description }: { id: string;
 
   return (
     <>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+      <div className="hide-solo mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-3 text-3xl font-bold">
             <span>{icon}</span> {name}
           </h1>
           <p className="mt-2 max-w-2xl text-muted">{description}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Solitaire name={name} icon={icon} />
         <button onClick={() => setFav(toggleFavorite(id).includes(id))} className="btn-ghost">
           <span className="text-accent">{fav ? "★" : "☆"}</span> {fav ? "Dans vos favoris" : "Ajouter aux favoris"}
         </button>
+        </div>
       </div>
-      <div className="card mt-6 p-5 md:p-8">
+      <div className="tool-window card mt-6 p-5 md:p-8">
         <Guard>{Tool ? <Tool /> : <p>Outil introuvable.</p>}</Guard>
       </div>
     </>

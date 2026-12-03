@@ -65,3 +65,8 @@ body {
 .docx-view table { border-collapse: collapse; margin: .7rem 0; }
 .docx-view td, .docx-view th { border: 1px solid #d6d3d1; padding: .3rem .6rem; }
 .docx-view img { max-width: 100%; }
+
+/* Mode Solitaire : seul l'outil reste affiché */
+body.solitaire > header, body.solitaire > footer, body.solitaire .hide-solo { display: none !important; }
+body.solitaire > main { max-width: none; padding: 12px 12px 72px; }
+body.solitaire .tool-window { margin-top: 0; min-height: calc(100vh - 96px); border-radius: 14px; }
