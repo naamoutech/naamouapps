@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { categories, searchTools, toolsIn, toolPath, type CategoryId } from "@/lib/tools";
+import { categories, tools, searchTools, toolsIn, toolPath, type CategoryId } from "@/lib/tools";
 
 // Illustrations dessinées pour chaque catégorie (aperçus stylisés des outils)
 function Illustration({ id }: { id: CategoryId }) {
@@ -104,6 +104,49 @@ const POINTS: Record<CategoryId, string[]> = {
   pratique: ["Créer un QR code pour votre boutique", "Convertir les unités en une ligne", "Compter les mots d'un texte"],
 };
 
+
+// Bandeau du héros : chaque cercle de l'image porte une solution (non cliquable, simple vitrine)
+const W = 1280, H = 427;
+const BUBBLES: [string, string, number, number, number][] = [
+  // slug, libellé, centre x, centre y, diamètre (en pixels de l'image d'origine)
+  ["facture-rapide", "Factures et reçus", 404, 88, 171],
+  ["convertisseur-monnaie", "33 monnaies", 829, 146, 191],
+  ["cv-lettre-motivation", "CV et lettre", 214, 144, 132],
+  ["detourage-photo", "Détourage photo", 1084, 213, 140],
+  ["tontine-journaliere", "Tontine", 281, 362, 150],
+  ["lecteur-fichiers", "Lecteur de fichiers", 1025, 378, 132],
+  ["lettres-attestations", "Attestations", 99, 233, 107],
+  ["qr-code", "QR code", 97, 39, 80],
+  ["createur-logo", "Logo", 1107, 32, 100],
+  ["lien-whatsapp", "WhatsApp", 566, 56, 58],
+  ["fusionner-pdf", "PDF", 1250, 310, 78],
+];
+function HeroBanner() {
+  return (
+    <div className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
+      {/* Écran du téléphone */}
+      <div className="absolute flex flex-col items-center justify-center text-center text-white [text-shadow:0_1px_3px_rgba(0,0,0,.45)]" style={{ left: `${585 / W * 100}%`, top: `${78 / H * 100}%`, width: `${117 / W * 100}%`, height: `${215 / H * 100}%` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-icon.png" alt="" className="drop-shadow-lg" style={{ width: "4.2cqw", height: "4.2cqw" }} />
+        <b style={{ fontSize: "1.25cqw", marginTop: "0.6cqw" }}>NaamouApps</b>
+        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>23 solutions</span>
+      </div>
+      {BUBBLES.map(([slug, label, x, y, d]) => {
+        const t = tools.find((x) => x.slug === slug); const k = d / W * 100;
+        return (
+          <div key={slug} className="absolute flex flex-col items-center justify-center text-center text-brand-dark"
+            style={{ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${k}%`, transform: "translate(-50%, -50%)" }}>
+            <span style={{ fontSize: `${k * 0.3}cqw`, lineHeight: 1 }}>{t?.icon}</span>
+            <span className="hidden font-bold leading-tight sm:block" style={{ fontSize: `${Math.max(k * 0.105, 0.95)}cqw`, marginTop: `${k * 0.04}cqw`, maxWidth: "88%" }}>{label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Home() {
   const [q, setQ] = useState("");
   const results = useMemo(() => (q.trim() ? searchTools(q) : []), [q]);
@@ -135,6 +178,7 @@ export default function Home() {
             </div>
           )}
         </div>
+        <HeroBanner />
       </section>
 
       {/* Chiffres clés */}
