@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { load, save } from "@/lib/storage";
 import { download, enLettres } from "@/lib/format";
 import { MONEYS, moneyLabel, moneyWords } from "@/lib/africa";
+import QRCode from "qrcode";
+import Scanner from "./tontine/Scanner";
 
 interface Collector { name: string; phones: string; zone: string; currency: string; commissionDays: number; note: string }
 interface Client { id: string; num: number; name: string; phone: string; mise: number; created: string }
@@ -26,6 +28,15 @@ function totals(card: Card, client: Client, c: Collector) {
   return { paidDays, verse, commission, avances, aRemettre: Math.max(0, verse - commission - avances) };
 }
 
+// QR code de la carte : ouvre directement la carte du client chez le collecteur
+const cardUrl = (cl: Client) => `${typeof location !== "undefined" ? location.origin : "https://naamouapps.com"}/commerce/tontine-journaliere/?carte=${cl.id}`;
+function qrSvg(text: string, x: number, y: number, size: number) {
+  const q = QRCode.create(text, { errorCorrectionLevel: "M" }), n = q.modules.size, m = size / (n + 2);
+  let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.modules.get(r, c)) d += `M${(x + (c + 1) * m).toFixed(2)} ${(y + (r + 1) * m).toFixed(2)}h${m.toFixed(2)}v${m.toFixed(2)}h-${m.toFixed(2)}z`;
+  return `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="6" fill="#fff"/><path d="${d}" fill="#0f172a"/>`;
+}
+
 // Carte mensuelle au format de la carte papier (SVG → image)
 function cardSvg(st: Store, client: Client, card: Card) {
   const c = { ...st.collector, currency: moneyLabel(st.collector.currency === "FCFA" ? "XOF" : st.collector.currency) }, t = totals(card, client, c), n = daysIn(card.month);
@@ -45,6 +56,7 @@ function cardSvg(st: Store, client: Client, card: Card) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">
   <rect width="${W}" height="${H}" rx="18" fill="#bfe3f5"/><rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="14" fill="none" stroke="#0f172a" stroke-width="2"/>
   <text x="${W / 2}" y="62" font-size="44" font-weight="900" text-anchor="middle" fill="#0f172a">CARTE TONTINE</text>
+  ${qrSvg(cardUrl(client), 778, 22, 100)}
   <text x="${W / 2}" y="96" font-size="22" font-weight="700" text-anchor="middle" fill="#0f172a">${esc(c.name ? `${c.name} — ` : "")}Tél : ${esc(c.phones || "………………")}</text>
   <text x="${W / 2 - 40}" y="132" font-size="24" font-weight="700" text-anchor="middle" fill="#0f172a">Carte Mensuelle N° </text><text x="${W / 2 + 95}" y="132" font-size="24" fill="#1e3a8a" font-family="'Comic Sans MS', cursive">${client.num}</text>
   ${line("Nom :", client.name, 40, 175, 540)}${line("Tél :", client.phone, 600, 175, 860)}
@@ -57,11 +69,20 @@ function cardSvg(st: Store, client: Client, card: Card) {
 </svg>`;
 }
 
-const svgToPng = (svg: string, name: string) => {
+// Étiquette QR à coller sur la carte papier du client
+const stickerSvg = (cl: Client, collector: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360" font-family="Arial, Helvetica, sans-serif">
+  <rect width="300" height="360" rx="16" fill="#fff" stroke="#0a4aa3" stroke-width="4"/>
+  ${qrSvg(cardUrl(cl), 30, 20, 240)}
+  <text x="150" y="292" font-size="24" font-weight="900" text-anchor="middle" fill="#0a4aa3">Carte N° ${cl.num}</text>
+  <text x="150" y="320" font-size="17" text-anchor="middle" fill="#0f172a">${cl.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").slice(0, 28)}</text>
+  <text x="150" y="344" font-size="13" text-anchor="middle" fill="#64748b">${collector.replace(/&/g, "&amp;").replace(/</g, "&lt;").slice(0, 34)}</text>
+</svg>`;
+
+const svgToPng = (svg: string, name: string, w = 1800, h = 1200) => {
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement("canvas"); c.width = 1800; c.height = 1200;
-    c.getContext("2d")!.drawImage(img, 0, 0, 1800, 1200);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d")!.drawImage(img, 0, 0, w, h);
     c.toBlob((b) => b && download(b, name), "image/png");
   };
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -75,10 +96,33 @@ export default function Tontine() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", mise: "" });
+  const [payId, setPayId] = useState<string | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payDone, setPayDone] = useState<string | null>(null);
+  const [scan, setScan] = useState(false);
+  const [unknown, setUnknown] = useState(false);
 
   useEffect(() => { const s = load<Store>("tontine", EMPTY); setSt({ ...EMPTY, ...s, collector: { ...EMPTY.collector, ...s.collector } }); setReady(true); }, []);
   useEffect(() => { if (ready) save("tontine", st); }, [st, ready]);
   useEffect(() => { if (ready && !st.collector.name) setTab("reglages"); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ouverture par le QR code de la carte (?carte=…)
+  const openFromQr = (id: string) => {
+    const cl = st.clients.find((x) => x.id === id);
+    if (!cl) { setUnknown(true); return; }
+    setTab("tournee"); setMonth(curMonth()); setPayId(cl.id); setPayAmount(String(cl.mise)); setPayDone(null);
+  };
+  useEffect(() => {
+    if (!ready) return;
+    const id = new URLSearchParams(location.search).get("carte");
+    if (!id) return;
+    history.replaceState(null, "", location.pathname);
+    openFromQr(id);
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onScan = (text: string) => {
+    setScan(false);
+    const m = text.match(/[?&]carte=([\w-]+)/);
+    if (m) openFromQr(m[1]); else setUnknown(true);
+  };
 
   const c0 = st.collector;
   const c = { ...c0, currency: moneyLabel(c0.currency === "FCFA" ? "XOF" : c0.currency) };
@@ -92,6 +136,14 @@ export default function Tontine() {
     const days = { ...card.days }; let left = nDays;
     for (let d = 1; d <= daysIn(month) && left > 0; d++) if (!days[d]) { days[d] = today; left--; }
     putCard({ ...card, days });
+  };
+  // Versement par QR : le montant saisi est converti en jours de mise (mois en cours)
+  const payByAmount = (cl: Client, amount: number) => {
+    const m = curMonth(), card = cardOf(cl.id, m); if (card.closed) return 0;
+    const days = { ...card.days }; let left = Math.floor(amount / cl.mise), n = 0;
+    for (let d = 1; d <= daysIn(m) && left > 0; d++) if (!days[d]) { days[d] = today; left--; n++; }
+    putCard({ ...card, days });
+    return n;
   };
   const toggleDay = (cl: Client, d: number) => {
     const card = cardOf(cl.id); if (card.closed || d > daysIn(month)) return;
@@ -193,7 +245,10 @@ export default function Tontine() {
       {tab === "tournee" && (
         <div className="space-y-3">
           {!isCurrent && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Vous regardez {monthLabel(month)}. La tournée du jour concerne le mois en cours.</p>}
-          <input className="field" placeholder="Rechercher un client…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="flex gap-2">
+            <button className="btn whitespace-nowrap" onClick={() => setScan(true)} disabled={!st.clients.length}>📷 Scanner une carte</button>
+            <input className="field" placeholder="Rechercher un client…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
           <p className="text-sm text-muted">{st.clients.filter(paidToday).length} / {st.clients.length} clients ont versé aujourd&apos;hui ({dayNum} {MOIS[+today.slice(5, 7) - 1].toLowerCase()}).</p>
           <div className="grid gap-3 md:grid-cols-2">
             {clients.map((cl) => { const card = cardOf(cl.id), t = totals(card, cl, c), done = paidToday(cl); return (
@@ -265,6 +320,7 @@ export default function Tontine() {
             <p className="mt-2 text-xs text-muted">Soit {enLettres(openT.aRemettre)} {moneyWords(c.currency === "FCFA" ? "XOF" : c.currency)} à remettre en fin de mois.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button className="btn" onClick={() => svgToPng(cardSvg(st, open, openCard), `carte-tontine-${open.num}-${month}.png`)}>Télécharger la carte (image)</button>
+              <button className="btn-ghost" onClick={() => svgToPng(stickerSvg(open, c.name), `qr-carte-${open.num}.png`, 900, 1080)}>🔳 QR code à coller sur la carte</button>
               {open.phone && <button className="btn-ghost" onClick={() => share(open)}>Envoyer le relevé sur WhatsApp</button>}
               <button className="btn-ghost" disabled={!!openCard.closed} onClick={() => { const a = Number(prompt(`Montant de l'avance (${c.currency}) :`) || 0); if (a > 0) putCard({ ...openCard, avances: [...openCard.avances, { date: today, amount: a }] }); }}>+ Avance</button>
               <button className="btn-ghost text-red-600" onClick={() => { if (confirm(`Supprimer le client ${open.name} et toutes ses cartes ?`)) { setSt((s) => ({ ...s, clients: s.clients.filter((x) => x.id !== open.id), cards: s.cards.filter((k) => k.clientId !== open.id) })); setOpenId(null); } }}>Supprimer</button>
@@ -272,6 +328,60 @@ export default function Tontine() {
           </div>
         </div>
       )}
+
+      {scan && <Scanner onResult={onScan} onClose={() => setScan(false)} />}
+
+      {unknown && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setUnknown(false)}>
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-xl">
+            <p className="text-3xl">⚠️</p><p className="mt-2 font-bold">Carte introuvable sur ce téléphone</p>
+            <p className="mt-1 text-sm text-muted">Ce QR code appartient à une carte enregistrée sur un autre appareil, ou le client a été supprimé. Les cartes sont gardées dans le téléphone du collecteur.</p>
+            <button className="btn mt-4" onClick={() => setUnknown(false)}>OK</button>
+          </div>
+        </div>
+      )}
+
+      {payId && (() => {
+        const cl = st.clients.find((x) => x.id === payId); if (!cl) return null;
+        const m = curMonth(), card = cardOf(cl.id, m), t = totals(card, cl, c);
+        const amount = Number(payAmount.replace(/\s/g, "")) || 0, nDays = Math.floor(amount / cl.mise), rest = amount - nDays * cl.mise;
+        const free = daysIn(m) - Object.keys(card.days).length;
+        return (
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" onClick={() => setPayId(null)}>
+            <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between">
+                <div><p className="text-sm font-semibold text-brand">Carte N°{cl.num} · {monthLabel(m)}</p><p className="text-xl font-bold">{cl.name}</p><p className="text-sm text-muted">Mise : {fmt(cl.mise)} {c.currency}/jour · {t.paidDays} jour(s) payé(s) · {fmt(t.verse)} {c.currency}</p></div>
+                <button className="text-2xl text-muted" onClick={() => setPayId(null)} aria-label="Fermer">×</button>
+              </div>
+              {payDone ? (
+                <div className="mt-5 rounded-xl bg-brand-soft p-4 text-center">
+                  <p className="text-3xl">✅</p><p className="mt-1 font-bold text-brand-dark">{payDone}</p>
+                  <p className="mt-1 text-sm">Total versé ce mois : <b>{fmt(t.verse)} {c.currency}</b> · À recevoir : <b>{fmt(t.aRemettre)} {c.currency}</b></p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <button className="btn" onClick={() => { setPayId(null); setScan(true); }}>📷 Carte suivante</button>
+                    <button className="btn-ghost" onClick={() => { setPayId(null); setOpenId(cl.id); }}>Voir la carte</button>
+                    {cl.phone && <button className="btn-ghost" onClick={() => share(cl)}>Relevé WhatsApp</button>}
+                  </div>
+                </div>
+              ) : card.closed ? (
+                <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Cette carte est clôturée pour {monthLabel(m)}.</p>
+              ) : (
+                <>
+                  <label className="mt-5 block"><span className="label">Montant versé ({c.currency})</span>
+                    <input className="field text-2xl font-bold" inputMode="numeric" autoFocus value={payAmount} onChange={(e) => setPayAmount(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && nDays > 0) { const n = payByAmount(cl, amount); setPayDone(`${fmt(n * cl.mise)} ${c.currency} encaissés (${n} jour${n > 1 ? "s" : ""})`); } }} /></label>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {[1, 2, 3, 5, 7].map((k) => <button key={k} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-paper" onClick={() => setPayAmount(String(k * cl.mise))}>{k} j · {fmt(k * cl.mise)}</button>)}
+                  </div>
+                  <p className="mt-3 text-sm">{nDays > 0 ? <>= <b>{nDays} jour{nDays > 1 ? "s" : ""}</b> de mise</> : <span className="text-muted">Saisissez au moins une mise ({fmt(cl.mise)} {c.currency}).</span>}
+                    {rest > 0 && nDays > 0 && <span className="text-amber-700"> · {fmt(rest)} {c.currency} en trop, non comptés</span>}
+                    {nDays > free && <span className="text-amber-700"> · il ne reste que {free} jour(s) ce mois</span>}</p>
+                  <button className="btn mt-4 w-full py-3 text-lg" disabled={nDays < 1 || free < 1} onClick={() => { const n = payByAmount(cl, amount); setPayDone(`${fmt(n * cl.mise)} ${c.currency} encaissés (${n} jour${n > 1 ? "s" : ""})`); }}>Valider le versement</button>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
