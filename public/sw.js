@@ -1,5 +1,5 @@
 // Garde les pages et outils déjà visités pour un usage hors-ligne.
-const CACHE = "naamouapps-v2";
+const CACHE = "naamouapps-v3";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/"]))); });
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())

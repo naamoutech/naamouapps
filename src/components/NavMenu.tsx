@@ -9,16 +9,19 @@ export function DesktopMenu() {
   const [open, setOpen] = useState<string | null>(null);
   const pathname = usePathname();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Après un choix, le menu reste fermé tant que la souris n'a pas quitté la catégorie
+  const locked = useRef<string | null>(null);
   useEffect(() => setOpen(null), [pathname]);
-  const close = () => { setOpen(null); (document.activeElement as HTMLElement | null)?.blur(); };
+  const close = () => { locked.current = open; setOpen(null); (document.activeElement as HTMLElement | null)?.blur(); };
 
   return (
     <nav className="hidden items-center gap-1 text-sm font-medium text-muted lg:flex" onKeyDown={(e) => e.key === "Escape" && close()}>
       {categories.map((c) => (
         <div key={c.id} className="relative"
-          onMouseEnter={() => { if (timer.current) clearTimeout(timer.current); setOpen(c.id); }}
-          onMouseLeave={() => { timer.current = setTimeout(() => setOpen((o) => (o === c.id ? null : o)), 120); }}>
-          <Link href={`/${c.id}/`} onClick={close} onFocus={() => setOpen(c.id)} aria-expanded={open === c.id}
+          onMouseEnter={() => { if (timer.current) clearTimeout(timer.current); if (locked.current !== c.id) setOpen(c.id); }}
+          onMouseMove={() => { if (!open && locked.current !== c.id) setOpen(c.id); }}
+          onMouseLeave={() => { locked.current = null; timer.current = setTimeout(() => setOpen((o) => (o === c.id ? null : o)), 120); }}>
+          <Link href={`/${c.id}/`} onClick={close} onFocus={() => { if (locked.current !== c.id) setOpen(c.id); }} aria-expanded={open === c.id}
             className={`block rounded-md px-2.5 py-2 hover:bg-brand-soft hover:text-brand ${open === c.id ? "bg-brand-soft text-brand" : ""}`}>{c.name}</Link>
           {open === c.id && (
             <div className="absolute left-0 top-full z-30 w-72 pt-1" data-menu="desktop">
