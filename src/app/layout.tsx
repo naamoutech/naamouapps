@@ -37,8 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <footer className="mt-16 border-t border-line/70 bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted md:flex-row md:justify-between">
-            <p>© {new Date().getFullYear()} NaamouApps — un service Naamou Group.</p>
-            <p>Gratuit, sans inscription. Vos fichiers restent dans votre appareil.</p>
+            <p>© {new Date().getFullYear()} NaamouApps — by TOD — un service Naamou Group.</p>
+            <p className="md:text-right">Gratuit, sans inscription. Vos fichiers restent dans votre appareil.<br />Besoin d&apos;un outil sur mesure : <a href="mailto:contact@naamougroup.com" className="font-semibold text-brand hover:underline">contact@naamougroup.com</a></p>
           </div>
         </footer>
         <RegisterSW />
