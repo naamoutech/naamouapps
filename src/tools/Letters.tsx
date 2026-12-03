@@ -4,6 +4,7 @@ import { MODELS, V, Doc } from "./letters/models";
 import A4Preview from "@/components/A4Preview";
 import DocActions from "@/components/DocActions";
 import { load, save } from "@/lib/storage";
+import { extractText, fill, findSlots, type Slot } from "./importer";
 
 function Page({ doc, header }: { doc: Doc; header: boolean }) {
   const sigCols = doc.signatures.length > 1 ? "grid-cols-2" : "grid-cols-1";
@@ -53,55 +54,143 @@ function Page({ doc, header }: { doc: Doc; header: boolean }) {
   );
 }
 
+interface Custom { id: string; name: string; template: string; slots: Slot[]; header: boolean }
+
+function CustomPage({ text, header }: { text: string; header: boolean }) {
+  const paras = text.split(/\n\s*\n/);
+  return (
+    <div style={{ padding: "20mm 20mm 18mm", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "12pt", lineHeight: 1.55 }}>
+      {header && (
+        <div style={{ textAlign: "center", fontSize: "10pt", marginBottom: "8mm", lineHeight: 1.3 }}>
+          <div style={{ fontWeight: 700, letterSpacing: "0.08em" }}>RÉPUBLIQUE DE GUINÉE</div>
+          <div style={{ fontStyle: "italic" }}>Travail – Justice – Solidarité</div>
+        </div>
+      )}
+      {paras.map((p, i) => {
+        const isTitle = p.length < 70 && !p.includes("\n") && p === p.toUpperCase() && /\p{L}/u.test(p);
+        return isTitle
+          ? <h1 key={i} style={{ textAlign: "center", fontSize: "15pt", fontWeight: 700, textDecoration: "underline", margin: "4mm 0 7mm" }}>{p}</h1>
+          : <p key={i} style={{ marginBottom: "4mm", textAlign: "justify", whiteSpace: "pre-line" }}>{p}</p>;
+      })}
+    </div>
+  );
+}
+
+function ImportPanel({ onSave, onCancel }: { onSave: (c: Custom) => void; onCancel: () => void }) {
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [labels, setLabels] = useState<Record<string, string>>({});
+  const parsed = useMemo(() => (text.trim() ? findSlots(text) : null), [text]);
+  const readFile = async (f?: File) => {
+    if (!f) return;
+    setBusy(true); setError("");
+    try { const t = await extractText(f); if (!t) throw new Error(); setText(t); if (!name) setName(f.name.replace(/\.[^.]+$/, "")); }
+    catch { setError("Impossible de lire ce fichier. Si c'est un PDF scanné (photo), copiez-collez plutôt le texte."); }
+    setBusy(false);
+  };
+  return (
+    <div className="space-y-3 rounded-xl border-2 border-dashed border-brand/40 bg-brand-soft/40 p-4">
+      <p className="font-semibold">Importer mon modèle</p>
+      <input className="field" placeholder="Nom du modèle (ex. Attestation de stage maison)" value={name} onChange={(e) => setName(e.target.value)} />
+      <label className="btn-ghost w-full cursor-pointer text-sm">{busy ? "Lecture du fichier…" : "📄 Choisir un PDF ou un Word (.docx)"}
+        <input type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={(e) => readFile(e.target.files?.[0])} /></label>
+      <textarea className="field min-h-40 text-sm" placeholder={"… ou collez le texte ici.\nMettez entre crochets ce qui change à chaque fois, ex. : Je soussigné [Nom], demeurant à [Adresse]…\nLes pointillés (……) sont aussi reconnus."} value={text} onChange={(e) => setText(e.target.value)} />
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {parsed && (
+        <div className="rounded-lg bg-white p-3 text-sm">
+          <p className="mb-2 font-semibold">{parsed.slots.length} champ(s) à remplir trouvé(s) — vous pouvez les renommer :</p>
+          {parsed.slots.length === 0 && <p className="text-muted">Aucun champ trouvé. Ajoutez des [crochets] autour des parties variables.</p>}
+          <div className="grid gap-1.5">
+            {parsed.slots.map((sl) => <input key={sl.key} className="field py-1.5 text-sm" value={labels[sl.key] ?? sl.label} onChange={(e) => setLabels({ ...labels, [sl.key]: e.target.value })} />)}
+          </div>
+        </div>
+      )}
+      <div className="flex gap-2">
+        <button className="btn" disabled={!parsed} onClick={() => parsed && onSave({ id: Math.random().toString(36).slice(2, 9), name: name.trim() || "Mon modèle", template: parsed.template, slots: parsed.slots.map((sl) => ({ ...sl, label: labels[sl.key] ?? sl.label })), header: false })}>Enregistrer le modèle</button>
+        <button className="btn-ghost" onClick={onCancel}>Annuler</button>
+      </div>
+    </div>
+  );
+}
+
 export default function Letters() {
   const [id, setId] = useState(MODELS[0].id);
   const [values, setValues] = useState<V>({});
   const [header, setHeader] = useState(true);
   const [edit, setEdit] = useState(false);
-  const model = MODELS.find((m) => m.id === id)!;
+  const [customs, setCustoms] = useState<Custom[]>([]);
+  const [importing, setImporting] = useState(false);
+  const custom = id.startsWith("custom:") ? customs.find((c) => `custom:${c.id}` === id) : undefined;
+  const model = MODELS.find((m) => m.id === id) || MODELS[0];
 
-  useEffect(() => { setValues(load<V>("lettres", {})); }, []);
+  useEffect(() => { setValues(load<V>("lettres", {})); setCustoms(load<Custom[]>("lettres-modeles", [])); }, []);
   const set = (k: string, v: string) => { const next = { ...values, [k]: v }; setValues(next); save("lettres", next); };
   const doc = useMemo(() => model.render(values), [model, values]);
   const groups = [...new Set(MODELS.map((m) => m.group))];
+  const saveCustoms = (c: Custom[]) => { setCustoms(c); save("lettres-modeles", c); };
+  const cv = (k: string) => (custom ? `${custom.id}_${k}` : k);
 
   return (
     <div className="grid gap-8 xl:grid-cols-[400px_1fr]">
       <div className="space-y-5">
         <label className="block"><span className="label">Modèle</span>
-          <select className="field" value={id} onChange={(e) => { setId(e.target.value); setEdit(false); }}>
+          <select className="field" value={id} onChange={(e) => { if (e.target.value === "__import") { setImporting(true); return; } setId(e.target.value); setEdit(false); }}>
+            {customs.length > 0 && <optgroup label="Mes modèles">{customs.map((c) => <option key={c.id} value={`custom:${c.id}`}>{c.name}</option>)}</optgroup>}
             {groups.map((g) => (
               <optgroup key={g} label={g}>{MODELS.filter((m) => m.group === g).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>
             ))}
+            <option value="__import">➕ Importer mon modèle (PDF, Word ou texte)…</option>
           </select>
         </label>
-        <div className="grid grid-cols-2 gap-3">
-          {model.fields.map((f) => (
-            <label key={f.k} className={f.half ? "" : "col-span-2"}>
-              <span className="label">{f.label}</span>
-              {f.type === "textarea" ? (
-                <textarea className="field min-h-20" value={values[f.k] || ""} placeholder={f.ph} onChange={(e) => set(f.k, e.target.value)} />
-              ) : (
-                <input className="field" type={f.type === "date" ? "date" : "text"} inputMode={f.type === "number" ? "decimal" : undefined}
-                  value={values[f.k] || ""} placeholder={f.ph} onChange={(e) => set(f.k, e.target.value)} />
-              )}
-            </label>
-          ))}
-        </div>
-        {doc.kind === "acte" && (
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={header} onChange={(e) => setHeader(e.target.checked)} /> En-tête « République de Guinée »</label>
+        {!importing && <button className="btn-ghost w-full text-sm" onClick={() => setImporting(true)}>➕ Importer mon propre modèle</button>}
+        {importing && <ImportPanel onCancel={() => setImporting(false)} onSave={(c) => { saveCustoms([c, ...customs]); setId(`custom:${c.id}`); setImporting(false); }} />}
+
+        {custom ? (
+          <>
+            <div className="grid gap-3">
+              {custom.slots.map((sl) => (
+                <label key={sl.key}><span className="label">{sl.label}</span>
+                  <input className="field" value={values[cv(sl.key)] || ""} onChange={(e) => set(cv(sl.key), e.target.value)} /></label>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={custom.header} onChange={(e) => saveCustoms(customs.map((c) => (c.id === custom.id ? { ...c, header: e.target.checked } : c)))} /> En-tête « République de Guinée »</label>
+            <button className="text-sm text-red-600 underline" onClick={() => { if (confirm(`Supprimer le modèle « ${custom.name} » ?`)) { saveCustoms(customs.filter((c) => c.id !== custom.id)); setId(MODELS[0].id); } }}>Supprimer ce modèle</button>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              {model.fields.map((f) => (
+                <label key={f.k} className={f.half ? "" : "col-span-2"}>
+                  <span className="label">{f.label}</span>
+                  {f.type === "textarea" ? (
+                    <textarea className="field min-h-20" value={values[f.k] || ""} placeholder={f.ph} onChange={(e) => set(f.k, e.target.value)} />
+                  ) : (
+                    <input className="field" type={f.type === "date" ? "date" : "text"} inputMode={f.type === "number" ? "decimal" : undefined}
+                      value={values[f.k] || ""} placeholder={f.ph} onChange={(e) => set(f.k, e.target.value)} />
+                  )}
+                </label>
+              ))}
+            </div>
+            {doc.kind === "acte" && (
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={header} onChange={(e) => setHeader(e.target.checked)} /> En-tête « République de Guinée »</label>
+            )}
+          </>
         )}
         <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-          Modèle indicatif. Pour un terrain, un bail important ou une grosse somme, faites relire l'acte par un notaire ou un juriste, et légalisez les signatures à la mairie.
+          Modèle indicatif. Pour un terrain, un bail important ou une grosse somme, faites relire l&apos;acte par un notaire ou un juriste, et légalisez les signatures à la mairie.
         </p>
       </div>
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <DocActions name={model.id} />
+          <DocActions name={custom ? custom.name.replace(/\s+/g, "-") : model.id} />
           <button className="btn-ghost text-sm" onClick={() => setEdit(!edit)}>{edit ? "✓ Terminer les retouches" : "✏️ Retoucher le texte"}</button>
         </div>
-        {edit && <p className="text-xs text-muted">Cliquez dans la page pour modifier le texte. Les retouches s'effacent si vous changez un champ.</p>}
-        <A4Preview editable={edit}><Page doc={doc} header={header} /></A4Preview>
+        {edit && <p className="text-xs text-muted">Cliquez dans la page pour modifier le texte. Les retouches s&apos;effacent si vous changez un champ.</p>}
+        <A4Preview editable={edit}>
+          {custom ? <CustomPage text={fill(custom.template, Object.fromEntries(custom.slots.map((sl) => [sl.key, values[cv(sl.key)] || ""])))} header={custom.header} /> : <Page doc={doc} header={header} />}
+        </A4Preview>
       </div>
     </div>
   );

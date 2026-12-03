@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import A4Preview from "@/components/A4Preview";
 import DocActions from "@/components/DocActions";
 import { load, save } from "@/lib/storage";
+import { extractText, parseResume } from "./importer";
 
 interface Exp { title: string; org: string; place: string; dates: string; details: string }
 interface Edu { title: string; org: string; dates: string }
@@ -158,6 +159,7 @@ export default function Resume() {
   const [tab, setTab] = useState<"cv" | "lettre">("cv");
   const [tpl, setTpl] = useState<Tpl>("classique");
   const [color, setColor] = useState(COLORS[0]);
+  const [imp, setImp] = useState<{ open: boolean; text: string; busy: boolean; msg: string }>({ open: false, text: "", busy: false, msg: "" });
 
   useEffect(() => { setD({ ...EMPTY, ...load<Partial<Data>>("cv", {}) }); }, []);
   const up = (patch: Partial<Data>) => { const next = { ...d, ...patch }; setD(next); save("cv", next); };
@@ -178,6 +180,22 @@ export default function Resume() {
     };
     r.readAsDataURL(f);
   };
+  const applyImport = (text: string) => {
+    const r = parseResume(text);
+    const found = [r.name, r.email, r.phone, r.profile, r.skills, r.languages].filter(Boolean).length + r.exps.length + r.edus.length;
+    if (!found) { setImp({ ...imp, msg: "Rien n'a pu être reconnu. Vérifiez le texte ou remplissez le formulaire." }); return; }
+    up({
+      name: r.name || d.name, job: r.job || d.job, email: r.email || d.email, phone: r.phone || d.phone, city: r.city || d.city,
+      profile: r.profile || d.profile, skills: r.skills || d.skills, languages: r.languages || d.languages, hobbies: r.hobbies || d.hobbies,
+      exps: r.exps.length ? r.exps : d.exps, edus: r.edus.length ? r.edus : d.edus,
+    });
+    setImp({ open: false, text: "", busy: false, msg: `Import terminé : ${r.exps.length} expérience(s), ${r.edus.length} formation(s). Vérifiez et complétez chaque champ.` });
+  };
+  const importFile = async (f?: File) => {
+    if (!f) return;
+    setImp({ ...imp, busy: true, msg: "" });
+    try { applyImport(await extractText(f)); } catch { setImp({ ...imp, busy: false, msg: "Ce fichier n'a pas pu être lu. Copiez-collez plutôt le texte de votre CV." }); }
+  };
   const inp = (k: keyof Data, label: string, ph = "", half = false) => (
     <label className={half ? "" : "col-span-2"}><span className="label">{label}</span>
       <input className="field" value={d[k] as string} placeholder={ph} onChange={(e) => up({ [k]: e.target.value } as Partial<Data>)} /></label>
@@ -194,6 +212,21 @@ export default function Resume() {
 
         {tab === "cv" ? (
           <>
+            <div className="rounded-xl border border-dashed border-brand/50 bg-brand-soft/40 p-3">
+              {!imp.open ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm">Vous avez déjà un CV ?</span>
+                  <label className="btn-ghost cursor-pointer px-3 py-1.5 text-sm">{imp.busy ? "Lecture…" : "📄 Importer PDF / Word"}<input type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={(e) => importFile(e.target.files?.[0])} /></label>
+                  <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setImp({ ...imp, open: true })}>📋 Coller le texte</button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <textarea className="field min-h-40 text-sm" placeholder="Collez ici le texte de votre CV (nom, contacts, expériences, formation, compétences…)" value={imp.text} onChange={(e) => setImp({ ...imp, text: e.target.value })} />
+                  <div className="flex gap-2"><button className="btn px-3 py-1.5 text-sm" onClick={() => applyImport(imp.text)} disabled={!imp.text.trim()}>Remplir mon CV</button><button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setImp({ ...imp, open: false })}>Annuler</button></div>
+                </div>
+              )}
+              {imp.msg && <p className="mt-2 text-xs text-brand-dark">{imp.msg}</p>}
+            </div>
             <div className="grid grid-cols-2 gap-3">
               {inp("name", "Nom et prénom", "Aïssatou Bah")}
               {inp("job", "Métier / poste visé", "Comptable confirmée")}
