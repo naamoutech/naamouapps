@@ -11,6 +11,16 @@ const modules: Record<string, React.ComponentType> = {
   "commerce/cout-envoi-chine-guinee": dynamic(() => import("@/tools/Freight"), { ssr: false, loading: Loading }),
   "fichiers/compresser": dynamic(() => import("@/tools/Compress"), { ssr: false, loading: Loading }),
   "pratique/qr-code": dynamic(() => import("@/tools/QrCode"), { ssr: false, loading: Loading }),
+  "commerce/facture-rapide": dynamic(() => import("@/tools/Invoice"), { ssr: false, loading: Loading }),
+  "commerce/marge-prix-de-vente": dynamic(() => import("@/tools/Margin"), { ssr: false, loading: Loading }),
+  "argent/tva-ht-ttc": dynamic(() => import("@/tools/Vat"), { ssr: false, loading: Loading }),
+  "argent/pret-mensualites": dynamic(() => import("@/tools/Loan"), { ssr: false, loading: Loading }),
+  "fichiers/fusionner-pdf": dynamic(() => import("@/tools/MergePdf"), { ssr: false, loading: Loading }),
+  "fichiers/photos-en-pdf": dynamic(() => import("@/tools/ImagesToPdf"), { ssr: false, loading: Loading }),
+  "fichiers/extraire-pages-pdf": dynamic(() => import("@/tools/SplitPdf"), { ssr: false, loading: Loading }),
+  "pratique/convertisseur-unites": dynamic(() => import("@/tools/Units"), { ssr: false, loading: Loading }),
+  "pratique/lien-whatsapp": dynamic(() => import("@/tools/WhatsappLink"), { ssr: false, loading: Loading }),
+  "pratique/compteur-mots": dynamic(() => import("@/tools/WordCount"), { ssr: false, loading: Loading }),
   "pratique/texte-en-image": dynamic(() => import("@/tools/TextToImage"), { ssr: false, loading: Loading }),
 };
 
