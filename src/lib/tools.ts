@@ -256,7 +256,7 @@ export const tools: Tool[] = [
     short: "Votre VPN privé sur votre serveur, gratuit.",
     description: "Créez votre propre VPN en quelques minutes : connexion chiffrée sur le Wi-Fi public, adresse IP cachée, tunnel partiel. Script d'installation du serveur et QR codes pour vos appareils, clés créées dans votre navigateur.",
     keywords: ["vpn", "naamvpn", "wifi", "sécurité", "ip", "privé", "wireguard", "tunnel", "connexion"],
-    icon: "🛡️",
+    icon: "/naamvpn-icon.png",
   },
 ];
 

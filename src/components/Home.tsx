@@ -108,7 +108,7 @@ function HeroBanner() {
         return (
           <div key={slug} className="absolute flex flex-col items-center justify-center text-center text-brand-dark"
             style={{ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${k}%`, transform: "translate(-50%, -50%)" }}>
-            <span style={{ fontSize: `${k * 0.3}cqw`, lineHeight: 1 }}>{t?.icon}</span>
+            {t?.icon?.startsWith("/") ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src={t.icon} alt="" style={{ width: `${k * 0.36}cqw`, height: `${k * 0.36}cqw` }} className="object-contain" />) : <span style={{ fontSize: `${k * 0.3}cqw`, lineHeight: 1 }}>{t?.icon}</span>}
             <span className="hidden font-bold leading-tight sm:block" style={{ fontSize: `${Math.max(k * 0.105, 0.95)}cqw`, marginTop: `${k * 0.04}cqw`, maxWidth: "88%" }}>{label}</span>
           </div>
         );
@@ -143,7 +143,7 @@ export default function Home() {
             <div className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl bg-white text-left text-ink shadow-xl">
               {results.length ? results.slice(0, 6).map((t) => (
                 <Link key={t.slug} href={toolPath(t)} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-paper">
-                  <span className="text-xl">{t.icon}</span><span><b className="block text-sm">{t.name}</b><span className="text-xs text-muted">{t.short}</span></span>
+                  <span className="grid h-6 w-6 place-items-center text-xl">{t.icon.startsWith("/") ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.icon} alt="" className="h-5 w-5 object-contain" /> : t.icon}</span><span><b className="block text-sm">{t.name}</b><span className="text-xs text-muted">{t.short}</span></span>
                 </Link>
               )) : <p className="px-4 py-3 text-sm text-muted">Aucune solution trouvée. Parcourez les catégories ci-dessous.</p>}
             </div>

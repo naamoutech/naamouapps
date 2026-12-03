@@ -63,7 +63,7 @@ export default function ToolShell({ id, name, icon, description }: { id: string;
       <div className="hide-solo mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold sm:gap-3 sm:text-3xl">
-            <span>{icon}</span> {name}
+            {icon.startsWith("/") ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={icon} alt="" className="h-8 w-8 object-contain sm:h-10 sm:w-10" /> : <span>{icon}</span>} {name}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">{description}</p>
         </div>

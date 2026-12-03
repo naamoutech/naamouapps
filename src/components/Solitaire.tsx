@@ -31,7 +31,7 @@ export default function Solitaire({ name, icon }: { name: string; icon: string }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-icon.png" alt="" className="h-7 w-7" />
           <span className="hidden text-sm font-bold sm:inline"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
-          <span className="max-w-[40vw] truncate text-sm text-muted">{icon} {name}</span>
+          <span className="flex max-w-[40vw] items-center gap-1 truncate text-sm text-muted">{icon.startsWith("/") ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={icon} alt="" className="h-5 w-5 object-contain" /> : <span>{icon}</span>} {name}</span>
           <button onClick={() => setSolo(false)} className="rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark" title="Rétablir la page complète (Échap)">🗖 Ensemble</button>
         </div>,
         document.body
