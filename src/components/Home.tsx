@@ -224,12 +224,26 @@ export default function Home() {
       </section>
 
       {/* Pourquoi nous */}
-      <section className="mt-24 rounded-3xl bg-paper p-8 md:p-12">
-        <h2 className="text-center text-2xl font-extrabold md:text-3xl">Pourquoi NaamouApps ?</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {[["🔒", "Confidentiel", "Vos fichiers, photos et documents sont traités dans votre appareil. Rien n'est envoyé sur nos serveurs."], ["⚡", "Rapide et léger", "Des pages légères, pensées pour les connexions mobiles et les petits forfaits internet."], ["🌍", "Pensé pour l'Afrique", "De Dakar à Nairobi, de Casablanca à Johannesburg : FCFA, naira, cedi, shilling, dirham, rand…, Orange Money, Wave, M-Pesa, tontine, fret depuis la Chine, en-têtes officiels de 20 pays. Chaque Africain s'y retrouve."]].map(([i, t, d]) => (
-            <div key={t}><span className="text-3xl">{i}</span><h3 className="mt-2 text-lg font-bold">{t}</h3><p className="mt-1 text-muted">{d}</p></div>
-          ))}
+      <section className="relative mt-24 mx-[calc(50%-50vw)] overflow-hidden bg-cover bg-center px-3 py-12 sm:px-6 md:py-16" style={{ backgroundImage: "url(/pq-fond.jpg)" }}>
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-white/95 px-6 pb-10 pt-8 shadow-2xl md:px-10">
+          <span className="pointer-events-none absolute -bottom-1 -left-1 h-16 w-40 rounded-bl-[2rem] border-b-[6px] border-l-[6px] border-accent" />
+          <span className="pointer-events-none absolute -bottom-1 -right-1 h-16 w-40 rounded-br-[2rem] border-b-[6px] border-r-[6px] border-accent" />
+          <h2 className="text-center text-3xl font-extrabold text-brand-dark md:text-5xl">Pourquoi <span className="italic">Naamou</span><span className="italic text-accent">Apps</span> ?</h2>
+          <div className="mx-auto mt-3 h-1.5 w-40 rounded-full bg-accent" />
+          <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
+            {[
+              ["/pq-laptop.png", "Simple et sûr", "Des outils faciles à utiliser, sans inscription, et vos fichiers restent sur votre appareil."],
+              ["/pq-apps.png", "Tout-en-un", "Une seule plateforme avec plusieurs outils pour vos besoins quotidiens : documents, argent, commerce, gestion, et plus encore."],
+              ["/pq-afrique.svg", "Pensé pour l'Afrique", "Des solutions adaptées aux réalités africaines (FCFA, naira, cedi, Mobile Money, tontine…), sans vous casser la tête ni payer chaque outil séparément. Un gain de temps et d'argent pour tous."],
+            ].map(([img, t, d]) => (
+              <div key={t} className="flex flex-col items-center px-2 text-center md:px-8">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img} alt="" className="h-36 w-auto object-contain drop-shadow-md" />
+                <h3 className="mt-4 text-2xl font-extrabold text-brand-dark">{t}</h3>
+                <p className="mt-2 text-[17px] leading-relaxed text-ink/80">{d}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
