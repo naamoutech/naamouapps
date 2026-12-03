@@ -188,7 +188,7 @@ export default function Letters() {
           <button className="btn-ghost text-sm" onClick={() => setEdit(!edit)}>{edit ? "✓ Terminer les retouches" : "✏️ Retoucher le texte"}</button>
         </div>
         {edit && <p className="text-xs text-muted">Cliquez dans la page pour modifier le texte. Les retouches s&apos;effacent si vous changez un champ.</p>}
-        <A4Preview editable={edit}>
+        <A4Preview editable={edit} sign="lettres">
           {custom ? <CustomPage text={fill(custom.template, Object.fromEntries(custom.slots.map((sl) => [sl.key, values[cv(sl.key)] || ""])))} header={custom.header} /> : <Page doc={doc} header={header} />}
         </A4Preview>
       </div>

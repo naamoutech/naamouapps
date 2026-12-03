@@ -306,7 +306,7 @@ export default function Resume() {
           {COLORS.map((c) => <button key={c} onClick={() => setColor(c)} className={`h-7 w-7 rounded-full ${color === c ? "ring-2 ring-offset-2 ring-ink" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}
         </div>
         <DocActions name={tab === "cv" ? `CV-${(d.name || "mon-cv").replace(/\s+/g, "-")}` : `Lettre-motivation-${(d.name || "").replace(/\s+/g, "-")}`} />
-        <A4Preview>{tab === "cv" ? <ResumeBody d={d} tpl={tpl} color={color} /> : <LetterBody d={d} color={color} tpl={tpl} />}</A4Preview>
+        <A4Preview sign="cv">{tab === "cv" ? <ResumeBody d={d} tpl={tpl} color={color} /> : <LetterBody d={d} color={color} tpl={tpl} />}</A4Preview>
         <p className="text-xs text-muted">Conseils : une page suffit sous 10 ans d'expérience ; mettez des chiffres dans vos réalisations ; utilisez une adresse e-mail sérieuse (prenom.nom@…). Vos informations restent dans votre appareil.</p>
       </div>
     </div>

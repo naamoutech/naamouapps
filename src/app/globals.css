@@ -57,6 +57,7 @@ body {
   #print-area, #print-area * { visibility: visible !important; }
   #print-area { position: absolute; left: 0; top: 0; box-shadow: none; transform: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   header, footer { display: none !important; }
+  .no-print { display: none !important; }
 }
 
 /* Documents Word affichés dans le lecteur */

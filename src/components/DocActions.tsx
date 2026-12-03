@@ -8,6 +8,8 @@ export function printableHtml() {
   const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).map((n) => n.outerHTML).join("");
   const clone = el.cloneNode(true) as HTMLElement;
   clone.removeAttribute("contenteditable");
+  clone.querySelectorAll(".no-print").forEach((n) => n.remove());
+  clone.querySelectorAll("[contenteditable]").forEach((n) => n.removeAttribute("contenteditable"));
   clone.style.transform = "none";
   clone.style.boxShadow = "none";
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${location.origin}/">${styles}
@@ -38,7 +40,9 @@ export default function DocActions({ name }: { name: string }) {
   const word = () => {
     const el = document.getElementById("print-area");
     if (!el) return;
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif}</style></head><body>${el.innerHTML}</body></html>`;
+    const c = el.cloneNode(true) as HTMLElement;
+    c.querySelectorAll(".no-print").forEach((n) => n.remove());
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif}</style></head><body>${c.innerHTML}</body></html>`;
     download(new Blob(["﻿", html], { type: "application/msword" }), `${name}.doc`);
   };
   return (

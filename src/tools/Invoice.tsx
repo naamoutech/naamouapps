@@ -467,7 +467,7 @@ export default function Invoice() {
           ))}
         </div>
         <DocActions name={`${d.kind.toLowerCase().replace(/\s+/g, "-").replace("ç", "c")}-${d.number}`} />
-        <A4Preview>{(s.template || "epure") === "epure" ? <PaperEpure d={d} s={s} /> : <Paper d={d} s={s} />}</A4Preview>
+        <A4Preview sign="factures">{(s.template || "epure") === "epure" ? <PaperEpure d={d} s={s} /> : <Paper d={d} s={s} />}</A4Preview>
         <p className="text-xs text-muted">🔒 Vos documents, clients et réglages restent dans cet appareil. Pensez à enregistrer chaque document pour le retrouver dans l&apos;historique.</p>
       </div>
     </div>
