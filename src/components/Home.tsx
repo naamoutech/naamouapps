@@ -69,7 +69,7 @@ function Illustration({ id }: { id: CategoryId }) {
 const POINTS: Record<CategoryId, string[]> = {
   argent: ["Convertir les monnaies et les unités", "Calculer la TVA et le bon prix de vente", "Simuler les mensualités d'un prêt"],
   commerce: ["Factures, devis, reçus et bons de livraison", "Estimer le fret de la Chine vers l'Afrique", "Lien WhatsApp, QR code et tontine journalière"],
-  bureau: ["CV professionnels et lettres de motivation", "Demandes, attestations, bail, procuration", "Suivre les tâches de l'équipe et compter les mots"],
+  bureau: ["CV professionnels et lettres de motivation", "Demandes, attestations, bail, procuration", "Gérer les tâches, et NaamVPN : votre VPN privé"],
   image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
   fichiers: ["Ouvrir PDF, Word, Excel, PowerPoint, plans DXF", "Compresser, fusionner, découper des PDF", "Transformer des photos en PDF"],
 };
@@ -93,7 +93,7 @@ const BUBBLES: [string, string, number, number, number][] = [
 ];
 function HeroBanner() {
   return (
-    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(92%, calc((100svh - 4.2rem - 262px) * 3))" }}>
+    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(92%, calc((100svh - 4.6rem - 250px) * 3))" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
       {/* Écran du téléphone */}
@@ -101,7 +101,7 @@ function HeroBanner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-icon.png" alt="" className="drop-shadow-lg" style={{ width: "4.2cqw", height: "4.2cqw" }} />
         <b style={{ fontSize: "1.25cqw", marginTop: "0.6cqw" }}>NaamouApps</b>
-        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>23 solutions</span>
+        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>24 solutions</span>
       </div>
       {BUBBLES.map(([slug, label, x, y, d]) => {
         const t = tools.find((x) => x.slug === slug); const k = d / W * 100;
@@ -127,11 +127,11 @@ export default function Home() {
   return (
     <div className="page-full">
       {/* En-tête : tout tient dans l'écran, l'image occupe l'essentiel du fond bleu */}
-      <section className="relative flex min-h-[calc(100svh-4.2rem)] flex-col justify-center overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
+      <section className="relative flex min-h-[calc(100svh-4.7rem)] flex-col justify-center overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
         <h1 className="relative mx-auto text-3xl font-extrabold leading-tight md:text-4xl xl:text-[2.75rem]">Plusieurs applis, une solution pour chaque problème.</h1>
-        <p className="relative mx-auto mt-2 max-w-5xl text-base text-white/90 md:text-lg">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
+        <p className="relative mx-auto mt-2 max-w-5xl text-base text-white/90 lg:max-w-none lg:whitespace-nowrap lg:text-[clamp(0.8rem,1.15vw,1.15rem)]">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
         <HeroBanner />
         <div className="relative mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
           <a href="#solutions" className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
@@ -155,7 +155,7 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 pt-8">
       {/* Chiffres clés */}
       <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[["23", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
+        {[["24", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
           <div key={b} className="rounded-2xl border border-line bg-white p-5 text-center"><p className="text-2xl font-extrabold text-brand">{a}</p><p className="mt-1 text-sm text-muted">{b}</p></div>
         ))}
       </section>

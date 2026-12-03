@@ -21,15 +21,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body className="min-h-screen antialiased">
         <header className="sticky top-0 z-20 border-b border-line/70 bg-white/85 shadow-sm backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold">
+          <div className="mx-auto flex h-[4.6rem] max-w-7xl items-center gap-2 px-3 sm:gap-6 sm:px-4">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5 text-lg font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-icon.png" alt="" width={36} height={36} className="h-9 w-9" />
-              <span className="text-xl font-extrabold italic tracking-tight"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
+              <img src="/logo-icon.png" alt="" width={44} height={44} className="h-9 w-9 sm:h-11 sm:w-11" />
+              <span className="text-xl font-extrabold italic tracking-tight max-[380px]:text-lg sm:text-2xl"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
             <DesktopMenu />
             <div className="ml-auto flex items-center gap-2"><MobileMenu />
-            <Link href="/pro/" className="whitespace-nowrap  rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand">
+            <Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold max-[380px]:px-2 sm:px-4 sm:py-2.5 sm:text-base text-white hover:bg-brand">
               Espace Pro
             </Link></div>
           </div>

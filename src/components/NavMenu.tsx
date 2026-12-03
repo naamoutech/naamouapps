@@ -15,16 +15,16 @@ export function DesktopMenu() {
   const close = () => { locked.current = open; setOpen(null); (document.activeElement as HTMLElement | null)?.blur(); };
 
   return (
-    <nav className="hidden items-center gap-1 text-sm font-medium text-muted lg:flex" onKeyDown={(e) => e.key === "Escape" && close()}>
+    <nav className="hidden items-center gap-1 text-base font-medium text-ink/75 lg:flex" onKeyDown={(e) => e.key === "Escape" && close()}>
       {categories.map((c) => (
         <div key={c.id} className="relative"
           onMouseEnter={() => { if (timer.current) clearTimeout(timer.current); if (locked.current !== c.id) setOpen(c.id); }}
           onMouseMove={() => { if (!open && locked.current !== c.id) setOpen(c.id); }}
           onMouseLeave={() => { locked.current = null; timer.current = setTimeout(() => setOpen((o) => (o === c.id ? null : o)), 120); }}>
           <Link href={`/${c.id}/`} onClick={close} onFocus={() => { if (locked.current !== c.id) setOpen(c.id); }} aria-expanded={open === c.id}
-            className={`block rounded-md px-2.5 py-2 hover:bg-brand-soft hover:text-brand ${open === c.id ? "bg-brand-soft text-brand" : ""}`}>{c.name}</Link>
+            className={`block whitespace-nowrap rounded-lg px-3.5 py-2.5 hover:bg-brand-soft hover:text-brand ${open === c.id ? "bg-brand-soft text-brand" : ""}`}>{c.name}</Link>
           {open === c.id && (
-            <div className="absolute left-0 top-full z-30 w-72 pt-1" data-menu="desktop">
+            <div className="absolute left-0 top-full z-30 w-80 pt-1" data-menu="desktop">
               <div className="rounded-xl border border-line bg-white p-2 shadow-lg">
                 {toolsIn(c.id).map((t) => (
                   <Link key={t.slug} href={toolPath(t)} onClick={close} className="flex items-start gap-3 rounded-lg px-3 py-2 hover:bg-paper">
@@ -47,11 +47,11 @@ export function MobileMenu() {
   useEffect(() => setOpen(false), [pathname]);
   return (
     <div className="lg:hidden">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-ghost whitespace-nowrap px-3 py-1.5 text-sm">{open ? "✕ Fermer" : "☰ Menu"}</button>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-ghost whitespace-nowrap px-3 py-2 text-sm max-[380px]:px-2 sm:px-4 sm:text-base">{open ? "✕ Fermer" : "☰ Menu"}</button>
       {open && (
         <>
-          <div className="fixed inset-0 top-16 z-20 bg-black/20" onClick={() => setOpen(false)} />
-          <div className="fixed left-3 right-3 top-16 z-30 max-h-[75vh] overflow-y-auto rounded-xl border border-line bg-white p-3 shadow-lg" data-menu="mobile">
+          <div className="fixed inset-0 top-[4.6rem] z-20 bg-black/20" onClick={() => setOpen(false)} />
+          <div className="fixed left-3 right-3 top-[4.6rem] z-30 max-h-[75vh] overflow-y-auto rounded-xl border border-line bg-white p-3 shadow-lg" data-menu="mobile">
             {categories.map((c) => (
               <div key={c.id} className="mb-3">
                 <Link href={`/${c.id}/`} onClick={() => setOpen(false)} className="mb-1 block text-xs font-bold uppercase tracking-wide text-brand">{c.icon} {c.name}</Link>

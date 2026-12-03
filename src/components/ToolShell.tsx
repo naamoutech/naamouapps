@@ -30,6 +30,7 @@ const modules: Record<string, React.ComponentType> = {
   "convertisseur-unites": dynamic(() => import("@/tools/Units"), { ssr: false, loading: Loading }),
   "lien-whatsapp": dynamic(() => import("@/tools/WhatsappLink"), { ssr: false, loading: Loading }),
   "compteur-mots": dynamic(() => import("@/tools/WordCount"), { ssr: false, loading: Loading }),
+  "naamvpn": dynamic(() => import("@/tools/NaamVPN"), { ssr: false, loading: Loading }),
   "texte-en-image": dynamic(() => import("@/tools/TextToImage"), { ssr: false, loading: Loading }),
 };
 

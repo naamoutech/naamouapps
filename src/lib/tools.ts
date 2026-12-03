@@ -23,7 +23,7 @@ export interface Tool {
 export const categories: Category[] = [
   { id: "argent", name: "Argent", description: "Convertir les monnaies et les unités, calculer la TVA, la marge et un prêt.", icon: "💱" },
   { id: "commerce", name: "Commerce", description: "Factures et reçus, fret, contact WhatsApp, QR code et tontine.", icon: "📦" },
-  { id: "bureau", name: "Bureau", description: "CV, lettres et attestations, gestion des tâches, compteur de mots.", icon: "🗂️" },
+  { id: "bureau", name: "Bureau", description: "CV, lettres et attestations, tâches, compteur de mots et VPN privé.", icon: "🗂️" },
   { id: "image", name: "Image et design", description: "Logo, détourage, retouche et images à partager.", icon: "🎨" },
   { id: "fichiers", name: "PDF et fichiers", description: "Lire, compresser, assembler et découper vos fichiers.", icon: "📄" },
 ];
@@ -248,6 +248,15 @@ export const tools: Tool[] = [
     description: "Collez un texte pour compter les mots, les caractères et les phrases, et estimer le temps de lecture.",
     keywords: ["mots", "caractères", "compter", "texte", "lettres", "lecture"],
     icon: "🔤",
+  },
+  {
+    slug: "naamvpn",
+    category: "bureau",
+    name: "NaamVPN",
+    short: "Votre VPN privé sur votre serveur, gratuit.",
+    description: "Créez votre propre VPN en quelques minutes : connexion chiffrée sur le Wi-Fi public, adresse IP cachée, tunnel partiel. Script d'installation du serveur et QR codes pour vos appareils, clés créées dans votre navigateur.",
+    keywords: ["vpn", "naamvpn", "wifi", "sécurité", "ip", "privé", "wireguard", "tunnel", "connexion"],
+    icon: "🛡️",
   },
 ];
 
