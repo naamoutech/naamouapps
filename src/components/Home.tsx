@@ -143,6 +143,9 @@ function HeroBanner() {
           </div>
         );
       })}
+      {/* Mains et contour du téléphone au premier plan : les textes passent derrière */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/hero-avant.png" alt="" className="pointer-events-none absolute top-0 h-full" style={{ left: `${380 / W * 100}%`, width: `${450 / W * 100}%` }} />
     </div>
   );
 }
