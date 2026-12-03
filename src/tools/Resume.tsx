@@ -24,7 +24,7 @@ const TPLS: { id: Tpl; name: string; hint: string }[] = [
   { id: "moderne", name: "Moderne", hint: "Colonne de couleur à gauche, avec photo" },
   { id: "elegant", name: "Élégant", hint: "En-tête centré, style soigné" },
 ];
-const COLORS = ["#0f766e", "#1e3a8a", "#7c2d12", "#111827", "#6d28d9", "#b45309"];
+const COLORS = ["#0a4aa3", "#1e3a8a", "#7c2d12", "#111827", "#6d28d9", "#b45309"];
 const list = (s: string) => s.split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
 const lines = (s: string) => s.split("\n").map((x) => x.replace(/^[-•]\s*/, "").trim()).filter(Boolean);
 

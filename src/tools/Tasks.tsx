@@ -16,14 +16,14 @@ interface Store { projects: Project[]; tasks: Task[] }
 const STATUS: { id: Status; name: string; color: string }[] = [
   { id: "todo", name: "À faire", color: "#a8a29e" },
   { id: "doing", name: "En cours", color: "#f59e0b" },
-  { id: "done", name: "Terminé", color: "#0f766e" },
+  { id: "done", name: "Terminé", color: "#0a4aa3" },
 ];
 const PRIO: Record<Prio, { name: string; cls: string }> = {
   haute: { name: "Haute", cls: "bg-red-100 text-red-700" },
   normale: { name: "Normale", cls: "bg-stone-100 text-stone-700" },
   basse: { name: "Basse", cls: "bg-sky-100 text-sky-700" },
 };
-const COLORS = ["#0f766e", "#1e40af", "#b45309", "#7c3aed", "#be123c", "#15803d"];
+const COLORS = ["#0a4aa3", "#1e40af", "#b45309", "#7c3aed", "#be123c", "#15803d"];
 const uid = () => Math.random().toString(36).slice(2, 10);
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const TODAY = () => iso(new Date());
@@ -82,7 +82,7 @@ function Donut({ parts, label }: { parts: { v: number; c: string; name: string }
   );
 }
 
-const Bar = ({ value, color = "#0f766e" }: { value: number; color?: string }) => (
+const Bar = ({ value, color = "#0a4aa3" }: { value: number; color?: string }) => (
   <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full transition-all" style={{ width: `${value}%`, background: color }} /></div>
 );
 
@@ -301,7 +301,7 @@ export default function Tasks() {
                 </div>
                 {plan.map((t) => {
                   const a = X(t.start && t.start <= t.due ? t.start : t.due), b = X(t.due) + 100 / days;
-                  const c = late(t) ? "#dc2626" : proj(t.project)?.color || "#0f766e";
+                  const c = late(t) ? "#dc2626" : proj(t.project)?.color || "#0a4aa3";
                   return (
                     <div key={t.id} className="flex h-10 items-center border-t border-line/60">
                       <button onClick={() => setOpen(t.id)} className="w-48 truncate pr-3 text-left text-sm hover:text-brand">{t.title}</button>
@@ -383,7 +383,7 @@ export default function Tasks() {
             <div className="mt-5">
               <div className="mb-1 flex justify-between"><span className="label mb-0">Avancement</span><b>{pct(sel)} %</b></div>
               {sel.checks.length ? <Bar value={pct(sel)} /> : (
-                <input type="range" min={0} max={100} step={5} value={pct(sel)} className="w-full accent-[#0f766e]"
+                <input type="range" min={0} max={100} step={5} value={pct(sel)} className="w-full accent-[#0a4aa3]"
                   onChange={(e) => { const v = +e.target.value; upTask(sel.id, { progress: v, status: v === 100 ? "done" : v > 0 ? "doing" : sel.status === "done" ? "doing" : sel.status }); }} />
               )}
               <p className="mt-1 text-xs text-muted">{sel.checks.length ? "Calculé à partir de la liste de contrôle." : "Déplacez le curseur, ou ajoutez des étapes ci-dessous pour un calcul automatique."}</p>

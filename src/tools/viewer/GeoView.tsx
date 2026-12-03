@@ -8,7 +8,7 @@ export type Shape =
   | { t: "text"; layer: string; p: [number, number]; text: string; h: number; color?: string }
   | { t: "point"; layer: string; p: [number, number]; label?: string; color?: string };
 
-const PALETTE = ["#0f766e", "#1d4ed8", "#b45309", "#7c3aed", "#be123c", "#15803d", "#0e7490", "#a21caf", "#4d7c0f", "#c2410c"];
+const PALETTE = ["#0a4aa3", "#1d4ed8", "#b45309", "#7c3aed", "#be123c", "#15803d", "#0e7490", "#a21caf", "#4d7c0f", "#c2410c"];
 
 function bounds(shapes: Shape[]) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

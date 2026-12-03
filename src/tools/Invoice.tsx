@@ -23,7 +23,7 @@ interface DocData {
 interface Settings { seller: Party; logo: string; stamp: string; color: string; counters: Record<string, number> }
 
 const CURR: Record<string, string> = { GNF: "francs guinéens", XOF: "francs CFA", EUR: "euros", USD: "dollars américains", CNY: "yuans" };
-const COLORS = ["#0f766e", "#1e3a8a", "#111827", "#7c2d12", "#6d28d9", "#be123c"];
+const COLORS = ["#0a4aa3", "#1e3a8a", "#111827", "#7c2d12", "#6d28d9", "#be123c"];
 const EMPTY_PARTY: Party = { name: "", address: "", phone: "", email: "", nif: "" };
 const today = () => new Date().toISOString().slice(0, 10);
 const plus = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);

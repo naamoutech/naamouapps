@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-brand: #0f766e;
-  --color-brand-dark: #115e59;
-  --color-brand-soft: #e6f4f2;
-  --color-accent: #f59e0b;
+  --color-brand: #0a4aa3;
+  --color-brand-dark: #01408f;
+  --color-brand-soft: #e8f0fb;
+  --color-accent: #fe8a02;
   --color-ink: #1c1917;
   --color-muted: #57534e;
   --color-line: #e7e5e4;

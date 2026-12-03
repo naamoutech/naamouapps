@@ -9,10 +9,12 @@ export const metadata: Metadata = {
   description:
     "Explorez, votre solution est sûrement ici. Petits outils gratuits du quotidien et espace pro pour les entreprises.",
   manifest: "/manifest.webmanifest",
+  icons: { apple: "/apple-touch-icon.png" },
+  openGraph: { title: "NaamouApps", description: "Plusieurs applis, une solution pour chaque problème.", images: ["/og-image.jpg"], locale: "fr_FR", type: "website" },
   metadataBase: new URL("https://naamouapps.com"),
 };
 
-export const viewport: Viewport = { themeColor: "#0f766e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0a4aa3", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,8 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
             <Link href="/" className="flex items-center gap-2 text-lg font-bold">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-white">N</span>
-              <span>Naamou<span className="text-brand">Apps</span></span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-icon.png" alt="" width={36} height={36} className="h-9 w-9" />
+              <span className="text-xl font-extrabold italic tracking-tight"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
             <nav className="hidden gap-5 text-sm font-medium text-muted md:flex">
               {categories.map((c) => (

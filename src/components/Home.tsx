@@ -42,6 +42,8 @@ export default function Home() {
   return (
     <>
       <section className="rounded-2xl bg-brand px-6 py-12 text-center text-white md:py-16">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-icon.png" alt="NaamouApps" width={84} height={84} className="mx-auto mb-5 h-20 w-20 drop-shadow-lg" />
         <h1 className="text-3xl font-bold md:text-5xl">Plusieurs applis, une solution pour chaque problème.</h1>
         <p className="mt-3 text-lg text-white/85">Explorez, votre solution est sûrement ici.</p>
         <div className="mx-auto mt-8 max-w-2xl">

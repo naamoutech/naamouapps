@@ -55,7 +55,7 @@ export default function BgRemove() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [bg, setBg] = useState<Bg>("transparent");
-  const [color, setColor] = useState("#0f766e");
+  const [color, setColor] = useState("#0a4aa3");
   const [bgImg, setBgImg] = useState<HTMLImageElement | null>(null);
   const [edge, setEdge] = useState(50);
   const [compare, setCompare] = useState(false);
@@ -174,7 +174,7 @@ export default function BgRemove() {
             </div>
           </div>
           <label className="block"><span className="label">Bords : {edge < 35 ? "doux" : edge > 65 ? "nets" : "équilibrés"}</span>
-            <input type="range" min={0} max={100} value={edge} onChange={(e) => setEdge(+e.target.value)} className="w-full accent-[#0f766e]" /></label>
+            <input type="range" min={0} max={100} value={edge} onChange={(e) => setEdge(+e.target.value)} className="w-full accent-[#0a4aa3]" /></label>
           <div className="space-y-2">
             <button className="btn w-full" onClick={() => save("png")}>Télécharger en PNG (HD)</button>
             {bg !== "transparent" && <button className="btn-ghost w-full" onClick={() => save("jpg")}>Télécharger en JPG</button>}

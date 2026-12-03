@@ -123,7 +123,7 @@ export default function PhotoRepair() {
             <b>1.</b> Peignez en rouge la partie abîmée ou à effacer.<br /><b>2.</b> Cliquez sur « Réparer ».<br /><b>3.</b> Recommencez par petites zones si besoin.
           </div>
           <label className="block"><span className="label">Taille du pinceau : {brush}px</span>
-            <input type="range" min={6} max={90} value={brush} onChange={(e) => setBrush(+e.target.value)} className="w-full accent-[#0f766e]" /></label>
+            <input type="range" min={6} max={90} value={brush} onChange={(e) => setBrush(+e.target.value)} className="w-full accent-[#0a4aa3]" /></label>
           <div className="grid grid-cols-2 gap-2">
             <button className="btn col-span-2" onClick={repair} disabled={!hasMask || busy}>{busy ? "Réparation…" : "✨ Réparer"}</button>
             <button className="btn-ghost text-sm" onClick={clearMask} disabled={!hasMask}>Effacer le rouge</button>
@@ -134,7 +134,7 @@ export default function PhotoRepair() {
             <p className="label">Réglages</p>
             {([["b", "Luminosité"], ["c", "Contraste"], ["s", "Couleurs"]] as const).map(([k, l]) => (
               <label key={k} className="block text-sm">{l} : {adj[k]} %
-                <input type="range" min={50} max={150} value={adj[k]} onChange={(e) => setAdj({ ...adj, [k]: +e.target.value })} className="w-full accent-[#0f766e]" /></label>
+                <input type="range" min={50} max={150} value={adj[k]} onChange={(e) => setAdj({ ...adj, [k]: +e.target.value })} className="w-full accent-[#0a4aa3]" /></label>
             ))}
           </div>
           <button className="btn w-full" onClick={save}>Télécharger la photo</button>

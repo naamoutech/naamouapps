@@ -82,7 +82,7 @@ export default function TextToImage() {
           </div>
           <label>
             <span className="label">Taille du texte : {fontSize}</span>
-            <input type="range" min={28} max={72} value={fontSize} onChange={(e) => setFontSize(+e.target.value)} className="w-full accent-[#0f766e]" />
+            <input type="range" min={28} max={72} value={fontSize} onChange={(e) => setFontSize(+e.target.value)} className="w-full accent-[#0a4aa3]" />
           </label>
         </div>
         <label className="block">

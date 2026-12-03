@@ -34,7 +34,7 @@ const FONTS = [
   { id: "light", name: "Fine", css: "'Segoe UI', 'Helvetica Neue', Arial, sans-serif", weight: 300 },
 ];
 const PALETTES = [
-  ["#0f766e", "#f59e0b"], ["#1e3a8a", "#38bdf8"], ["#7c2d12", "#fbbf24"], ["#111827", "#ef4444"],
+  ["#0a4aa3", "#f59e0b"], ["#1e3a8a", "#38bdf8"], ["#7c2d12", "#fbbf24"], ["#111827", "#ef4444"],
   ["#14532d", "#84cc16"], ["#6d28d9", "#f472b6"], ["#b91c1c", "#111827"], ["#0f172a", "#a3a3a3"],
 ];
 const LAYOUTS = [

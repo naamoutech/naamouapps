@@ -35,7 +35,7 @@ function cardSvg(st: Store, client: Client, card: Card) {
     const r = Math.floor((d - 1) / 10), col = (d - 1) % 10;
     const x = d === 31 ? gx + 9 * cw : gx + col * cw, y = d === 31 ? gy + 3 * ch : gy + r * ch;
     const paid = !!card.days[d], off = d > n;
-    cells += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${off ? "#cbd5e1" : paid ? "#0f766e" : "none"}" stroke="#0f172a" stroke-width="2"/>`;
+    cells += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${off ? "#cbd5e1" : paid ? "#0a4aa3" : "none"}" stroke="#0f172a" stroke-width="2"/>`;
     cells += `<text x="${x + cw / 2}" y="${y + 31}" font-size="24" font-weight="700" text-anchor="middle" fill="${paid ? "#fff" : "#0f172a"}">${d}</text>`;
     if (paid) cells += `<path d="M${x + 8} ${y + 8}L${x + cw - 8} ${y + ch - 8}" stroke="#fde68a" stroke-width="2.5" opacity=".8"/>`;
   }
