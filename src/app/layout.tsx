@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="flex shrink-0 items-center gap-2.5 text-lg font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-icon.png" alt="" width={44} height={44} className="h-9 w-9 sm:h-11 sm:w-11" />
-              <span className="text-xl font-extrabold italic tracking-tight max-[380px]:text-lg sm:text-2xl"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
+              <span className="text-xl font-extrabold italic tracking-tight max-[380px]:text-lg max-[350px]:hidden sm:text-2xl"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
             <DesktopMenu />
             <div className="ml-auto flex items-center gap-2"><MobileMenu />

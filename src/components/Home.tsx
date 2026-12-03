@@ -50,7 +50,7 @@ function Illustration({ id }: { id: CategoryId }) {
     case "fichiers":
       return (
         <div className={frame}>
-          <div className="relative h-44">
+          <div className="relative h-44 overflow-hidden">
             {["PDF", "DOCX", "XLSX", "DXF"].map((e, i) => (
               <div key={e} className="absolute w-32 rounded-lg border border-line bg-white p-3 shadow-md" style={{ left: `${i * 22}%`, top: `${(i % 2) * 18 + 10}px`, transform: `rotate(${(i - 1.5) * 5}deg)` }}>
                 <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold text-white ${["bg-red-600", "bg-blue-600", "bg-green-600", "bg-amber-600"][i]}`}>{e}</span>
@@ -93,7 +93,7 @@ const BUBBLES: [string, string, number, number, number][] = [
 ];
 function HeroBanner() {
   return (
-    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(92%, calc((100svh - 4.6rem - 250px) * 3))" }}>
+    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(96%, calc((100svh - 4.6rem - 250px) * 3))" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
       {/* Écran du téléphone */}
@@ -127,7 +127,7 @@ export default function Home() {
   return (
     <div className="page-full">
       {/* En-tête : tout tient dans l'écran, l'image occupe l'essentiel du fond bleu */}
-      <section className="relative flex min-h-[calc(100svh-4.7rem)] flex-col justify-center overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
+      <section className="relative flex flex-col justify-center md:min-h-[calc(100svh-4.7rem)] overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
         <h1 className="relative mx-auto text-3xl font-extrabold leading-tight md:text-4xl xl:text-[2.75rem]">Plusieurs applis, une solution pour chaque problème.</h1>

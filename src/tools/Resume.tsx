@@ -234,7 +234,7 @@ export default function Resume() {
               {inp("email", "E-mail", "prenom.nom@gmail.com", true)}
               {inp("city", "Ville", "Dakar, Abidjan, Conakry…", true)}
               {inp("link", "Site ou profil (facultatif)", "", true)}
-              <label className="col-span-2 text-sm text-muted">Photo (facultatif) : <input type="file" accept="image/*" className="mt-1 block text-sm" onChange={(e) => photo(e.target.files?.[0])} />
+              <label className="col-span-2 text-sm text-muted">Photo (facultatif) : <input type="file" accept="image/*" className="mt-1 block w-full max-w-full text-sm" onChange={(e) => photo(e.target.files?.[0])} />
                 {d.photo && <button className="mt-1 text-xs underline" onClick={() => up({ photo: "" })}>Retirer la photo</button>}</label>
               <label className="col-span-2"><span className="label">Profil (3 à 4 lignes)</span>
                 <textarea className="field min-h-20" value={d.profile} onChange={(e) => up({ profile: e.target.value })} placeholder="Comptable avec 5 ans d'expérience en PME, spécialisée en fiscalité et en gestion de trésorerie…" /></label>

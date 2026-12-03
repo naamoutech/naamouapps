@@ -245,7 +245,7 @@ export default function Tasks() {
       {/* Onglets de vue */}
       <div className="flex gap-1 rounded-lg bg-paper p-1 sm:w-fit">
         {([["tableau", "Tableau"], ["liste", "Liste"], ["planning", "Planning"], ["bilan", "Bilan"]] as const).map(([k, n]) => (
-          <button key={k} onClick={() => setView(k)} className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold ${view === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{n}</button>
+          <button key={k} onClick={() => setView(k)} className={`flex-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold sm:px-4 ${view === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{n}</button>
         ))}
       </div>
 

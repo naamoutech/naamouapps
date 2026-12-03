@@ -62,19 +62,19 @@ export default function ToolShell({ id, name, icon, description }: { id: string;
     <>
       <div className="hide-solo mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold">
+          <h1 className="flex items-center gap-2 text-2xl font-bold sm:gap-3 sm:text-3xl">
             <span>{icon}</span> {name}
           </h1>
-          <p className="mt-2 max-w-2xl text-muted">{description}</p>
+          <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">{description}</p>
         </div>
         <div className="flex flex-wrap gap-2">
         <Solitaire name={name} icon={icon} />
-        <button onClick={() => setFav(toggleFavorite(id).includes(id))} className="btn-ghost">
-          <span className="text-accent">{fav ? "★" : "☆"}</span> {fav ? "Dans vos favoris" : "Ajouter aux favoris"}
+        <button onClick={() => setFav(toggleFavorite(id).includes(id))} className="btn-ghost px-3 py-2 text-sm sm:px-4 sm:py-2.5 sm:text-base">
+          <span className="text-accent">{fav ? "★" : "☆"}</span> <span className="sm:hidden">{fav ? "Favori" : "Favoris"}</span><span className="hidden sm:inline">{fav ? "Dans vos favoris" : "Ajouter aux favoris"}</span>
         </button>
         </div>
       </div>
-      <div className="tool-window card mt-6 p-5 md:p-8">
+      <div className="tool-window card mt-5 p-4 sm:mt-6 sm:p-5 md:p-8">
         <Guard>{Tool ? <Tool /> : <p>Outil introuvable.</p>}</Guard>
       </div>
     </>

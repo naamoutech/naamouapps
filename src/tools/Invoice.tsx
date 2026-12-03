@@ -343,12 +343,12 @@ export default function Invoice() {
                 <button key={k.id} onClick={() => changeKind(k.id)} className={`rounded-full border px-3 py-1.5 text-sm font-medium ${d.kind === k.id ? "border-brand bg-brand text-white" : "border-line bg-white"}`}>{k.label}</button>
               ))}
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              <label className="col-span-1"><span className="label">Numéro</span><input className="field" value={d.number} onChange={(e) => up({ number: e.target.value })} /></label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <label className="col-span-2 sm:col-span-1"><span className="label">Numéro</span><input className="field" value={d.number} onChange={(e) => up({ number: e.target.value })} /></label>
               <label><span className="label">Date</span><input className="field" type="date" value={d.date} onChange={(e) => up({ date: e.target.value })} /></label>
               <label><span className="label">Monnaie</span><select className="field" value={d.currency} onChange={(e) => { save("facture-devise", e.target.value); up({ currency: e.target.value }); }}>{MONEYS.map((m) => <option key={m.code} value={m.code}>{m.flag} {m.code}</option>)}</select></label>
               {(d.kind === "FACTURE" || d.kind === "DEVIS" || d.kind === "PROFORMA") && (
-                <label className="col-span-3"><span className="label">{d.kind === "FACTURE" ? "Échéance de paiement (facultatif)" : "Valable jusqu'au"}</span><input className="field" type="date" value={d.due} onChange={(e) => up({ due: e.target.value })} /></label>
+                <label className="col-span-2 sm:col-span-3"><span className="label">{d.kind === "FACTURE" ? "Échéance de paiement (facultatif)" : "Valable jusqu'au"}</span><input className="field" type="date" value={d.due} onChange={(e) => up({ due: e.target.value })} /></label>
               )}
             </div>
 

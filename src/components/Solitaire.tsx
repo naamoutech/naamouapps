@@ -25,7 +25,7 @@ export default function Solitaire({ name, icon }: { name: string; icon: string }
 
   return (
     <>
-      <button onClick={() => setSolo(true)} className="btn-ghost" title="Afficher seulement cet outil">🗗 Solitaire</button>
+      <button onClick={() => setSolo(true)} className="btn-ghost hidden md:inline-flex" title="Afficher seulement cet outil">🗗 Solitaire</button>
       {solo && createPortal(
         <div className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-line bg-white/95 py-1.5 pl-2 pr-1.5 shadow-xl backdrop-blur">
           {/* eslint-disable-next-line @next/next/no-img-element */}

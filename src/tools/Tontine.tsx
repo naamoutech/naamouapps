@@ -183,7 +183,7 @@ export default function Tontine() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-lg bg-paper p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg bg-paper p-1">
           {([["tournee", "Tournée du jour"], ["clients", `Clients (${st.clients.length})`], ["bilan", "Bilan du mois"], ["reglages", "Mes réglages"]] as const).map(([k, n]) => (
             <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-2 text-sm font-semibold ${tab === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{n}</button>
           ))}
