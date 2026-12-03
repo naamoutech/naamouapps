@@ -178,6 +178,11 @@ export default function Letters() {
           </>
         ) : (
           <>
+            {model.example && (
+              <button className="btn-ghost w-full text-sm" onClick={() => { const next = { ...values, ...model.example }; setValues(next); save("lettres", next); }}>
+                ✨ Remplir avec le modèle standard (exemple)
+              </button>
+            )}
             <div className="grid grid-cols-2 gap-3">
               {model.fields.map((f) => (
                 <label key={f.k} className={f.half ? "" : "col-span-2"}>

@@ -15,7 +15,7 @@ export interface Doc {
   witnesses?: boolean;
   legalisation?: boolean;
 }
-export interface Model { id: string; group: string; name: string; fields: Field[]; render: (v: V) => Doc }
+export interface Model { id: string; group: string; name: string; fields: Field[]; render: (v: V) => Doc; example?: V }
 
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export const d = (s?: string) => {
@@ -252,3 +252,20 @@ export const MODELS: Model[] = [
     }),
   },
 ];
+
+// Modèle standard : un exemple complet et réaliste par document, que l'utilisateur adapte ensuite.
+const EXAMPLES: Record<string, V> = {
+  "demande-emploi": { nom: "Mamadou Diallo", adresse: "Hamdallaye, commune de Ratoma, Conakry", tel: "+224 620 00 00 00", email: "mamadou.diallo@email.com", dest: "Monsieur le Directeur Général", societe: "Société Sahel Services", poste: "Comptable", diplome: "Licence en comptabilité et gestion", experience: "trois ans d'expérience comme assistant comptable", ville: "Conakry", date: today() },
+  "demande-stage": { nom: "Aïssatou Bah", adresse: "Médina, Dakar", tel: "+221 77 000 00 00", email: "aissatou.bah@email.com", dest: "Monsieur le Directeur des Ressources Humaines", societe: "Groupe Teranga Digital", ecole: "Université Cheikh Anta Diop, Licence 3 Informatique", domaine: "le développement web", duree: "trois mois à partir de janvier 2027", ville: "Dakar", date: today() },
+  "demande-conge": { nom: "Ibrahima Traoré", adresse: "Cocody, Abidjan", tel: "+225 07 00 00 00 00", email: "", poste: "Agent commercial, service des ventes", dest: "Monsieur le Directeur", societe: "Ivoire Distribution", debut: "2027-01-05", fin: "2027-01-20", motif: "congé annuel", ville: "Abidjan", date: today() },
+  "demission": { nom: "Fatou Camara", adresse: "Almadies, Dakar", tel: "+221 78 000 00 00", email: "", poste: "Chargée de clientèle", dest: "Monsieur le Directeur Général", societe: "Banque Atlantique Sénégal", preavis: "un mois", depart: "2027-01-31", ville: "Dakar", date: today() },
+  "attestation-travail": { signataire: "Ibrahima Camara", fonction: "Directeur Général", societe: "Entreprise Fouta BTP", siege: "Zone industrielle de Matoto, Conakry", employe: "Ousmane Barry", poste: "Chef de chantier", depuis: "2023-03-01", contrat: "CDI", ville: "Conakry", date: today() },
+  "attestation-hebergement": { h_nom: "Mariama Sow", h_piece: "CNI n° 123456789", h_adresse: "Quartier Dixinn, Conakry", h_tel: "+224 621 00 00 00", heberge: "Alpha Oumar Barry", naissance: "1998-06-12", depuis: "2025-09-01", ville: "Conakry", date: today() },
+  "attestation-vente": { v_nom: "Sékou Keïta", v_piece: "CNI n° 112233445", v_adresse: "Bamako-Coura, Bamako", v_tel: "+223 70 00 00 00", a_nom: "Moussa Diarra", a_piece: "CNI n° 998877665", a_adresse: "Badalabougou, Bamako", a_tel: "+223 76 00 00 00", bien: "Moto de marque Sanili, couleur rouge, année 2022, n° de châssis SNL2022XXXX, immatriculation BA-1234-MC", prix: "750000", devise: "FCFA", paiement: "en espèces, en une seule fois", ville: "Bamako", date: today() },
+  "vente-terrain": { v_nom: "Amadou Baldé", v_piece: "CNI n° 445566778", v_adresse: "Labé, Guinée", v_tel: "+224 622 00 00 00", a_nom: "Kadiatou Barry", a_piece: "CNI n° 334455667", a_adresse: "Kipé, Conakry", a_tel: "+224 623 00 00 00", situation: "Quartier Sonfonia, secteur 2, commune de Ratoma, Conakry", superficie: "500", lot: "12", limites: "Nord : parcelle de M. Sow  Sud : voie publique  Est : parcelle de Mme Camara  Ouest : terrain non bâti", titre: "attestation de détention coutumière délivrée par le chef de quartier", prix: "45000000", devise: "GNF", paiement: "en totalité à la signature du présent acte", ville: "Conakry", date: today() },
+  "bail": { b_nom: "Ramatoulaye Diallo", b_piece: "CNI n° 556677889", b_adresse: "Nongo, Conakry", b_tel: "+224 624 00 00 00", l_nom: "Boubacar Sylla", l_piece: "CNI n° 667788990", l_adresse: "Ratoma, Conakry", l_tel: "+224 625 00 00 00", logement: "Appartement de 2 chambres, 1 salon, cuisine et douche interne, situé à Nongo, Conakry", loyer: "1500000", devise: "GNF", avance: "3", caution: "2", periodicite: "mensuel, avant le 5 de chaque mois", debut: "2027-01-01", duree: "un (1) an renouvelable", preavis: "un (1) mois", ville: "Conakry", date: today() },
+  "quittance": { bailleur: "Ramatoulaye Diallo", locataire: "Boubacar Sylla", logement: "Appartement 2 chambres, Nongo, Conakry", montant: "1500000", devise: "GNF", periode: "mois de décembre 2026", ville: "Conakry", date: today() },
+  "reconnaissance-dette": { e_nom: "Mamadou Bah", e_piece: "CNI n° 778899001", e_adresse: "Kaloum, Conakry", e_tel: "+224 626 00 00 00", p_nom: "Fatoumata Camara", p_piece: "CNI n° 889900112", p_adresse: "Dixinn, Conakry", p_tel: "+224 627 00 00 00", montant: "5000000", devise: "GNF", remise: today(), echeance: "2027-06-30", modalites: "par versements mensuels de 500 000 GNF", ville: "Conakry", date: today() },
+  "procuration": { m_nom: "Ousmane Diallo", m_piece: "CNI n° 990011223", m_adresse: "Hamdallaye, Conakry", m_tel: "+224 629 00 00 00", r_nom: "Alseny Keïta", r_piece: "CNI n° 001122334", r_adresse: "Matam, Conakry", r_tel: "+224 628 00 00 00", objet: "retirer en mon nom le colis n° 00000 à la poste et signer tout document nécessaire à ce retrait", validite: "2027-03-31", ville: "Conakry", date: today() },
+};
+MODELS.forEach((m) => { m.example = EXAMPLES[m.id]; });

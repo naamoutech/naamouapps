@@ -370,15 +370,25 @@ export default function Tontine() {
                 <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Cette carte est clôturée pour {monthLabel(m)}.</p>
               ) : (
                 <>
-                  <label className="mt-5 block"><span className="label">Montant versé ({c.currency})</span>
-                    <input className="field text-2xl font-bold" inputMode="numeric" autoFocus value={payAmount} onChange={(e) => setPayAmount(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && nDays > 0) { const n = payByAmount(cl, amount); setPayDone(`${fmt(n * cl.mise)} ${c.currency} encaissés (${n} jour${n > 1 ? "s" : ""})`); } }} /></label>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {[1, 2, 3, 5, 7].map((k) => <button key={k} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-paper" onClick={() => setPayAmount(String(k * cl.mise))}>{k} j · {fmt(k * cl.mise)}</button>)}
+                  {/* Nombre de jours de mise (1 à 30) */}
+                  <div className="mt-5">
+                    <span className="label">Nombre de jours de mise (1 à 30)</span>
+                    <div className="flex items-center gap-2">
+                      <button className="h-12 w-12 shrink-0 rounded-lg border border-line text-2xl font-bold hover:bg-paper" onClick={() => setPayAmount(String(Math.max(1, nDays - 1) * cl.mise))} aria-label="Moins un jour">−</button>
+                      <input className="field h-12 text-center text-2xl font-bold" inputMode="numeric" value={nDays || ""} placeholder="0"
+                        onChange={(e) => { const dd = Math.min(30, Math.max(0, parseInt(e.target.value.replace(/\D/g, "")) || 0)); setPayAmount(dd ? String(dd * cl.mise) : ""); }} />
+                      <button className="h-12 w-12 shrink-0 rounded-lg border border-line text-2xl font-bold hover:bg-paper" onClick={() => setPayAmount(String(Math.min(30, nDays + 1) * cl.mise))} aria-label="Plus un jour">+</button>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {[1, 2, 3, 5, 7, 10, 15, 30].map((k) => <button key={k} className={`rounded-full border px-3 py-1 text-sm ${nDays === k ? "border-brand bg-brand text-white" : "border-line hover:bg-paper"}`} onClick={() => setPayAmount(String(k * cl.mise))}>{k} j</button>)}
+                    </div>
                   </div>
-                  <p className="mt-3 text-sm">{nDays > 0 ? <>= <b>{nDays} jour{nDays > 1 ? "s" : ""}</b> de mise</> : <span className="text-muted">Saisissez au moins une mise ({fmt(cl.mise)} {c.currency}).</span>}
+                  <label className="mt-4 block"><span className="label">Montant versé ({c.currency})</span>
+                    <input className="field text-2xl font-bold" inputMode="numeric" autoFocus value={payAmount} onChange={(e) => setPayAmount(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && nDays > 0 && free > 0) { const n = payByAmount(cl, amount); setPayDone(`${fmt(n * cl.mise)} ${c.currency} encaissés (${n} jour${n > 1 ? "s" : ""})`); } }} /></label>
+                  <p className="mt-3 text-sm">{nDays > 0 ? <><b>{Math.min(nDays, free)} jour{Math.min(nDays, free) > 1 ? "s" : ""}</b> × {fmt(cl.mise)} = <b>{fmt(Math.min(nDays, free) * cl.mise)} {c.currency}</b></> : <span className="text-muted">Choisissez au moins 1 jour (mise : {fmt(cl.mise)} {c.currency}).</span>}
                     {rest > 0 && nDays > 0 && <span className="text-amber-700"> · {fmt(rest)} {c.currency} en trop, non comptés</span>}
-                    {nDays > free && <span className="text-amber-700"> · il ne reste que {free} jour(s) ce mois</span>}</p>
-                  <button className="btn mt-4 w-full py-3 text-lg" disabled={nDays < 1 || free < 1} onClick={() => { const n = payByAmount(cl, amount); setPayDone(`${fmt(n * cl.mise)} ${c.currency} encaissés (${n} jour${n > 1 ? "s" : ""})`); }}>Valider le versement</button>
+                    {nDays > free && <span className="block text-amber-700">Il ne reste que {free} jour(s) libre(s) ce mois : {free} jour(s) seront cochés.</span>}</p>
+                  <button className="btn mt-4 w-full py-3 text-lg" disabled={nDays < 1 || free < 1} onClick={() => { const n = payByAmount(cl, amount); setPayDone(`${fmt(n * cl.mise)} ${c.currency} encaissés (${n} jour${n > 1 ? "s" : ""})`); }}>✅ Valider le versement</button>
                 </>
               )}
             </div>
