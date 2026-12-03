@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <body className="min-h-screen antialiased">
-        <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-line/70 bg-white/85 shadow-sm backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
             <Link href="/" className="flex items-center gap-2 text-lg font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        <footer className="mt-16 border-t border-line bg-white">
+        <footer className="mt-16 border-t border-line/70 bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted md:flex-row md:justify-between">
             <p>© {new Date().getFullYear()} NaamouApps — un service Naamou Group.</p>
             <p>Gratuit, sans inscription. Vos fichiers restent dans votre appareil.</p>

@@ -13,7 +13,11 @@
 }
 
 body {
-  background: var(--color-paper);
+  /* Fond motif visible derrière le contenu : les blocs blancs semblent flotter dessus */
+  background-color: var(--color-paper);
+  background-image: linear-gradient(rgba(244, 246, 250, 0.89), rgba(244, 246, 250, 0.89)), url("/fond-motif.jpg");
+  background-size: auto, 640px auto;
+  background-attachment: fixed, fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -32,7 +36,7 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 font-medium text-ink hover:border-brand hover:text-brand;
 }
 .card {
-  @apply rounded-xl border border-line bg-white;
+  @apply rounded-xl border border-line/70 bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)];
 }
 }
 
