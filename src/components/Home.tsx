@@ -123,7 +123,7 @@ const BUBBLES: [string, string, number, number, number][] = [
 ];
 function HeroBanner() {
   return (
-    <div className="relative mx-auto mt-6 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size" }}>
+    <div className="relative mx-auto mt-6 max-w-[1600px] overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
       {/* Écran du téléphone */}
@@ -154,7 +154,7 @@ export default function Home() {
   return (
     <>
       {/* En-tête */}
-      <section className="relative overflow-hidden rounded-3xl bg-brand px-3 py-10 text-center text-white sm:px-5 md:py-12">
+      <section className="relative -mt-8 mx-[calc(50%-50vw)] overflow-hidden bg-brand px-3 py-10 text-center text-white sm:px-6 md:py-12">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
         <h1 className="relative mx-auto max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">Plusieurs applis, une solution pour chaque problème.</h1>
