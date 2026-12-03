@@ -1,7 +1,7 @@
 // Fichier central : chaque outil = une entrée. L'accueil, les catégories,
 // la recherche, les outils proches et le plan du site sont générés à partir d'ici.
 
-export type CategoryId = "argent" | "commerce" | "creation" | "fichiers" | "pratique";
+export type CategoryId = "argent" | "commerce" | "creation" | "fichiers" | "gestion" | "pratique";
 
 export interface Category {
   id: CategoryId;
@@ -24,6 +24,7 @@ export const categories: Category[] = [
   { id: "argent", name: "Argent", description: "Convertir et calculer en GNF, euro, dollar, yuan.", icon: "💱" },
   { id: "commerce", name: "Commerce", description: "Outils pour importer, vendre et calculer ses coûts.", icon: "📦" },
   { id: "creation", name: "Création", description: "Logos, CV, lettres et attestations prêts à imprimer.", icon: "✍️" },
+  { id: "gestion", name: "Gestion", description: "Organisez le travail de votre équipe et suivez l'avancement.", icon: "🗂️" },
   { id: "fichiers", name: "Fichiers", description: "Alléger et préparer vos photos et PDF.", icon: "📄" },
   { id: "pratique", name: "Pratique", description: "Petits outils du quotidien, prêts en un clic.", icon: "🧰" },
 ];
@@ -55,6 +56,15 @@ export const tools: Tool[] = [
     description: "Plus de dix modèles prêts à remplir : demande d'emploi, de congé, attestation de travail, d'hébergement, de vente, acte de vente de terrain, contrat de bail, quittance, reconnaissance de dette, procuration.",
     keywords: ["lettre", "attestation", "demande", "bail", "location", "vente", "terrain", "procuration", "quittance", "démission", "congé", "hébergement", "dette", "contrat"],
     icon: "📝",
+  },
+  {
+    slug: "gestionnaire-taches",
+    category: "gestion",
+    name: "Gestionnaire de tâches",
+    short: "Projets, tâches, % d'avancement, diagrammes et rappels.",
+    description: "Ajoutez vos tâches en une ligne, suivez l'avancement en pourcentage, visualisez tout en tableau, liste ou planning, et recevez des rappels avant les échéances.",
+    keywords: ["tâche", "projet", "kanban", "planning", "équipe", "gantt", "rappel", "notification", "avancement", "todo", "organisation"],
+    icon: "✅",
   },
   {
     slug: "convertisseur-monnaie",
@@ -109,10 +119,10 @@ export const tools: Tool[] = [
   {
     slug: "facture-rapide",
     category: "commerce",
-    name: "Facture rapide en PDF",
-    short: "Une facture ou un devis propre en 1 minute.",
-    description: "Remplissez vos informations, ajoutez les articles : la facture ou le devis se calcule tout seul et se télécharge en PDF.",
-    keywords: ["facture", "devis", "reçu", "pdf", "client", "vente", "tva"],
+    name: "Factures, reçus et devis",
+    short: "Facture, devis, proforma, reçu, bon de livraison.",
+    description: "Créez factures, devis, proformas, reçus de paiement et bons de livraison, avec montant en lettres, acompte et reste à payer. Vos clients et documents restent enregistrés dans l'appareil.",
+    keywords: ["facture", "devis", "proforma", "reçu", "recu", "bon de livraison", "pdf", "client", "vente", "tva", "acompte", "paiement"],
     icon: "🧾",
   },
   {

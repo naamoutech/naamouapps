@@ -260,7 +260,7 @@ export default function Resume() {
         )}
       </div>
 
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="grid gap-2 sm:grid-cols-3">
           {TPLS.map((t) => (
             <button key={t.id} onClick={() => setTpl(t.id)} className={`rounded-lg border p-3 text-left ${tpl === t.id ? "border-brand bg-brand-soft" : "border-line bg-white"}`}>

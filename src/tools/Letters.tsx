@@ -95,7 +95,7 @@ export default function Letters() {
           Modèle indicatif. Pour un terrain, un bail important ou une grosse somme, faites relire l'acte par un notaire ou un juriste, et légalisez les signatures à la mairie.
         </p>
       </div>
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <DocActions name={model.id} />
           <button className="btn-ghost text-sm" onClick={() => setEdit(!edit)}>{edit ? "✓ Terminer les retouches" : "✏️ Retoucher le texte"}</button>
