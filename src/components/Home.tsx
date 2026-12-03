@@ -155,9 +155,9 @@ export default function Home() {
   const results = useMemo(() => (q.trim() ? searchTools(q) : []), [q]);
 
   return (
-    <>
+    <div className="page-full">
       {/* En-tête : tout tient dans l'écran, l'image occupe l'essentiel du fond bleu */}
-      <section className="relative -mt-8 mx-[calc(50%-50vw)] flex min-h-[calc(100svh-4.2rem)] flex-col justify-center overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
+      <section className="relative flex min-h-[calc(100svh-4.2rem)] flex-col justify-center overflow-hidden bg-brand px-3 py-6 text-center text-white sm:px-6">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
         <h1 className="relative mx-auto text-3xl font-extrabold leading-tight md:text-4xl xl:text-[2.75rem]">Plusieurs applis, une solution pour chaque problème.</h1>
@@ -182,6 +182,7 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-6xl px-4 pt-8">
       {/* Chiffres clés */}
       <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["23", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
@@ -226,8 +227,10 @@ export default function Home() {
         </div>
       </section>
 
+      </div>
+
       {/* Pourquoi nous */}
-      <section className="relative mt-24 mx-[calc(50%-50vw)] overflow-hidden bg-cover bg-center px-3 py-12 sm:px-6 md:py-16" style={{ backgroundImage: "url(/pq-fond.jpg)" }}>
+      <section className="relative mt-24 overflow-hidden bg-cover bg-center px-3 py-12 sm:px-6 md:py-16" style={{ backgroundImage: "url(/pq-fond.jpg)" }}>
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-white/95 px-6 pb-10 pt-8 shadow-2xl md:px-10">
           <span className="pointer-events-none absolute -bottom-1 -left-1 h-16 w-40 rounded-bl-[2rem] border-b-[6px] border-l-[6px] border-accent" />
           <span className="pointer-events-none absolute -bottom-1 -right-1 h-16 w-40 rounded-br-[2rem] border-b-[6px] border-r-[6px] border-accent" />
@@ -237,7 +240,7 @@ export default function Home() {
             {[
               ["/pq-laptop.png", "Simple et sûr", "Des outils faciles à utiliser, sans inscription, et vos fichiers restent sur votre appareil."],
               ["/pq-apps.png", "Tout-en-un", "Une seule plateforme avec plusieurs outils pour vos besoins quotidiens : documents, argent, commerce, gestion, et plus encore."],
-              ["/pq-afrique.svg", "Pensé pour l'Afrique", "Des solutions adaptées aux réalités africaines (FCFA, naira, cedi, Mobile Money, tontine…), sans vous casser la tête ni payer chaque outil séparément. Un gain de temps et d'argent pour tous."],
+              ["/pq-afrique.svg", "Pensé pour l'Afrique", "Des solutions adaptées aux réalités africaines (Mobile Money, tontine, commerce local…), sans complication ni frais pour chaque outil. Un gain de temps et d'argent pour tous."],
             ].map(([img, t, d]) => (
               <div key={t} className="flex flex-col items-center px-2 text-center md:px-8">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -250,6 +253,7 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-6xl px-4 pb-8">
       {/* Espace Pro */}
       <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-white md:flex-row md:items-center md:p-12">
         <div>
@@ -272,6 +276,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-    </>
+      </div>
+    </div>
   );
 }
