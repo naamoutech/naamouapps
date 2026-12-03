@@ -1,7 +1,7 @@
 // Fichier central : chaque outil = une entrée. L'accueil, les catégories,
 // la recherche, les outils proches et le plan du site sont générés à partir d'ici.
 
-export type CategoryId = "argent" | "commerce" | "creation" | "fichiers" | "gestion" | "pratique";
+export type CategoryId = "argent" | "commerce" | "gestion" | "documents" | "image" | "fichiers" | "pratique";
 
 export interface Category {
   id: CategoryId;
@@ -21,18 +21,19 @@ export interface Tool {
 }
 
 export const categories: Category[] = [
-  { id: "argent", name: "Argent", description: "Convertir et calculer en GNF, euro, dollar, yuan.", icon: "💱" },
-  { id: "commerce", name: "Commerce", description: "Outils pour importer, vendre et calculer ses coûts.", icon: "📦" },
-  { id: "creation", name: "Création", description: "Logos, CV, lettres et attestations prêts à imprimer.", icon: "✍️" },
-  { id: "gestion", name: "Gestion", description: "Organisez le travail de votre équipe et suivez l'avancement.", icon: "🗂️" },
-  { id: "fichiers", name: "Fichiers", description: "Alléger et préparer vos photos et PDF.", icon: "📄" },
+  { id: "argent", name: "Argent", description: "Convertir, calculer la TVA, simuler un prêt.", icon: "💱" },
+  { id: "commerce", name: "Commerce", description: "Factures, prix de vente, fret et contact client.", icon: "📦" },
+  { id: "gestion", name: "Gestion", description: "Organiser l'équipe, suivre les tâches et la tontine.", icon: "🗂️" },
+  { id: "documents", name: "Documents", description: "CV, lettres de motivation, demandes et attestations.", icon: "📝" },
+  { id: "image", name: "Image et design", description: "Logo, détourage, retouche et images à partager.", icon: "🎨" },
+  { id: "fichiers", name: "PDF et fichiers", description: "Lire, compresser, assembler et découper vos fichiers.", icon: "📄" },
   { id: "pratique", name: "Pratique", description: "Petits outils du quotidien, prêts en un clic.", icon: "🧰" },
 ];
 
 export const tools: Tool[] = [
   {
     slug: "createur-logo",
-    category: "creation",
+    category: "image",
     name: "Créateur de logo",
     short: "Un logo professionnel en quelques clics, gratuit.",
     description: "Choisissez un modèle, écrivez le nom de votre entreprise, ajustez couleurs et symbole, puis téléchargez votre logo en haute qualité (PNG et SVG).",
@@ -41,7 +42,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "cv-lettre-motivation",
-    category: "creation",
+    category: "documents",
     name: "CV et lettre de motivation",
     short: "Un CV propre et sa lettre, prêts en PDF.",
     description: "Remplissez vos informations une seule fois, choisissez un modèle de CV, générez votre lettre de motivation et téléchargez le tout en PDF ou Word.",
@@ -50,7 +51,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "lettres-attestations",
-    category: "creation",
+    category: "documents",
     name: "Lettres et attestations",
     short: "Demandes, attestations, bail, vente, procuration…",
     description: "Plus de dix modèles prêts à remplir : demande d'emploi, de congé, attestation de travail, d'hébergement, de vente, acte de vente de terrain, contrat de bail, quittance, reconnaissance de dette, procuration.",
@@ -77,7 +78,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "detourage-photo",
-    category: "creation",
+    category: "image",
     name: "Détourage photo HD",
     short: "Retirez l'arrière-plan d'une photo, en haute qualité.",
     description: "Retirez automatiquement l'arrière-plan d'une photo (personne, produit, objet) et gardez la taille d'origine. Fond transparent, blanc, couleur ou image. Tout se fait dans votre appareil.",
@@ -86,7 +87,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "retouche-photo",
-    category: "creation",
+    category: "image",
     name: "Retouche et réparation photo",
     short: "Effacez rayures, taches et petits défauts.",
     description: "Peignez la partie abîmée ou à effacer : elle est reconstruite à partir des pixels voisins, sans dénaturer la photo. Luminosité, contraste et couleurs inclus.",
@@ -144,7 +145,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "texte-en-image",
-    category: "pratique",
+    category: "image",
     name: "Texte en image",
     short: "Transformez un texte en image propre à partager.",
     description:
@@ -226,7 +227,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "lien-whatsapp",
-    category: "pratique",
+    category: "commerce",
     name: "Lien WhatsApp",
     short: "Un lien pour qu'on vous écrive en un clic.",
     description: "Créez un lien WhatsApp avec votre numéro et un message déjà écrit, à mettre sur vos réseaux ou vos affiches.",

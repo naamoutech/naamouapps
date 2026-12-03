@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { categories } from "@/lib/tools";
+import { DesktopMenu, MobileMenu } from "@/components/NavMenu";
 import RegisterSW from "@/components/RegisterSW";
 
 export const metadata: Metadata = {
@@ -21,22 +21,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body className="min-h-screen antialiased">
         <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
             <Link href="/" className="flex items-center gap-2 text-lg font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-icon.png" alt="" width={36} height={36} className="h-9 w-9" />
               <span className="text-xl font-extrabold italic tracking-tight"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
-            <nav className="hidden gap-5 text-sm font-medium text-muted md:flex">
-              {categories.map((c) => (
-                <Link key={c.id} href={`/${c.id}/`} className="hover:text-brand">
-                  {c.name}
-                </Link>
-              ))}
-            </nav>
-            <Link href="/pro/" className="ml-auto rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand">
+            <DesktopMenu />
+            <div className="ml-auto flex items-center gap-2"><MobileMenu />
+            <Link href="/pro/" className="whitespace-nowrap  rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand">
               Espace Pro
-            </Link>
+            </Link></div>
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>

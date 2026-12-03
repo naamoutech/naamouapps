@@ -82,26 +82,28 @@ export default function Home() {
         </>
       )}
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-xl font-bold">Catégories</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
-            <Link key={c.id} href={`/${c.id}/`} className="card p-5 hover:border-brand">
-              <span className="text-3xl">{c.icon}</span>
-              <h3 className="mt-2 font-semibold">{c.name}</h3>
-              <p className="mt-1 text-sm text-muted">{c.description}</p>
-              <p className="mt-3 text-xs font-medium text-brand">{toolsIn(c.id).length} outil(s)</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {!q && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-xl font-bold">Tous les outils</h2>
-          {grid(tools)}
-        </section>
+        <nav className="mt-10 flex flex-wrap gap-2" aria-label="Catégories">
+          {categories.map((c) => (
+            <a key={c.id} href={`#${c.id}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand">
+              {c.icon} {c.name} <span className="text-muted">({toolsIn(c.id).length})</span>
+            </a>
+          ))}
+        </nav>
       )}
+
+      {!q && categories.map((c) => (
+        <section key={c.id} id={c.id} className="mt-12 scroll-mt-24">
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold">{c.icon} {c.name}</h2>
+              <p className="text-sm text-muted">{c.description}</p>
+            </div>
+            <Link href={`/${c.id}/`} className="shrink-0 text-sm font-medium text-brand hover:underline">Voir la catégorie →</Link>
+          </div>
+          {grid(toolsIn(c.id))}
+        </section>
+      ))}
 
       <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-white p-6 md:flex-row md:items-center">
         <div>

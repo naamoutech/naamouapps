@@ -307,7 +307,7 @@ export default function Invoice() {
                 {s.stamp && <button className="mt-1 block text-xs underline" onClick={() => upS({ stamp: "" })}>Retirer</button>}</label>
             </div>
             <div><p className="label">Couleur des documents</p><div className="flex gap-2">{COLORS.map((c) => <button key={c} onClick={() => upS({ color: c })} className={`h-8 w-8 rounded-full ${s.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}</div></div>
-            <p className="text-xs text-muted">Pas encore de logo ? Créez-le gratuitement avec notre <a href="/creation/createur-logo/" className="font-medium text-brand underline">créateur de logo</a>.</p>
+            <p className="text-xs text-muted">Pas encore de logo ? Créez-le gratuitement avec notre <a href="/image/createur-logo/" className="font-medium text-brand underline">créateur de logo</a>.</p>
           </div>
         )}
 
