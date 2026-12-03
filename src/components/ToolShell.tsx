@@ -14,6 +14,7 @@ const modules: Record<string, React.ComponentType> = {
   "fichiers/lecteur-fichiers": dynamic(() => import("@/tools/FileViewer"), { ssr: false, loading: Loading }),
   "creation/detourage-photo": dynamic(() => import("@/tools/BgRemove"), { ssr: false, loading: Loading }),
   "creation/retouche-photo": dynamic(() => import("@/tools/PhotoRepair"), { ssr: false, loading: Loading }),
+  "gestion/tontine-journaliere": dynamic(() => import("@/tools/Tontine"), { ssr: false, loading: Loading }),
   "argent/convertisseur-monnaie": dynamic(() => import("@/tools/Currency"), { ssr: false, loading: Loading }),
   "commerce/cout-envoi-chine-guinee": dynamic(() => import("@/tools/Freight"), { ssr: false, loading: Loading }),
   "fichiers/compresser": dynamic(() => import("@/tools/Compress"), { ssr: false, loading: Loading }),

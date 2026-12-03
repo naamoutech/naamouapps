@@ -94,6 +94,15 @@ export const tools: Tool[] = [
     icon: "🩹",
   },
   {
+    slug: "tontine-journaliere",
+    category: "gestion",
+    name: "Tontine journalière (collecteur)",
+    short: "Clients, cartes mensuelles, encaissements et commission.",
+    description: "Pour les collecteurs de tontine : enregistrez vos clients, cochez les versements chaque jour, calculez votre commission (un jour de mise) et ce que chaque client recevra, puis téléchargez sa carte ou envoyez son relevé sur WhatsApp.",
+    keywords: ["tontine", "collecteur", "épargne", "cotisation", "carte", "mensuelle", "journalière", "recouvrement", "mise", "commission", "fcfa", "gnf"],
+    icon: "🪙",
+  },
+  {
     slug: "convertisseur-monnaie",
     category: "argent",
     name: "Convertisseur de monnaie",
