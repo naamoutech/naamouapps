@@ -7,7 +7,7 @@ import { categories, tools, searchTools, toolsIn, toolPath, type CategoryId } fr
 function Illustration({ id }: { id: CategoryId }) {
   const frame = "relative mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl";
   switch (id) {
-    case "argent":
+    case "finance":
       return (
         <div className={frame}>
           <div className="rounded-xl bg-paper p-4 text-2xl font-bold">100 €</div>
@@ -47,31 +47,16 @@ function Illustration({ id }: { id: CategoryId }) {
           <div className="col-span-2 flex items-center gap-3 rounded-xl bg-paper p-3"><span className="grid h-10 w-10 place-items-center rounded-lg bg-brand text-lg text-white">✦</span><div><p className="font-bold text-brand">Kadiatou Couture</p><p className="text-[10px] tracking-widest text-muted">L&apos;ÉLÉGANCE SUR MESURE</p></div></div>
         </div>
       );
-    case "fichiers":
-      return (
-        <div className={frame}>
-          <div className="relative h-44 overflow-hidden">
-            {["PDF", "DOCX", "XLSX", "DXF"].map((e, i) => (
-              <div key={e} className="absolute w-32 rounded-lg border border-line bg-white p-3 shadow-md" style={{ left: `${i * 22}%`, top: `${(i % 2) * 18 + 10}px`, transform: `rotate(${(i - 1.5) * 5}deg)` }}>
-                <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold text-white ${["bg-red-600", "bg-blue-600", "bg-green-600", "bg-amber-600"][i]}`}>{e}</span>
-                <div className="mt-3 space-y-1.5"><div className="h-1.5 rounded bg-line" /><div className="h-1.5 w-3/4 rounded bg-line" /><div className="h-1.5 w-1/2 rounded bg-line" /></div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex items-center justify-between rounded-lg bg-brand-soft px-3 py-2 text-sm"><span>4,2 Mo → <b>780 Ko</b></span><span className="font-semibold text-brand-dark">−81 %</span></div>
-        </div>
-      );
     default:
       return null;
   }
 }
 
 const POINTS: Record<CategoryId, string[]> = {
-  argent: ["Convertir les monnaies et les unités", "Calculer la TVA et le bon prix de vente", "Simuler les mensualités d'un prêt"],
+  bureau: ["CV, lettres, attestations et contrats", "Lire et convertir PDF, Word, Excel, plans DXF", "Compresser, fusionner, découper des PDF ; tâches et VPN"],
+  finance: ["Convertir les monnaies et les unités", "Calculer la TVA et le bon prix de vente", "Simuler les mensualités d'un prêt"],
   commerce: ["Factures, devis, reçus et bons de livraison", "Estimer le fret de la Chine vers l'Afrique", "Lien WhatsApp, QR code et tontine journalière"],
-  bureau: ["CV professionnels et lettres de motivation", "Demandes, attestations, bail, procuration", "Gérer les tâches, et NaamVPN : votre VPN privé"],
   image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
-  fichiers: ["Ouvrir PDF, Word, Excel, PowerPoint, plans DXF", "Compresser, fusionner, découper des PDF", "Transformer des photos en PDF"],
 };
 
 
@@ -164,7 +149,7 @@ export default function Home() {
       <section className="mt-16 text-center">
         <h2 className="text-2xl font-extrabold md:text-3xl">Comment ça marche ?</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[["1", "Choisissez votre besoin", "Argent, commerce, documents, images… chaque catégorie regroupe les solutions d'un même domaine."], ["2", "Utilisez l'outil", "Pas de compte à créer, pas de logiciel à installer : tout s'ouvre dans votre navigateur."], ["3", "Téléchargez ou partagez", "PDF, image, Word, lien WhatsApp : récupérez votre résultat en un clic."]].map(([n, t, d]) => (
+          {[["1", "Choisissez votre besoin", "Bureau, finance, commerce, images… chaque catégorie regroupe les solutions d'un même domaine."], ["2", "Utilisez l'outil", "Pas de compte à créer, pas de logiciel à installer : tout s'ouvre dans votre navigateur."], ["3", "Téléchargez ou partagez", "PDF, image, Word, lien WhatsApp : récupérez votre résultat en un clic."]].map(([n, t, d]) => (
             <div key={n} className="rounded-2xl border border-line bg-white p-6 text-left">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-accent font-bold text-white">{n}</span>
               <h3 className="mt-4 text-lg font-bold">{t}</h3><p className="mt-1 text-muted">{d}</p>
@@ -177,7 +162,7 @@ export default function Home() {
       <section id="solutions" className="mt-20 scroll-mt-24">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold md:text-3xl">Nos solutions</h2>
-          <p className="mt-2 text-muted">Cinq domaines, une même promesse : régler votre problème simplement.</p>
+          <p className="mt-2 text-muted">Quatre domaines, une même promesse : régler votre problème simplement.</p>
         </div>
         <div className="mt-12 space-y-20">
           {categories.map((c, i) => (

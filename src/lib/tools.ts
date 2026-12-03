@@ -1,7 +1,7 @@
 // Fichier central : chaque outil = une entrée. L'accueil, les catégories,
 // la recherche, les outils proches et le plan du site sont générés à partir d'ici.
 
-export type CategoryId = "argent" | "commerce" | "bureau" | "image" | "fichiers";
+export type CategoryId = "bureau" | "finance" | "commerce" | "image";
 
 export interface Category {
   id: CategoryId;
@@ -21,19 +21,22 @@ export interface Tool {
 }
 
 export const categories: Category[] = [
-  { id: "argent", name: "Argent", description: "Convertir les monnaies et les unités, calculer la TVA, la marge et un prêt.", icon: "💱" },
+  { id: "bureau", name: "Bureau", description: "CV, lettres et attestations, tâches, VPN privé, et vos fichiers PDF, Word, Excel.", icon: "🗂️" },
+  { id: "finance", name: "Finance", description: "Convertir les monnaies et les unités, calculer la TVA, la marge et un prêt.", icon: "💱" },
   { id: "commerce", name: "Commerce", description: "Factures et reçus, fret, contact WhatsApp, QR code et tontine.", icon: "📦" },
-  { id: "bureau", name: "Bureau", description: "CV, lettres et attestations, tâches, compteur de mots et VPN privé.", icon: "🗂️" },
   { id: "image", name: "Image et design", description: "Logo, détourage, retouche et images à partager.", icon: "🎨" },
-  { id: "fichiers", name: "PDF et fichiers", description: "Lire, compresser, assembler et découper vos fichiers.", icon: "📄" },
 ];
 
 // Anciennes adresses (avant le regroupement des menus) : redirigées vers la nouvelle place
-export const LEGACY_CATEGORIES: Record<string, string> = { gestion: "bureau", documents: "bureau", pratique: "" };
+export const LEGACY_CATEGORIES: Record<string, string> = { gestion: "bureau", documents: "bureau", pratique: "", argent: "finance", fichiers: "bureau" };
 export const LEGACY_TOOLS: [string, string][] = [
   ["documents", "cv-lettre-motivation"], ["documents", "lettres-attestations"], ["gestion", "gestionnaire-taches"],
   ["gestion", "tontine-journaliere"], ["commerce", "marge-prix-de-vente"], ["pratique", "qr-code"],
   ["pratique", "convertisseur-unites"], ["pratique", "compteur-mots"],
+  ["argent", "convertisseur-monnaie"], ["argent", "convertisseur-unites"], ["argent", "marge-prix-de-vente"],
+  ["argent", "pret-mensualites"], ["argent", "tva-ht-ttc"],
+  ["fichiers", "lecteur-fichiers"], ["fichiers", "compresser"], ["fichiers", "fusionner-pdf"],
+  ["fichiers", "photos-en-pdf"], ["fichiers", "extraire-pages-pdf"],
 ];
 
 export const tools: Tool[] = [
@@ -75,7 +78,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "lecteur-fichiers",
-    category: "fichiers",
+    category: "bureau",
     name: "Lecteur de fichiers",
     short: "Ouvrez PDF, Word, Excel, PowerPoint, DXF, KML, GPX…",
     description: "Ouvrez et consultez vos fichiers sans logiciel : PDF, Word, Excel, PowerPoint, images, textes, et fichiers de topographie (DXF, KML/KMZ, GPX, GeoJSON, Shapefile). Tout reste dans votre appareil.",
@@ -111,7 +114,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "convertisseur-monnaie",
-    category: "argent",
+    category: "finance",
     name: "Convertisseur de monnaie",
     short: "FCFA, naira, cedi, dirham, €, $… 33 monnaies en une saisie.",
     description:
@@ -131,7 +134,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "compresser",
-    category: "fichiers",
+    category: "bureau",
     name: "Compresser photo ou PDF",
     short: "Réduisez la taille pour WhatsApp et les dossiers.",
     description:
@@ -170,7 +173,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "marge-prix-de-vente",
-    category: "argent",
+    category: "finance",
     name: "Marge et prix de vente",
     short: "Trouvez le bon prix de vente selon votre marge.",
     description: "Entrez le prix d'achat et les frais : obtenez le prix de vente pour la marge voulue, ou la marge réelle d'un prix donné.",
@@ -179,7 +182,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "tva-ht-ttc",
-    category: "argent",
+    category: "finance",
     name: "TVA : HT ↔ TTC",
     short: "Passez du hors taxe au TTC en un clic.",
     description: "Calculez le montant TTC, HT et la TVA. Taux modifiable (18 % par défaut).",
@@ -188,7 +191,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "pret-mensualites",
-    category: "argent",
+    category: "finance",
     name: "Prêt et mensualités",
     short: "Combien vais-je payer chaque mois ?",
     description: "Montant, taux et durée : obtenez la mensualité, le coût total du crédit et le tableau de remboursement.",
@@ -197,7 +200,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "fusionner-pdf",
-    category: "fichiers",
+    category: "bureau",
     name: "Fusionner des PDF",
     short: "Plusieurs PDF en un seul fichier.",
     description: "Rassemblez plusieurs PDF dans l'ordre voulu, directement dans votre appareil.",
@@ -206,7 +209,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "photos-en-pdf",
-    category: "fichiers",
+    category: "bureau",
     name: "Photos en PDF",
     short: "Transformez vos photos de documents en un PDF.",
     description: "Ajoutez une ou plusieurs photos (pièces, reçus, pages) et obtenez un seul PDF au format A4.",
@@ -215,7 +218,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "extraire-pages-pdf",
-    category: "fichiers",
+    category: "bureau",
     name: "Extraire des pages PDF",
     short: "Gardez seulement les pages utiles.",
     description: "Choisissez les pages à garder (ex. 1-3, 5) et téléchargez un nouveau PDF.",
@@ -224,7 +227,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "convertisseur-unites",
-    category: "argent",
+    category: "finance",
     name: "Convertisseur d'unités",
     short: "Tapez « 5 km en miles » : réponse immédiate.",
     description: "Longueurs, poids, volumes, surfaces, températures : une seule barre, la réponse s'affiche pendant que vous tapez.",
