@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { categories, getCategory, toolsIn } from "@/lib/tools";
+import { categories, getCategory, toolsIn, LEGACY_CATEGORIES } from "@/lib/tools";
+import Redirect from "@/components/Redirect";
 import ToolCard from "@/components/ToolCard";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => categories.map((c) => ({ categorie: c.id }));
+export const generateStaticParams = () => [...categories.map((c) => c.id), ...Object.keys(LEGACY_CATEGORIES)].map((categorie) => ({ categorie }));
 
 export async function generateMetadata({ params }: { params: Promise<{ categorie: string }> }) {
   const c = getCategory((await params).categorie);
@@ -12,7 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ categorie
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ categorie: string }> }) {
-  const c = getCategory((await params).categorie);
+  const id = (await params).categorie;
+  if (id in LEGACY_CATEGORIES) return <Redirect to={LEGACY_CATEGORIES[id] ? `/${LEGACY_CATEGORIES[id]}/` : "/#solutions"} />;
+  const c = getCategory(id);
   if (!c) notFound();
   return (
     <>

@@ -1,7 +1,7 @@
 // Fichier central : chaque outil = une entrée. L'accueil, les catégories,
 // la recherche, les outils proches et le plan du site sont générés à partir d'ici.
 
-export type CategoryId = "argent" | "commerce" | "gestion" | "documents" | "image" | "fichiers" | "pratique";
+export type CategoryId = "argent" | "commerce" | "bureau" | "image" | "fichiers";
 
 export interface Category {
   id: CategoryId;
@@ -21,13 +21,19 @@ export interface Tool {
 }
 
 export const categories: Category[] = [
-  { id: "argent", name: "Argent", description: "Convertir, calculer la TVA, simuler un prêt.", icon: "💱" },
-  { id: "commerce", name: "Commerce", description: "Factures, prix de vente, fret et contact client.", icon: "📦" },
-  { id: "gestion", name: "Gestion", description: "Organiser l'équipe, suivre les tâches et la tontine.", icon: "🗂️" },
-  { id: "documents", name: "Documents", description: "CV, lettres de motivation, demandes et attestations.", icon: "📝" },
+  { id: "argent", name: "Argent", description: "Convertir les monnaies et les unités, calculer la TVA, la marge et un prêt.", icon: "💱" },
+  { id: "commerce", name: "Commerce", description: "Factures et reçus, fret, contact WhatsApp, QR code et tontine.", icon: "📦" },
+  { id: "bureau", name: "Bureau", description: "CV, lettres et attestations, gestion des tâches, compteur de mots.", icon: "🗂️" },
   { id: "image", name: "Image et design", description: "Logo, détourage, retouche et images à partager.", icon: "🎨" },
   { id: "fichiers", name: "PDF et fichiers", description: "Lire, compresser, assembler et découper vos fichiers.", icon: "📄" },
-  { id: "pratique", name: "Pratique", description: "Petits outils du quotidien, prêts en un clic.", icon: "🧰" },
+];
+
+// Anciennes adresses (avant le regroupement des menus) : redirigées vers la nouvelle place
+export const LEGACY_CATEGORIES: Record<string, string> = { gestion: "bureau", documents: "bureau", pratique: "" };
+export const LEGACY_TOOLS: [string, string][] = [
+  ["documents", "cv-lettre-motivation"], ["documents", "lettres-attestations"], ["gestion", "gestionnaire-taches"],
+  ["gestion", "tontine-journaliere"], ["commerce", "marge-prix-de-vente"], ["pratique", "qr-code"],
+  ["pratique", "convertisseur-unites"], ["pratique", "compteur-mots"],
 ];
 
 export const tools: Tool[] = [
@@ -42,7 +48,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "cv-lettre-motivation",
-    category: "documents",
+    category: "bureau",
     name: "CV et lettre de motivation",
     short: "Un CV propre et sa lettre, prêts en PDF.",
     description: "Remplissez vos informations une seule fois, choisissez un modèle de CV, générez votre lettre de motivation et téléchargez le tout en PDF ou Word.",
@@ -51,7 +57,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "lettres-attestations",
-    category: "documents",
+    category: "bureau",
     name: "Lettres et attestations",
     short: "Demandes, attestations, bail, vente, procuration…",
     description: "Plus de dix modèles prêts à remplir : demande d'emploi, de congé, attestation de travail, d'hébergement, de vente, acte de vente de terrain, contrat de bail, quittance, reconnaissance de dette, procuration.",
@@ -60,7 +66,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "gestionnaire-taches",
-    category: "gestion",
+    category: "bureau",
     name: "Gestionnaire de tâches",
     short: "Projets, tâches, % d'avancement, diagrammes et rappels.",
     description: "Ajoutez vos tâches en une ligne, suivez l'avancement en pourcentage, visualisez tout en tableau, liste ou planning, et recevez des rappels avant les échéances.",
@@ -96,7 +102,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "tontine-journaliere",
-    category: "gestion",
+    category: "commerce",
     name: "Tontine journalière (collecteur)",
     short: "Clients, cartes mensuelles, encaissements et commission.",
     description: "Pour les collecteurs de tontine : enregistrez vos clients, cochez les versements chaque jour, calculez votre commission (un jour de mise) et ce que chaque client recevra, puis téléchargez sa carte ou envoyez son relevé sur WhatsApp.",
@@ -135,7 +141,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "qr-code",
-    category: "pratique",
+    category: "commerce",
     name: "Générateur de QR code",
     short: "Lien, téléphone, WhatsApp ou texte en QR code.",
     description:
@@ -164,7 +170,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "marge-prix-de-vente",
-    category: "commerce",
+    category: "argent",
     name: "Marge et prix de vente",
     short: "Trouvez le bon prix de vente selon votre marge.",
     description: "Entrez le prix d'achat et les frais : obtenez le prix de vente pour la marge voulue, ou la marge réelle d'un prix donné.",
@@ -218,7 +224,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "convertisseur-unites",
-    category: "pratique",
+    category: "argent",
     name: "Convertisseur d'unités",
     short: "Tapez « 5 km en miles » : réponse immédiate.",
     description: "Longueurs, poids, volumes, surfaces, températures : une seule barre, la réponse s'affiche pendant que vous tapez.",
@@ -236,7 +242,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "compteur-mots",
-    category: "pratique",
+    category: "bureau",
     name: "Compteur de mots",
     short: "Mots, caractères et temps de lecture.",
     description: "Collez un texte pour compter les mots, les caractères et les phrases, et estimer le temps de lecture.",

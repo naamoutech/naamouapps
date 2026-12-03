@@ -29,21 +29,7 @@ function Illustration({ id }: { id: CategoryId }) {
           <div className="mt-3 ml-auto w-44 rounded-lg bg-brand px-3 py-2 text-right text-sm font-bold text-white">1 400 000 FCFA</div>
         </div>
       );
-    case "gestion":
-      return (
-        <div className={frame}>
-          <div className="grid grid-cols-3 gap-2 text-xs">
-            {[["À faire", "#a8a29e", ["Commander le stock"]], ["En cours", "#fe8a02", ["Préparer le devis", "Livraison Kaloum"]], ["Terminé", "#0a4aa3", ["Publier l'annonce"]]].map(([n, c, items]) => (
-              <div key={n as string} className="rounded-lg bg-paper p-2">
-                <p className="mb-2 font-semibold"><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: c as string }} />{n as string}</p>
-                {(items as string[]).map((t, i) => <div key={t} className="mb-1.5 rounded-md border border-line bg-white p-2 shadow-sm">{t}<div className="mt-1.5 h-1.5 rounded-full bg-stone-100"><div className="h-full rounded-full" style={{ width: `${n === "Terminé" ? 100 : n === "En cours" ? 40 + i * 20 : 5}%`, background: c as string }} /></div></div>)}
-              </div>
-            ))}
-          </div>
-          <div className="absolute -right-3 -top-3 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white shadow">🔔 2</div>
-        </div>
-      );
-    case "documents":
+    case "bureau":
       return (
         <div className={`${frame} grid grid-cols-[70px_1fr] gap-0 overflow-hidden p-0`}>
           <div className="bg-brand p-3"><div className="mx-auto h-12 w-12 rounded-full bg-white/80" /><div className="mt-3 space-y-1.5">{[1, 2, 3, 4].map((i) => <div key={i} className="h-1.5 rounded bg-white/60" />)}</div></div>
@@ -76,32 +62,16 @@ function Illustration({ id }: { id: CategoryId }) {
         </div>
       );
     default:
-      return (
-        <div className={`${frame} grid grid-cols-2 gap-3`}>
-          <div className="grid aspect-square place-items-center rounded-xl bg-paper p-3">
-            <svg viewBox="0 0 21 21" className="h-full w-full" shapeRendering="crispEdges">
-              {[[0, 0], [14, 0], [0, 14]].map(([x, y]) => <g key={`${x}${y}`}><rect x={x} y={y} width="7" height="7" fill="#1c1917" /><rect x={x + 1} y={y + 1} width="5" height="5" fill="#fafaf9" /><rect x={x + 2} y={y + 2} width="3" height="3" fill="#1c1917" /></g>)}
-              {Array.from({ length: 120 }, (_, i) => { const x = (i * 7) % 21, y = Math.floor((i * 7) / 21) % 21; const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12); return !inFinder && (i * 37) % 5 < 2 ? <rect key={i} x={x} y={y} width="1" height="1" fill="#0a4aa3" /> : null; })}
-              {Array.from({ length: 441 }, (_, i) => { const x = i % 21, y = Math.floor(i / 21); const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12); return !inFinder && ((x * 7 + y * 13 + x * y) % 7) < 3 ? <rect key={`m${i}`} x={x} y={y} width="1" height="1" fill="#1c1917" /> : null; })}
-            </svg>
-          </div>
-          <div className="space-y-3">
-            <div className="rounded-xl bg-brand-soft p-3"><p className="text-xs text-muted">5 km en miles</p><p className="text-lg font-bold text-brand-dark">3,1069</p></div>
-            <div className="rounded-xl bg-paper p-3"><p className="text-xs text-muted">Mots</p><p className="text-lg font-bold">248</p></div>
-          </div>
-        </div>
-      );
+      return null;
   }
 }
 
 const POINTS: Record<CategoryId, string[]> = {
-  argent: ["Convertir FCFA, naira, cedi, dirham, euro, dollar…", "Calculer la TVA (HT ↔ TTC)", "Simuler les mensualités d'un prêt"],
-  commerce: ["Factures, devis, reçus et bons de livraison", "Trouver le bon prix de vente", "Estimer le fret de la Chine vers l'Afrique"],
-  gestion: ["Suivre les tâches de l'équipe en pourcentage", "Planning, graphiques et rappels", "Gérer une tontine journalière et ses cartes"],
-  documents: ["CV professionnels et lettres de motivation", "Demandes d'emploi, de stage, de congé", "Attestations, bail, vente, procuration"],
+  argent: ["Convertir les monnaies et les unités", "Calculer la TVA et le bon prix de vente", "Simuler les mensualités d'un prêt"],
+  commerce: ["Factures, devis, reçus et bons de livraison", "Estimer le fret de la Chine vers l'Afrique", "Lien WhatsApp, QR code et tontine journalière"],
+  bureau: ["CV professionnels et lettres de motivation", "Demandes, attestations, bail, procuration", "Suivre les tâches de l'équipe et compter les mots"],
   image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
   fichiers: ["Ouvrir PDF, Word, Excel, PowerPoint, plans DXF", "Compresser, fusionner, découper des PDF", "Transformer des photos en PDF"],
-  pratique: ["Créer un QR code pour votre boutique", "Convertir les unités en une ligne", "Compter les mots d'un texte"],
 };
 
 
@@ -207,7 +177,7 @@ export default function Home() {
       <section id="solutions" className="mt-20 scroll-mt-24">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold md:text-3xl">Nos solutions</h2>
-          <p className="mt-2 text-muted">Sept domaines, une même promesse : régler votre problème simplement.</p>
+          <p className="mt-2 text-muted">Cinq domaines, une même promesse : régler votre problème simplement.</p>
         </div>
         <div className="mt-12 space-y-20">
           {categories.map((c, i) => (

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
+import { getCategory, getTool, relatedTools, tools, toolPath, LEGACY_TOOLS } from "@/lib/tools";
+import Redirect from "@/components/Redirect";
 import ToolCard from "@/components/ToolCard";
 import ToolShell from "@/components/ToolShell";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => tools.map((t) => ({ categorie: t.category, outil: t.slug }));
+export const generateStaticParams = () => [...tools.map((t) => ({ categorie: t.category, outil: t.slug })), ...LEGACY_TOOLS.map(([categorie, outil]) => ({ categorie, outil }))];
 
 type P = { params: Promise<{ categorie: string; outil: string }> };
 
@@ -18,7 +19,11 @@ export async function generateMetadata({ params }: P) {
 export default async function ToolPage({ params }: P) {
   const { categorie, outil } = await params;
   const t = getTool(categorie, outil);
-  if (!t) notFound();
+  if (!t) {
+    const moved = tools.find((x) => x.slug === outil);
+    if (moved) return <Redirect to={toolPath(moved)} />;
+    notFound();
+  }
   const c = getCategory(t.category)!;
   return (
     <>
