@@ -67,6 +67,15 @@ export const tools: Tool[] = [
     icon: "✅",
   },
   {
+    slug: "lecteur-fichiers",
+    category: "fichiers",
+    name: "Lecteur de fichiers",
+    short: "Ouvrez PDF, Word, Excel, PowerPoint, DXF, KML, GPX…",
+    description: "Ouvrez et consultez vos fichiers sans logiciel : PDF, Word, Excel, PowerPoint, images, textes, et fichiers de topographie (DXF, KML/KMZ, GPX, GeoJSON, Shapefile). Tout reste dans votre appareil.",
+    keywords: ["lire", "ouvrir", "visionneuse", "pdf", "word", "docx", "excel", "xlsx", "powerpoint", "pptx", "dxf", "dwg", "kml", "kmz", "gpx", "geojson", "shapefile", "topographie", "plan", "csv"],
+    icon: "👁️",
+  },
+  {
     slug: "convertisseur-monnaie",
     category: "argent",
     name: "Convertisseur de monnaie",
