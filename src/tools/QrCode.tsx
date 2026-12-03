@@ -5,8 +5,8 @@ import QRCode from "qrcode";
 type Kind = "lien" | "whatsapp" | "telephone" | "texte";
 const KINDS: { id: Kind; label: string; placeholder: string }[] = [
   { id: "lien", label: "🔗 Lien", placeholder: "https://votre-site.com" },
-  { id: "whatsapp", label: "💬 WhatsApp", placeholder: "224 6XX XX XX XX" },
-  { id: "telephone", label: "📞 Téléphone", placeholder: "+224 6XX XX XX XX" },
+  { id: "whatsapp", label: "💬 WhatsApp", placeholder: "Indicatif + numéro, ex. 221 77 000 00 00" },
+  { id: "telephone", label: "📞 Téléphone", placeholder: "+225 07 00 00 00 00" },
   { id: "texte", label: "📝 Texte", placeholder: "Votre texte" },
 ];
 

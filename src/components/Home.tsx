@@ -12,7 +12,7 @@ function Illustration({ id }: { id: CategoryId }) {
         <div className={frame}>
           <div className="rounded-xl bg-paper p-4 text-2xl font-bold">100 €</div>
           <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-            {[["🇬🇳 GNF", "1 011 600"], ["🇺🇸 USD", "116,28"], ["🇨🇳 CNY", "825,60"], ["TVA 18 %", "18 000"]].map(([a, b]) => (
+            {[["🌍 FCFA", "65 600"], ["🇬🇳 GNF", "1 011 600"], ["🇳🇬 NGN", "180 400"], ["🇰🇪 KES", "15 000"]].map(([a, b]) => (
               <div key={a} className="rounded-lg bg-brand-soft p-3"><p className="text-xs text-muted">{a}</p><p className="text-lg font-bold text-brand-dark">{b}</p></div>
             ))}
           </div>
@@ -26,7 +26,7 @@ function Illustration({ id }: { id: CategoryId }) {
             <div className="grid grid-cols-[1fr_40px_80px] bg-brand px-3 py-2 font-semibold text-white"><span>Désignation</span><span>Qté</span><span className="text-right">Montant</span></div>
             {[["Sac de riz 50 kg", "3", "1 350 000"], ["Livraison", "1", "50 000"]].map((r) => <div key={r[0]} className="grid grid-cols-[1fr_40px_80px] border-t border-line px-3 py-2"><span>{r[0]}</span><span>{r[1]}</span><span className="text-right">{r[2]}</span></div>)}
           </div>
-          <div className="mt-3 ml-auto w-44 rounded-lg bg-brand px-3 py-2 text-right text-sm font-bold text-white">1 400 000 GNF</div>
+          <div className="mt-3 ml-auto w-44 rounded-lg bg-brand px-3 py-2 text-right text-sm font-bold text-white">1 400 000 FCFA</div>
         </div>
       );
     case "gestion":
@@ -95,8 +95,8 @@ function Illustration({ id }: { id: CategoryId }) {
 }
 
 const POINTS: Record<CategoryId, string[]> = {
-  argent: ["Convertir en GNF, euro, dollar ou yuan", "Calculer la TVA (HT ↔ TTC)", "Simuler les mensualités d'un prêt"],
-  commerce: ["Factures, devis, reçus et bons de livraison", "Trouver le bon prix de vente", "Estimer le fret de la Chine vers la Guinée"],
+  argent: ["Convertir FCFA, naira, cedi, dirham, euro, dollar…", "Calculer la TVA (HT ↔ TTC)", "Simuler les mensualités d'un prêt"],
+  commerce: ["Factures, devis, reçus et bons de livraison", "Trouver le bon prix de vente", "Estimer le fret de la Chine vers l'Afrique"],
   gestion: ["Suivre les tâches de l'équipe en pourcentage", "Planning, graphiques et rappels", "Gérer une tontine journalière et ses cartes"],
   documents: ["CV professionnels et lettres de motivation", "Demandes d'emploi, de stage, de congé", "Attestations, bail, vente, procuration"],
   image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
@@ -139,7 +139,7 @@ export default function Home() {
 
       {/* Chiffres clés */}
       <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[["23", "solutions prêtes à l'emploi"], ["0 GNF", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
+        {[["23", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
           <div key={b} className="rounded-2xl border border-line bg-white p-5 text-center"><p className="text-2xl font-extrabold text-brand">{a}</p><p className="mt-1 text-sm text-muted">{b}</p></div>
         ))}
       </section>
@@ -185,7 +185,7 @@ export default function Home() {
       <section className="mt-24 rounded-3xl bg-paper p-8 md:p-12">
         <h2 className="text-center text-2xl font-extrabold md:text-3xl">Pourquoi NaamouApps ?</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {[["🔒", "Confidentiel", "Vos fichiers, photos et documents sont traités dans votre appareil. Rien n'est envoyé sur nos serveurs."], ["⚡", "Rapide et léger", "Des pages légères, pensées pour les connexions mobiles et les petits forfaits internet."], ["🇬🇳", "Pensé pour chez nous", "Francs guinéens, Mobile Money, tontine, fret depuis la Chine : des outils adaptés à notre réalité."]].map(([i, t, d]) => (
+          {[["🔒", "Confidentiel", "Vos fichiers, photos et documents sont traités dans votre appareil. Rien n'est envoyé sur nos serveurs."], ["⚡", "Rapide et léger", "Des pages légères, pensées pour les connexions mobiles et les petits forfaits internet."], ["🌍", "Pensé pour l'Afrique", "De Dakar à Nairobi, de Casablanca à Johannesburg : FCFA, naira, cedi, shilling, dirham, rand…, Orange Money, Wave, M-Pesa, tontine, fret depuis la Chine, en-têtes officiels de 20 pays. Chaque Africain s'y retrouve."]].map(([i, t, d]) => (
             <div key={t}><span className="text-3xl">{i}</span><h3 className="mt-2 text-lg font-bold">{t}</h3><p className="mt-1 text-muted">{d}</p></div>
           ))}
         </div>

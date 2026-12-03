@@ -232,7 +232,7 @@ export default function Resume() {
               {inp("job", "Métier / poste visé", "Comptable confirmée")}
               {inp("phone", "Téléphone", "+224 6XX XX XX XX", true)}
               {inp("email", "E-mail", "prenom.nom@gmail.com", true)}
-              {inp("city", "Ville", "Conakry", true)}
+              {inp("city", "Ville", "Dakar, Abidjan, Conakry…", true)}
               {inp("link", "Site ou profil (facultatif)", "", true)}
               <label className="col-span-2 text-sm text-muted">Photo (facultatif) : <input type="file" accept="image/*" className="mt-1 block text-sm" onChange={(e) => photo(e.target.files?.[0])} />
                 {d.photo && <button className="mt-1 text-xs underline" onClick={() => up({ photo: "" })}>Retirer la photo</button>}</label>

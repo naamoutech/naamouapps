@@ -1,4 +1,5 @@
 import { enLettres, num } from "@/lib/format";
+import { moneyLabel, moneyWords } from "@/lib/africa";
 
 export type V = Record<string, string>;
 export interface Field { k: string; label: string; ph?: string; type?: "text" | "textarea" | "date" | "number"; half?: boolean }
@@ -23,12 +24,12 @@ export const d = (s?: string) => {
   return `${day === 1 ? "1er" : day} ${MOIS[m - 1]} ${y}`;
 };
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n).replace(/[  ]/g, " ");
-export const amount = (s?: string, cur = "GNF") => {
+export const amount = (s?: string, cur0 = "XOF") => {
+  const cur = (cur0 || "XOF").toUpperCase().trim() === "FCFA" ? "XOF" : (cur0 || "XOF").toUpperCase().trim();
   const n = num(s || "");
-  if (!n) return "………… " + cur;
-  const word = cur === "GNF" ? "francs guinéens" : cur === "USD" ? "dollars américains" : cur === "EUR" ? "euros" : cur;
+  if (!n) return "………… " + moneyLabel(cur);
   const w = enLettres(n);
-  return `${fmt(n)} ${cur} (${w}${/(million|milliard)s?$/.test(w) ? " de" : ""} ${word})`;
+  return `${fmt(n)} ${moneyLabel(cur)} (${w}${/(million|milliard)s?$/.test(w) ? " de" : ""} ${moneyWords(cur)})`;
 };
 const x = (s?: string) => (s && s.trim()) || "…………";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -75,7 +76,7 @@ export const MODELS: Model[] = [
   {
     id: "demande-stage", group: "Demandes", name: "Demande de stage",
     fields: [...ME, { k: "dest", label: "Destinataire", ph: "Monsieur le Directeur des Ressources Humaines" }, { k: "societe", label: "Entreprise" },
-      { k: "ecole", label: "École / université et niveau", ph: "Université Gamal Abdel Nasser, Licence 3" }, { k: "domaine", label: "Domaine du stage", ph: "Informatique" },
+      { k: "ecole", label: "École / université et niveau", ph: "Université de …, Licence 3" }, { k: "domaine", label: "Domaine du stage", ph: "Informatique" },
       { k: "duree", label: "Durée et période", ph: "3 mois à partir de janvier 2027" }, ...PLACE],
     render: (v) => ({
       kind: "lettre", sender: sender(v), recipient: [x(v.dest), x(v.societe)], place: placeDate(v),
@@ -147,13 +148,13 @@ export const MODELS: Model[] = [
   {
     id: "attestation-vente", group: "Attestations", name: "Attestation de vente (véhicule, moto, bien)",
     fields: [...ID("v_", "du vendeur"), ...ID("a_", "de l'acheteur"), { k: "bien", label: "Bien vendu (description précise)", type: "textarea", ph: "Moto de marque …, couleur …, n° de châssis …, immatriculation …" },
-      { k: "prix", label: "Prix", type: "number", half: true }, { k: "devise", label: "Monnaie", ph: "GNF", half: true }, { k: "paiement", label: "Mode de paiement", ph: "en espèces, en une seule fois" }, ...PLACE],
+      { k: "prix", label: "Prix", type: "number", half: true }, { k: "devise", label: "Monnaie (FCFA, GNF, NGN…)", ph: "FCFA", half: true }, { k: "paiement", label: "Mode de paiement", ph: "en espèces, en une seule fois" }, ...PLACE],
     render: (v) => ({
       kind: "acte", title: "ATTESTATION DE VENTE", place: placeDate(v),
       body: [`Je soussigné(e) ${ident(v, "v_")}, ci-après « le Vendeur »,`,
         `certifie avoir vendu à ${ident(v, "a_")}, ci-après « l'Acheteur », le bien suivant :`,
         `${x(v.bien)}`,
-        `La vente est consentie et acceptée au prix de ${amount(v.prix, v.devise || "GNF")}, payé ${x(v.paiement)}, dont le Vendeur reconnaît avoir reçu la totalité et donne bonne et valable quittance.`,
+        `La vente est consentie et acceptée au prix de ${amount(v.prix, v.devise || "XOF")}, payé ${x(v.paiement)}, dont le Vendeur reconnaît avoir reçu la totalité et donne bonne et valable quittance.`,
         `Le Vendeur déclare être le propriétaire légitime du bien, qu'il est libre de toute dette, gage ou litige, et le remet à l'Acheteur dans l'état où il se trouve, que l'Acheteur déclare connaître et accepter. À compter de ce jour, l'Acheteur en devient seul propriétaire et responsable.`,
         `En foi de quoi, la présente attestation est établie pour servir et valoir ce que de droit.`],
       signatures: ["Le Vendeur\n(signature précédée de « lu et approuvé »)", "L'Acheteur\n(signature précédée de « lu et approuvé »)"], witnesses: true, legalisation: true,
@@ -165,7 +166,7 @@ export const MODELS: Model[] = [
       { k: "situation", label: "Situation du terrain", ph: "Quartier …, secteur …, commune de …, ville" }, { k: "superficie", label: "Superficie (m²)", ph: "500", half: true },
       { k: "lot", label: "N° de lot / parcelle (si connu)", half: true }, { k: "limites", label: "Limites (Nord, Sud, Est, Ouest)", type: "textarea", ph: "Nord : …  Sud : …  Est : …  Ouest : …" },
       { k: "titre", label: "Document de propriété du vendeur", ph: "titre foncier n° …, certificat de propriété, livret foncier, attestation…" },
-      { k: "prix", label: "Prix", type: "number", half: true }, { k: "devise", label: "Monnaie", ph: "GNF", half: true }, { k: "paiement", label: "Modalités de paiement", ph: "en totalité à la signature" }, ...PLACE],
+      { k: "prix", label: "Prix", type: "number", half: true }, { k: "devise", label: "Monnaie (FCFA, GNF, NGN…)", ph: "FCFA", half: true }, { k: "paiement", label: "Modalités de paiement", ph: "en totalité à la signature" }, ...PLACE],
     render: (v) => ({
       kind: "acte", title: "ACTE DE VENTE DE TERRAIN", place: placeDate(v),
       body: [`ENTRE LES SOUSSIGNÉS :`,
@@ -174,9 +175,9 @@ export const MODELS: Model[] = [
         `IL A ÉTÉ CONVENU ET ARRÊTÉ CE QUI SUIT :`,
         `Article 1 – Objet. Le Vendeur vend, par les présentes, à l'Acheteur qui accepte, un terrain d'une superficie de ${x(v.superficie)} m², situé à ${x(v.situation)}${v.lot ? `, lot / parcelle n° ${v.lot}` : ""}, délimité comme suit : ${x(v.limites)}.`,
         `Article 2 – Origine de propriété. Le Vendeur déclare être le propriétaire légitime de ce terrain, en vertu de : ${x(v.titre)}, et garantit qu'il est libre de toute charge, hypothèque, occupation ou litige.`,
-        `Article 3 – Prix. La présente vente est consentie et acceptée moyennant le prix de ${amount(v.prix, v.devise || "GNF")}, payé ${x(v.paiement)}. Le Vendeur reconnaît avoir reçu cette somme et en donne quittance.`,
+        `Article 3 – Prix. La présente vente est consentie et acceptée moyennant le prix de ${amount(v.prix, v.devise || "XOF")}, payé ${x(v.paiement)}. Le Vendeur reconnaît avoir reçu cette somme et en donne quittance.`,
         `Article 4 – Transfert de propriété. L'Acheteur devient propriétaire du terrain à compter de ce jour. Le Vendeur s'engage à lui remettre tous les documents de propriété et à faciliter les démarches de mutation auprès des services compétents.`,
-        `Article 5 – Litiges. En cas de contestation, les parties s'engagent à rechercher une solution à l'amiable. À défaut, le litige sera porté devant les juridictions compétentes de la République de Guinée.`,
+        `Article 5 – Litiges. En cas de contestation, les parties s'engagent à rechercher une solution à l'amiable. À défaut, le litige sera porté devant les juridictions compétentes du lieu de signature du présent acte.`,
         `Fait en trois (3) exemplaires originaux, en présence des témoins ci-dessous.`],
       signatures: ["Le Vendeur\n(« lu et approuvé », signature)", "L'Acheteur\n(« lu et approuvé », signature)"], witnesses: true, legalisation: true,
     }),
@@ -185,7 +186,7 @@ export const MODELS: Model[] = [
     id: "bail", group: "Contrats", name: "Contrat de bail d'habitation (location)",
     fields: [...ID("b_", "du bailleur"), ...ID("l_", "du locataire"),
       { k: "logement", label: "Logement loué (description)", type: "textarea", ph: "Appartement de 2 chambres, 1 salon, cuisine, douche, situé à …" },
-      { k: "loyer", label: "Loyer mensuel (GNF)", type: "number", half: true }, { k: "avance", label: "Mois d'avance", ph: "3", half: true },
+      { k: "loyer", label: "Loyer mensuel", type: "number", half: true }, { k: "devise", label: "Monnaie (FCFA, GNF, NGN…)", ph: "FCFA", half: true }, { k: "avance", label: "Mois d'avance", ph: "3", half: true },
       { k: "caution", label: "Mois de caution", ph: "2", half: true }, { k: "periodicite", label: "Paiement du loyer", ph: "mensuel, avant le 5 du mois", half: true },
       { k: "debut", label: "Début du bail", type: "date", half: true }, { k: "duree", label: "Durée", ph: "un (1) an renouvelable", half: true },
       { k: "preavis", label: "Préavis de départ", ph: "un (1) mois" }, ...PLACE],
@@ -199,12 +200,12 @@ export const MODELS: Model[] = [
           `IL A ÉTÉ CONVENU CE QUI SUIT :`,
           `Article 1 – Objet. Le Bailleur donne en location au Locataire, qui accepte, le logement suivant, à usage exclusif d'habitation : ${x(v.logement)}.`,
           `Article 2 – Durée. Le présent bail est consenti pour une durée de ${x(v.duree)}, à compter du ${d(v.debut)}. Chaque partie peut y mettre fin moyennant un préavis de ${x(v.preavis)}, donné par écrit.`,
-          `Article 3 – Loyer. Le loyer est fixé à ${amount(v.loyer)} par mois, payable selon la périodicité suivante : ${x(v.periodicite)}. À la signature, le Locataire verse ${x(v.avance)} mois de loyer d'avance${loyer && num(v.avance) ? `, soit ${amount(String(loyer * num(v.avance)))}` : ""}.`,
-          `Article 4 – Caution. Le Locataire verse une caution de ${x(v.caution)} mois de loyer${loyer && num(v.caution) ? `, soit ${amount(String(loyer * num(v.caution)))}` : ""}. Elle lui sera restituée à son départ, après état des lieux, déduction faite des loyers impayés et du coût des éventuelles réparations à sa charge.`,
+          `Article 3 – Loyer. Le loyer est fixé à ${amount(v.loyer, v.devise)} par mois, payable selon la périodicité suivante : ${x(v.periodicite)}. À la signature, le Locataire verse ${x(v.avance)} mois de loyer d'avance${loyer && num(v.avance) ? `, soit ${amount(String(loyer * num(v.avance)), v.devise)}` : ""}.`,
+          `Article 4 – Caution. Le Locataire verse une caution de ${x(v.caution)} mois de loyer${loyer && num(v.caution) ? `, soit ${amount(String(loyer * num(v.caution)), v.devise)}` : ""}. Elle lui sera restituée à son départ, après état des lieux, déduction faite des loyers impayés et du coût des éventuelles réparations à sa charge.`,
           `Article 5 – Obligations du Locataire. Le Locataire s'engage à payer le loyer aux échéances convenues, à occuper les lieux paisiblement, à les entretenir en bon état, à payer ses consommations d'eau et d'électricité, et à ne pas sous-louer ni transformer les lieux sans l'accord écrit du Bailleur.`,
           `Article 6 – Obligations du Bailleur. Le Bailleur s'engage à délivrer un logement en bon état d'usage, à en assurer la jouissance paisible et à effectuer les grosses réparations.`,
           `Article 7 – Résiliation. À défaut de paiement du loyer à son échéance, ou en cas de manquement grave à l'une des obligations ci-dessus, le présent bail pourra être résilié après mise en demeure restée sans effet.`,
-          `Article 8 – Litiges. Les parties s'engagent à régler à l'amiable tout différend. À défaut, il sera soumis aux juridictions compétentes, conformément au droit guinéen en vigueur.`,
+          `Article 8 – Litiges. Les parties s'engagent à régler à l'amiable tout différend. À défaut, il sera soumis aux juridictions compétentes, conformément au droit en vigueur dans le pays de signature.`,
           `Fait en deux (2) exemplaires originaux, un pour chaque partie.`],
         signatures: ["Le Bailleur\n(« lu et approuvé », signature)", "Le Locataire\n(« lu et approuvé », signature)"], witnesses: true,
       };
@@ -213,26 +214,26 @@ export const MODELS: Model[] = [
   {
     id: "quittance", group: "Contrats", name: "Quittance de loyer",
     fields: [{ k: "bailleur", label: "Nom du bailleur" }, { k: "locataire", label: "Nom du locataire" }, { k: "logement", label: "Adresse du logement loué" },
-      { k: "montant", label: "Montant reçu (GNF)", type: "number", half: true }, { k: "periode", label: "Période payée", ph: "mois de décembre 2026", half: true }, ...PLACE],
+      { k: "montant", label: "Montant reçu", type: "number", half: true }, { k: "devise", label: "Monnaie", ph: "FCFA", half: true }, { k: "periode", label: "Période payée", ph: "mois de décembre 2026", half: true }, ...PLACE],
     render: (v) => ({
       kind: "acte", title: "QUITTANCE DE LOYER", place: placeDate(v),
       body: [`Je soussigné(e) ${x(v.bailleur)}, propriétaire du logement situé à ${x(v.logement)},`,
-        `déclare avoir reçu de M./Mme ${x(v.locataire)} la somme de ${amount(v.montant)}, au titre du loyer pour la période : ${x(v.periode)}.`,
+        `déclare avoir reçu de M./Mme ${x(v.locataire)} la somme de ${amount(v.montant, v.devise)}, au titre du loyer pour la période : ${x(v.periode)}.`,
         `Dont quittance, sous réserve de tous mes droits.`],
       signatures: [`Le Bailleur\n${x(v.bailleur)}`],
     }),
   },
   {
     id: "reconnaissance-dette", group: "Contrats", name: "Reconnaissance de dette",
-    fields: [...ID("e_", "de l'emprunteur"), ...ID("p_", "du prêteur"), { k: "montant", label: "Montant prêté", type: "number", half: true }, { k: "devise", label: "Monnaie", ph: "GNF", half: true },
+    fields: [...ID("e_", "de l'emprunteur"), ...ID("p_", "du prêteur"), { k: "montant", label: "Montant prêté", type: "number", half: true }, { k: "devise", label: "Monnaie (FCFA, GNF, NGN…)", ph: "FCFA", half: true },
       { k: "remise", label: "Date de remise de l'argent", type: "date", half: true }, { k: "echeance", label: "Date limite de remboursement", type: "date", half: true },
       { k: "modalites", label: "Modalités de remboursement", ph: "en une seule fois / par versements mensuels de …" }, ...PLACE],
     render: (v) => ({
       kind: "acte", title: "RECONNAISSANCE DE DETTE", place: placeDate(v),
       body: [`Je soussigné(e) ${ident(v, "e_")},`,
-        `reconnais avoir reçu de ${ident(v, "p_")}, à titre de prêt, la somme de ${amount(v.montant, v.devise || "GNF")}, remise le ${d(v.remise)}.`,
+        `reconnais avoir reçu de ${ident(v, "p_")}, à titre de prêt, la somme de ${amount(v.montant, v.devise || "XOF")}, remise le ${d(v.remise)}.`,
         `Je m'engage à rembourser cette somme au plus tard le ${d(v.echeance)}, selon les modalités suivantes : ${x(v.modalites)}.`,
-        `Mention manuscrite à recopier par l'emprunteur : « Bon pour la somme de ${amount(v.montant, v.devise || "GNF")} ».`,
+        `Mention manuscrite à recopier par l'emprunteur : « Bon pour la somme de ${amount(v.montant, v.devise || "XOF")} ».`,
         `Fait pour servir et valoir ce que de droit.`],
       signatures: ["L'Emprunteur\n(« lu et approuvé », signature)", "Le Prêteur\n(signature)"], witnesses: true, legalisation: true,
     }),

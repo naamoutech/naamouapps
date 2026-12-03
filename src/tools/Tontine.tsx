@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { load, save } from "@/lib/storage";
 import { download, enLettres } from "@/lib/format";
+import { MONEYS, moneyLabel, moneyWords } from "@/lib/africa";
 
 interface Collector { name: string; phones: string; zone: string; currency: string; commissionDays: number; note: string }
 interface Client { id: string; num: number; name: string; phone: string; mise: number; created: string }
@@ -15,7 +16,7 @@ const curMonth = () => todayIso().slice(0, 7);
 const monthLabel = (m: string) => `${MOIS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
 const daysIn = (m: string) => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
-const EMPTY: Store = { collector: { name: "", phones: "", zone: "", currency: "GNF", commissionDays: 1, note: "Qui perd sa carte, perd son argent" }, clients: [], cards: [] };
+const EMPTY: Store = { collector: { name: "", phones: "", zone: "", currency: "XOF", commissionDays: 1, note: "Qui perd sa carte, perd son argent" }, clients: [], cards: [] };
 
 function totals(card: Card, client: Client, c: Collector) {
   const paidDays = Object.keys(card.days).length;
@@ -27,7 +28,7 @@ function totals(card: Card, client: Client, c: Collector) {
 
 // Carte mensuelle au format de la carte papier (SVG → image)
 function cardSvg(st: Store, client: Client, card: Card) {
-  const c = st.collector, t = totals(card, client, c), n = daysIn(card.month);
+  const c = { ...st.collector, currency: moneyLabel(st.collector.currency === "FCFA" ? "XOF" : st.collector.currency) }, t = totals(card, client, c), n = daysIn(card.month);
   const W = 900, H = 600, cw = 78, ch = 46, gx = 60, gy = 250;
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   let cells = "";
@@ -79,7 +80,8 @@ export default function Tontine() {
   useEffect(() => { if (ready) save("tontine", st); }, [st, ready]);
   useEffect(() => { if (ready && !st.collector.name) setTab("reglages"); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const c = st.collector;
+  const c0 = st.collector;
+  const c = { ...c0, currency: moneyLabel(c0.currency === "FCFA" ? "XOF" : c0.currency) };
   const cardOf = (clientId: string, m = month): Card => st.cards.find((k) => k.clientId === clientId && k.month === m) || { clientId, month: m, days: {}, avances: [] };
   const putCard = (card: Card) => setSt((s) => ({ ...s, cards: [...s.cards.filter((k) => !(k.clientId === card.clientId && k.month === card.month)), card] }));
   const today = todayIso(), isCurrent = month === curMonth(), dayNum = +today.slice(8, 10);
@@ -152,7 +154,7 @@ export default function Tontine() {
           <label><span className="label">Nom du collecteur / de la tontine</span><input className="field" value={c.name} onChange={(e) => setSt({ ...st, collector: { ...c, name: e.target.value } })} placeholder="Tontine Mamadou" /></label>
           <label><span className="label">Téléphone(s)</span><input className="field" value={c.phones} onChange={(e) => setSt({ ...st, collector: { ...c, phones: e.target.value } })} placeholder="620 00 00 00 / 655 00 00 00" /></label>
           <label><span className="label">Zone / marché</span><input className="field" value={c.zone} onChange={(e) => setSt({ ...st, collector: { ...c, zone: e.target.value } })} placeholder="Marché de Madina" /></label>
-          <label><span className="label">Monnaie</span><select className="field" value={c.currency} onChange={(e) => setSt({ ...st, collector: { ...c, currency: e.target.value } })}><option>GNF</option><option>FCFA</option></select></label>
+          <label><span className="label">Monnaie</span><select className="field" value={c0.currency === "FCFA" ? "XOF" : c0.currency} onChange={(e) => setSt({ ...st, collector: { ...c0, currency: e.target.value } })}>{MONEYS.filter((m) => !["USD", "CNY", "AED"].includes(m.code)).map((m) => <option key={m.code} value={m.code}>{m.flag} {m.name}</option>)}</select></label>
           <label><span className="label">Votre commission par mois (en nombre de jours de mise)</span>
             <input className="field" type="number" min={0} max={5} value={c.commissionDays} onChange={(e) => setSt({ ...st, collector: { ...c, commissionDays: Math.max(0, +e.target.value) } })} /></label>
           <label><span className="label">Note en bas de la carte</span><input className="field" value={c.note} onChange={(e) => setSt({ ...st, collector: { ...c, note: e.target.value } })} /></label>
@@ -260,7 +262,7 @@ export default function Tontine() {
                 <div key={l as string} className="rounded-lg bg-paper p-3"><p className="text-xs text-muted">{l}</p><p className="font-bold">{fmt(v as number)} {c.currency}</p></div>
               ))}
             </div>
-            <p className="mt-2 text-xs text-muted">Soit {enLettres(openT.aRemettre)} {c.currency === "GNF" ? "francs guinéens" : "francs CFA"} à remettre en fin de mois.</p>
+            <p className="mt-2 text-xs text-muted">Soit {enLettres(openT.aRemettre)} {moneyWords(c.currency === "FCFA" ? "XOF" : c.currency)} à remettre en fin de mois.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button className="btn" onClick={() => svgToPng(cardSvg(st, open, openCard), `carte-tontine-${open.num}-${month}.png`)}>Télécharger la carte (image)</button>
               {open.phone && <button className="btn-ghost" onClick={() => share(open)}>Envoyer le relevé sur WhatsApp</button>}

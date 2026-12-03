@@ -3,9 +3,9 @@ import Link from "next/link";
 export const metadata = { title: "Espace Pro — gestion modulaire pour PME", description: "Factures, stock, comptabilité SYSCOHADA, paie : activez seulement les modules dont votre entreprise a besoin." };
 
 const modules = [
-  { icon: "🧾", name: "Factures et devis", text: "Devis, factures, reçus en GNF, suivi des paiements." },
+  { icon: "🧾", name: "Factures et devis", text: "Devis, factures, reçus dans votre monnaie, suivi des paiements." },
   { icon: "📦", name: "Stock", text: "Entrées, sorties, alertes de rupture, inventaire." },
-  { icon: "📊", name: "Comptabilité SYSCOHADA", text: "Journal, grand livre, bilan, adaptés à la Guinée." },
+  { icon: "📊", name: "Comptabilité SYSCOHADA", text: "Journal, grand livre, bilan, pour les 17 pays de l'espace OHADA." },
   { icon: "👥", name: "Paie", text: "Bulletins de salaire, cotisations, historique." },
 ];
 

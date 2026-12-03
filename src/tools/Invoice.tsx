@@ -4,6 +4,7 @@ import A4Preview from "@/components/A4Preview";
 import DocActions from "@/components/DocActions";
 import { enLettres, num } from "@/lib/format";
 import { load, save } from "@/lib/storage";
+import { MONEYS, PAY_MODES, moneyLabel } from "@/lib/africa";
 
 type Kind = "FACTURE" | "DEVIS" | "PROFORMA" | "REÇU" | "BON DE LIVRAISON";
 const KINDS: { id: Kind; label: string; prefix: string }[] = [
@@ -22,7 +23,7 @@ interface DocData {
 }
 interface Settings { seller: Party; logo: string; stamp: string; color: string; counters: Record<string, number>; template?: "epure" | "classique"; payTo?: string; account?: string; terms?: string }
 
-const CURR: Record<string, string> = { GNF: "francs guinéens", XOF: "francs CFA", EUR: "euros", USD: "dollars américains", CNY: "yuans" };
+const CURR: Record<string, string> = Object.fromEntries(MONEYS.map((m) => [m.code, m.words]));
 const COLORS = ["#0a4aa3", "#1e3a8a", "#111827", "#7c2d12", "#6d28d9", "#be123c"];
 const EMPTY_PARTY: Party = { name: "", address: "", phone: "", email: "", nif: "" };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -37,7 +38,7 @@ const words = (n: number, cur: string) => {
 };
 
 const newDoc = (kind: Kind, number: string): DocData => ({
-  id: uid(), kind, number, date: today(), due: kind === "DEVIS" || kind === "PROFORMA" ? plus(30) : "", currency: "GNF",
+  id: uid(), kind, number, date: today(), due: kind === "DEVIS" || kind === "PROFORMA" ? plus(30) : "", currency: load<string>("facture-devise", "XOF"),
   client: { ...EMPTY_PARTY }, lines: [{ label: "", qty: "1", price: "" }], vat: "0", discount: "0", paid: "", payMode: "Espèces",
   reason: "", note: kind === "DEVIS" || kind === "PROFORMA" ? "Offre valable jusqu'à la date indiquée." : "Merci de votre confiance", status: "brouillon",
 });
@@ -71,11 +72,11 @@ function Paper({ d, s }: { d: DocData; s: Settings }) {
       {isReceipt ? (
         <div style={{ marginTop: "12mm", border: `1.5px solid ${c}`, borderRadius: "3mm", padding: "8mm", fontSize: "11.5pt", lineHeight: 2 }}>
           <div>Reçu de : <b>{d.client.name || "…………"}</b></div>
-          <div>La somme de : <b>{fmt(paid || total)} {d.currency}</b></div>
+          <div>La somme de : <b>{fmt(paid || total)} {moneyLabel(d.currency)}</b></div>
           <div style={{ fontStyle: "italic" }}>({words(paid || total, d.currency)})</div>
           <div>Pour : <b>{d.reason || d.lines.filter((l) => l.label).map((l) => l.label).join(", ") || "…………"}</b></div>
           <div>Mode de paiement : <b>{d.payMode}</b></div>
-          {paid > 0 && total > paid && <div>Montant total dû : {fmt(total)} {d.currency} — <b style={{ color: "#b91c1c" }}>Reste à payer : {fmt(rest)} {d.currency}</b></div>}
+          {paid > 0 && total > paid && <div>Montant total dû : {fmt(total)} {moneyLabel(d.currency)} — <b style={{ color: "#b91c1c" }}>Reste à payer : {fmt(rest)} {moneyLabel(d.currency)}</b></div>}
         </div>
       ) : (
         <>
@@ -106,13 +107,13 @@ function Paper({ d, s }: { d: DocData; s: Settings }) {
 
           {!isBL && (
             <div style={{ marginTop: "5mm", marginLeft: "auto", width: "48%" }}>
-              {(num(d.discount) > 0 || num(d.vat) > 0) && <Row l="Sous-total" v={`${fmt(sub)} ${d.currency}`} />}
-              {num(d.discount) > 0 && <Row l={`Remise ${fmt(num(d.discount))} %`} v={`− ${fmt(disc)} ${d.currency}`} />}
-              {num(d.vat) > 0 && <><Row l="Total HT" v={`${fmt(ht)} ${d.currency}`} /><Row l={`TVA ${fmt(num(d.vat))} %`} v={`${fmt(tax)} ${d.currency}`} /></>}
+              {(num(d.discount) > 0 || num(d.vat) > 0) && <Row l="Sous-total" v={`${fmt(sub)} ${moneyLabel(d.currency)}`} />}
+              {num(d.discount) > 0 && <Row l={`Remise ${fmt(num(d.discount))} %`} v={`− ${fmt(disc)} ${moneyLabel(d.currency)}`} />}
+              {num(d.vat) > 0 && <><Row l="Total HT" v={`${fmt(ht)} ${moneyLabel(d.currency)}`} /><Row l={`TVA ${fmt(num(d.vat))} %`} v={`${fmt(tax)} ${moneyLabel(d.currency)}`} /></>}
               <div style={{ display: "flex", justifyContent: "space-between", background: c, color: "#fff", padding: "2.5mm 3mm", marginTop: "1.5mm", fontWeight: 800, fontSize: "12pt" }}>
-                <span>{num(d.vat) > 0 ? "TOTAL TTC" : "TOTAL"}</span><span>{fmt(total)} {d.currency}</span>
+                <span>{num(d.vat) > 0 ? "TOTAL TTC" : "TOTAL"}</span><span>{fmt(total)} {moneyLabel(d.currency)}</span>
               </div>
-              {paid > 0 && <><Row l="Déjà payé" v={`${fmt(paid)} ${d.currency}`} /><Row l="Reste à payer" v={`${fmt(rest)} ${d.currency}`} strong /></>}
+              {paid > 0 && <><Row l="Déjà payé" v={`${fmt(paid)} ${moneyLabel(d.currency)}`} /><Row l="Reste à payer" v={`${fmt(rest)} ${moneyLabel(d.currency)}`} strong /></>}
             </div>
           )}
           {!isBL && total > 0 && (
@@ -184,11 +185,11 @@ function PaperEpure({ d, s }: { d: DocData; s: Settings }) {
 
       {isReceipt ? (
         <div style={{ marginTop: "12mm", border: `1px solid ${line}`, padding: "8mm", fontSize: "11pt", lineHeight: 2, background: "#fff" }}>
-          <div>La somme de : <b>{fmt(paid || total)} {d.currency}</b></div>
+          <div>La somme de : <b>{fmt(paid || total)} {moneyLabel(d.currency)}</b></div>
           <div style={{ fontStyle: "italic" }}>({words(paid || total, d.currency)})</div>
           <div>Pour : <b>{d.reason || d.lines.filter((l) => l.label).map((l) => l.label).join(", ") || "…………"}</b></div>
           <div>Mode de paiement : <b>{d.payMode}</b></div>
-          {paid > 0 && total > paid && <div>Reste à payer : <b>{fmt(rest)} {d.currency}</b></div>}
+          {paid > 0 && total > paid && <div>Reste à payer : <b>{fmt(rest)} {moneyLabel(d.currency)}</b></div>}
         </div>
       ) : (
         <>
@@ -201,9 +202,9 @@ function PaperEpure({ d, s }: { d: DocData; s: Settings }) {
               {d.lines.filter((l) => l.label || num(l.price)).map((l, i) => (
                 <tr key={i}>
                   <td style={td}>{l.label}</td>
-                  {!isBL && <td style={td}>{fmt(num(l.price))} {d.currency}</td>}
+                  {!isBL && <td style={td}>{fmt(num(l.price))} {moneyLabel(d.currency)}</td>}
                   <td style={td}>{String(num(l.qty)).padStart(2, "0")}</td>
-                  {!isBL && <td style={td}>{fmt(num(l.qty) * num(l.price))} {d.currency}</td>}
+                  {!isBL && <td style={td}>{fmt(num(l.qty) * num(l.price))} {moneyLabel(d.currency)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -211,17 +212,17 @@ function PaperEpure({ d, s }: { d: DocData; s: Settings }) {
           {!isBL && (
             <div style={{ marginTop: "6mm" }}>
               <div style={{ marginLeft: "auto", width: "62mm", fontWeight: 700, fontSize: "11pt" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>Sous total :</span><span>{fmt(sub)} {d.currency}</span></div>
-                {num(d.discount) > 0 && <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>Remise ({fmt(num(d.discount))}%) :</span><span>− {fmt(disc)} {d.currency}</span></div>}
-                {num(d.vat) > 0 && <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>TVA ({fmt(num(d.vat))}%) :</span><span>{fmt(tax)} {d.currency}</span></div>}
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>Sous total :</span><span>{fmt(sub)} {moneyLabel(d.currency)}</span></div>
+                {num(d.discount) > 0 && <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>Remise ({fmt(num(d.discount))}%) :</span><span>− {fmt(disc)} {moneyLabel(d.currency)}</span></div>}
+                {num(d.vat) > 0 && <div style={{ display: "flex", justifyContent: "space-between", padding: "1mm 0" }}><span>TVA ({fmt(num(d.vat))}%) :</span><span>{fmt(tax)} {moneyLabel(d.currency)}</span></div>}
               </div>
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "14mm", background: ink, color: "#fff", padding: "2.6mm 6mm", marginTop: "3mm", fontWeight: 700, fontSize: "12pt" }}>
-                <span>TOTAL :</span><span>{fmt(total)} {d.currency}</span>
+                <span>TOTAL :</span><span>{fmt(total)} {moneyLabel(d.currency)}</span>
               </div>
               {paid > 0 && (
                 <div style={{ marginLeft: "auto", width: "62mm", marginTop: "2mm", fontSize: "10pt" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}><span>Déjà payé :</span><span>{fmt(paid)} {d.currency}</span></div>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}><span>Reste à payer :</span><span>{fmt(rest)} {d.currency}</span></div>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}><span>Déjà payé :</span><span>{fmt(paid)} {moneyLabel(d.currency)}</span></div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}><span>Reste à payer :</span><span>{fmt(rest)} {moneyLabel(d.currency)}</span></div>
                 </div>
               )}
               <p style={{ marginTop: "4mm", fontSize: "9.5pt" }}>Arrêté{d.kind === "DEVIS" ? "" : "e"} à la somme de : <b>{words(total, d.currency)}</b>.</p>
@@ -345,7 +346,7 @@ export default function Invoice() {
             <div className="grid grid-cols-3 gap-2">
               <label className="col-span-1"><span className="label">Numéro</span><input className="field" value={d.number} onChange={(e) => up({ number: e.target.value })} /></label>
               <label><span className="label">Date</span><input className="field" type="date" value={d.date} onChange={(e) => up({ date: e.target.value })} /></label>
-              <label><span className="label">Monnaie</span><select className="field" value={d.currency} onChange={(e) => up({ currency: e.target.value })}>{Object.keys(CURR).map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label><span className="label">Monnaie</span><select className="field" value={d.currency} onChange={(e) => { save("facture-devise", e.target.value); up({ currency: e.target.value }); }}>{MONEYS.map((m) => <option key={m.code} value={m.code}>{m.flag} {m.code}</option>)}</select></label>
               {(d.kind === "FACTURE" || d.kind === "DEVIS" || d.kind === "PROFORMA") && (
                 <label className="col-span-3"><span className="label">{d.kind === "FACTURE" ? "Échéance de paiement (facultatif)" : "Valable jusqu'au"}</span><input className="field" type="date" value={d.due} onChange={(e) => up({ due: e.target.value })} /></label>
               )}
@@ -390,7 +391,7 @@ export default function Invoice() {
                 <label><span className="label">{d.kind === "REÇU" ? "Montant reçu" : "Acompte / déjà payé"}</span><input className="field" inputMode="decimal" value={d.paid} onChange={(e) => up({ paid: e.target.value })} placeholder={d.kind === "REÇU" ? fmt(total) : "0"} /></label>
                 <label><span className="label">Mode de paiement</span>
                   <select className="field" value={d.payMode} onChange={(e) => up({ payMode: e.target.value })}>
-                    {["Espèces", "Orange Money", "MTN Mobile Money", "Virement bancaire", "Chèque", "Carte bancaire"].map((m) => <option key={m}>{m}</option>)}
+                    {PAY_MODES.map((m) => <option key={m}>{m}</option>)}
                   </select></label>
               </div>
             )}
@@ -439,7 +440,7 @@ export default function Invoice() {
                 <div key={h.id} className="rounded-lg border border-line bg-white p-3">
                   <div className="flex items-center justify-between gap-2">
                     <div><b>{h.number}</b> <span className="text-xs text-muted">· {KINDS.find((k) => k.id === h.kind)?.label} · {frDate(h.date)}</span><div className="text-sm">{h.client.name || "—"}</div></div>
-                    <div className="text-right"><div className="font-semibold">{fmt(t)} {h.currency}</div>
+                    <div className="text-right"><div className="font-semibold">{fmt(t)} {moneyLabel(h.currency)}</div>
                       <select className="mt-1 rounded border border-line text-xs" value={h.status} onChange={(e) => { const n = history.map((x) => (x.id === h.id ? { ...x, status: e.target.value as DocData["status"] } : x)); setHistory(n); save("factures", n); }}>
                         <option value="brouillon">Brouillon</option><option value="envoyé">Envoyé</option><option value="payé">Payé</option>
                       </select></div>

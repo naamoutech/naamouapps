@@ -21,7 +21,7 @@ export default function Vat() {
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
-        <label><span className="label">Montant {mode.toUpperCase()} (GNF ou autre)</span>
+        <label><span className="label">Montant {mode.toUpperCase()}</span>
           <input className="field text-2xl font-semibold" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus /></label>
         <label><span className="label">Taux de TVA (%)</span>
           <input className="field text-2xl" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
@@ -34,7 +34,7 @@ export default function Vat() {
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted">Le taux normal de TVA en Guinée est de 18 %. Vérifiez le taux qui s'applique à votre activité.</p>
+      <p className="text-xs text-muted">Le taux varie d'un pays à l'autre (par exemple 18 % en Guinée, au Sénégal ou en Côte d'Ivoire). Vérifiez le taux qui s'applique dans votre pays et à votre activité.</p>
     </div>
   );
 }

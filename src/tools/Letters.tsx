@@ -5,15 +5,16 @@ import A4Preview from "@/components/A4Preview";
 import DocActions from "@/components/DocActions";
 import { load, save } from "@/lib/storage";
 import { extractText, fill, findSlots, type Slot } from "./importer";
+import { COUNTRIES } from "@/lib/africa";
 
-function Page({ doc, header }: { doc: Doc; header: boolean }) {
+function Page({ doc, header, hdr }: { doc: Doc; header: boolean; hdr: { name: string; motto: string } }) {
   const sigCols = doc.signatures.length > 1 ? "grid-cols-2" : "grid-cols-1";
   return (
     <div style={{ padding: "20mm 20mm 18mm", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "12pt", lineHeight: 1.55 }}>
       {doc.kind === "acte" && header && (
         <div style={{ textAlign: "center", fontSize: "10pt", marginBottom: "8mm", lineHeight: 1.3 }}>
-          <div style={{ fontWeight: 700, letterSpacing: "0.08em" }}>RÉPUBLIQUE DE GUINÉE</div>
-          <div style={{ fontStyle: "italic" }}>Travail – Justice – Solidarité</div>
+          <div style={{ fontWeight: 700, letterSpacing: "0.08em" }}>{hdr.name}</div>
+          {hdr.motto && <div style={{ fontStyle: "italic" }}>{hdr.motto}</div>}
         </div>
       )}
       {doc.sender && (
@@ -54,16 +55,30 @@ function Page({ doc, header }: { doc: Doc; header: boolean }) {
   );
 }
 
+
+function HeaderPicker({ hdr, onChange }: { hdr: { name: string; motto: string }; onChange: (h: { name: string; motto: string }) => void }) {
+  return (
+    <div className="space-y-2 rounded-lg border border-line p-3">
+      <select className="field py-1.5 text-sm" value={COUNTRIES.some((c) => c.name === hdr.name) ? hdr.name : "__autre"} onChange={(e) => { const c = COUNTRIES.find((x) => x.name === e.target.value); onChange(c || { name: "", motto: "" }); }}>
+        {COUNTRIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+        <option value="__autre">Autre pays / texte libre…</option>
+      </select>
+      <input className="field py-1.5 text-sm" value={hdr.name} onChange={(e) => onChange({ ...hdr, name: e.target.value })} placeholder="Nom officiel du pays" />
+      <input className="field py-1.5 text-sm" value={hdr.motto} onChange={(e) => onChange({ ...hdr, motto: e.target.value })} placeholder="Devise nationale" />
+    </div>
+  );
+}
+
 interface Custom { id: string; name: string; template: string; slots: Slot[]; header: boolean }
 
-function CustomPage({ text, header }: { text: string; header: boolean }) {
+function CustomPage({ text, header, hdr }: { text: string; header: boolean; hdr: { name: string; motto: string } }) {
   const paras = text.split(/\n\s*\n/);
   return (
     <div style={{ padding: "20mm 20mm 18mm", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "12pt", lineHeight: 1.55 }}>
       {header && (
         <div style={{ textAlign: "center", fontSize: "10pt", marginBottom: "8mm", lineHeight: 1.3 }}>
-          <div style={{ fontWeight: 700, letterSpacing: "0.08em" }}>RÉPUBLIQUE DE GUINÉE</div>
-          <div style={{ fontStyle: "italic" }}>Travail – Justice – Solidarité</div>
+          <div style={{ fontWeight: 700, letterSpacing: "0.08em" }}>{hdr.name}</div>
+          {hdr.motto && <div style={{ fontStyle: "italic" }}>{hdr.motto}</div>}
         </div>
       )}
       {paras.map((p, i) => {
@@ -122,10 +137,12 @@ export default function Letters() {
   const [edit, setEdit] = useState(false);
   const [customs, setCustoms] = useState<Custom[]>([]);
   const [importing, setImporting] = useState(false);
+  const [hdr, setHdr] = useState(COUNTRIES[0]);
   const custom = id.startsWith("custom:") ? customs.find((c) => `custom:${c.id}` === id) : undefined;
   const model = MODELS.find((m) => m.id === id) || MODELS[0];
 
-  useEffect(() => { setValues(load<V>("lettres", {})); setCustoms(load<Custom[]>("lettres-modeles", [])); }, []);
+  useEffect(() => { setValues(load<V>("lettres", {})); setCustoms(load<Custom[]>("lettres-modeles", [])); setHdr(load("lettres-entete", COUNTRIES[0])); }, []);
+  const upHdr = (h: { name: string; motto: string }) => { setHdr(h); save("lettres-entete", h); };
   const set = (k: string, v: string) => { const next = { ...values, [k]: v }; setValues(next); save("lettres", next); };
   const doc = useMemo(() => model.render(values), [model, values]);
   const groups = [...new Set(MODELS.map((m) => m.group))];
@@ -155,7 +172,8 @@ export default function Letters() {
                   <input className="field" value={values[cv(sl.key)] || ""} onChange={(e) => set(cv(sl.key), e.target.value)} /></label>
               ))}
             </div>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={custom.header} onChange={(e) => saveCustoms(customs.map((c) => (c.id === custom.id ? { ...c, header: e.target.checked } : c)))} /> En-tête « République de Guinée »</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={custom.header} onChange={(e) => saveCustoms(customs.map((c) => (c.id === custom.id ? { ...c, header: e.target.checked } : c)))} /> En-tête officiel du pays</label>
+            {custom.header && <HeaderPicker hdr={hdr} onChange={upHdr} />}
             <button className="text-sm text-red-600 underline" onClick={() => { if (confirm(`Supprimer le modèle « ${custom.name} » ?`)) { saveCustoms(customs.filter((c) => c.id !== custom.id)); setId(MODELS[0].id); } }}>Supprimer ce modèle</button>
           </>
         ) : (
@@ -173,8 +191,9 @@ export default function Letters() {
                 </label>
               ))}
             </div>
+            {doc.kind === "acte" && header && <HeaderPicker hdr={hdr} onChange={upHdr} />}
             {doc.kind === "acte" && (
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={header} onChange={(e) => setHeader(e.target.checked)} /> En-tête « République de Guinée »</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={header} onChange={(e) => setHeader(e.target.checked)} /> En-tête officiel du pays</label>
             )}
           </>
         )}
@@ -189,7 +208,7 @@ export default function Letters() {
         </div>
         {edit && <p className="text-xs text-muted">Cliquez dans la page pour modifier le texte. Les retouches s&apos;effacent si vous changez un champ.</p>}
         <A4Preview editable={edit} sign="lettres">
-          {custom ? <CustomPage text={fill(custom.template, Object.fromEntries(custom.slots.map((sl) => [sl.key, values[cv(sl.key)] || ""])))} header={custom.header} /> : <Page doc={doc} header={header} />}
+          {custom ? <CustomPage text={fill(custom.template, Object.fromEntries(custom.slots.map((sl) => [sl.key, values[cv(sl.key)] || ""])))} header={custom.header} hdr={hdr} /> : <Page doc={doc} header={header} hdr={hdr} />}
         </A4Preview>
       </div>
     </div>

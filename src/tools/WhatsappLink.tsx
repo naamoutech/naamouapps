@@ -17,7 +17,7 @@ export default function WhatsappLink() {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-4">
-        <label className="block"><span className="label">Numéro WhatsApp avec l'indicatif (ex. 224 pour la Guinée)</span>
+        <label className="block"><span className="label">Numéro WhatsApp avec l'indicatif du pays (ex. 224, 221, 225, 237, 234…)</span>
           <input className="field" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="224 6XX XX XX XX" autoFocus /></label>
         <label className="block"><span className="label">Message déjà écrit (facultatif)</span>
           <textarea className="field min-h-28" value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Bonjour, je souhaite commander…" /></label>
