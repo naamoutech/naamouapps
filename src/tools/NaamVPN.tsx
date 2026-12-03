@@ -9,7 +9,7 @@ import { download } from "@/lib/format";
 // Toutes les clés sont créées dans le navigateur ; rien n'est envoyé à NaamouApps.
 
 interface Device { id: string; name: string; priv: string; pub: string; psk: string; ip: number }
-interface Vpn { host: string; port: string; dns: string; mode: "tout" | "sauf-local" | "liste"; list: string; srvPriv: string; srvPub: string; devices: Device[] }
+interface Vpn { host: string; port: string; dns: string; mode: "tout" | "sauf-local" | "liste"; list: string; srvPriv: string; srvPub: string; devices: Device[]; stealth?: boolean; obf?: string }
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const keypair = () => { const k = nacl.box.keyPair(); return { priv: b64(k.secretKey), pub: b64(k.publicKey) }; };
@@ -55,6 +55,9 @@ function allowed(v: Vpn): string {
   return [...r.flatMap(toCidrs), "::/0"].join(", ");
 }
 
+// Port effectif : en mode furtif, 443 (port du web, rarement bloqué)
+const wgPort = (v: Vpn) => (v.stealth ? "443" : v.port || "51820");
+
 const clientConf = (v: Vpn, d: Device) => `# NaamVPN — ${d.name}
 [Interface]
 PrivateKey = ${d.priv}
@@ -64,22 +67,39 @@ DNS = ${v.dns || "1.1.1.1, 9.9.9.9"}
 [Peer]
 PublicKey = ${v.srvPub}
 PresharedKey = ${d.psk}
-Endpoint = ${v.host || "IP-DU-SERVEUR"}:${v.port || "51820"}
+Endpoint = ${v.host || "IP-DU-SERVEUR"}:${wgPort(v)}
 AllowedIPs = ${allowed(v)}
 PersistentKeepalive = 25
 `;
 
+// Mode furtif « avancé » : le trafic passe par un tunnel qui le déguise, pour les réseaux qui détectent et bloquent les VPN (DPI).
+// L'appareil se connecte alors à NaamVPN en local (127.0.0.1), et le tunnel fait le relais vers le serveur.
+const clientConfObf = (v: Vpn, d: Device) => `# NaamVPN furtif — ${d.name}
+[Interface]
+PrivateKey = ${d.priv}
+Address = ${NET}.${d.ip}/32
+DNS = ${v.dns || "1.1.1.1, 9.9.9.9"}
+
+[Peer]
+PublicKey = ${v.srvPub}
+PresharedKey = ${d.psk}
+Endpoint = 127.0.0.1:51820
+AllowedIPs = ${allowed(v)}
+PersistentKeepalive = 25
+`;
+const clientObfCmd = (v: Vpn) => `naamvpn-tunnel -c -l 127.0.0.1:51820 -r ${v.host || "IP-DU-SERVEUR"}:443 -k "${v.obf || "CLE"}" --raw-mode faketcp -a`;
+
 const serverScript = (v: Vpn) => `#!/bin/bash
-# NaamVPN — installation du serveur (Ubuntu ou Debian). À lancer en root : bash naamvpn.sh
+# NaamVPN — installation du serveur (Ubuntu ou Debian). À lancer en root : sudo bash naamvpn.sh
 set -e
-apt-get update -y && apt-get install -y wireguard iptables
+apt-get update -y && apt-get install -y wireguard iptables${v.stealth ? " curl" : ""}
 IFACE=$(ip route show default | awk '{print $5; exit}')
 echo "net.ipv4.ip_forward=1" > /etc/sysctl.d/99-naamvpn.conf && sysctl --system >/dev/null
 umask 077
 cat > /etc/wireguard/wg0.conf <<EOF
 [Interface]
 Address = ${NET}.1/24
-ListenPort = ${v.port || "51820"}
+ListenPort = 51820
 PrivateKey = ${v.srvPriv}
 PostUp = iptables -A FORWARD -i wg0 -j ACCEPT; iptables -A FORWARD -o wg0 -j ACCEPT; iptables -t nat -A POSTROUTING -o $IFACE -j MASQUERADE
 PostDown = iptables -D FORWARD -i wg0 -j ACCEPT; iptables -D FORWARD -o wg0 -j ACCEPT; iptables -t nat -D POSTROUTING -o $IFACE -j MASQUERADE
@@ -90,13 +110,32 @@ PublicKey = ${d.pub}
 PresharedKey = ${d.psk}
 AllowedIPs = ${NET}.${d.ip}/32`).join("\n")}
 EOF
-command -v ufw >/dev/null && ufw allow ${v.port || "51820"}/udp || true
 systemctl enable wg-quick@wg0 >/dev/null 2>&1
 systemctl restart wg-quick@wg0
-echo "NaamVPN est actif. Appareils : ${v.devices.length}"
+${v.stealth ? `
+# --- Mode furtif : tunnel qui déguise le trafic pour passer les réseaux qui bloquent les VPN ---
+ARCH=$(uname -m); case "$ARCH" in x86_64) B=amd64;; aarch64|arm64) B=arm;; *) B=amd64;; esac
+URL=$(curl -fsSL https://api.github.com/repos/wangyu-/udp2raw/releases/latest | grep -o 'https://[^"]*binaries.tar.gz' | head -1)
+mkdir -p /opt/naamvpn && curl -fsSL "$URL" -o /tmp/nv.tar.gz && tar -xzf /tmp/nv.tar.gz -C /opt/naamvpn
+cp /opt/naamvpn/udp2raw_$B /usr/local/bin/naamvpn-tunnel && chmod +x /usr/local/bin/naamvpn-tunnel
+cat > /etc/systemd/system/naamvpn-tunnel.service <<EOF
+[Unit]
+Description=NaamVPN tunnel furtif
+After=network.target
+[Service]
+ExecStart=/usr/local/bin/naamvpn-tunnel -s -l 0.0.0.0:443 -r 127.0.0.1:51820 -k "${v.obf}" --raw-mode faketcp -a
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable naamvpn-tunnel >/dev/null 2>&1 && systemctl restart naamvpn-tunnel
+command -v ufw >/dev/null && ufw allow 443/tcp || true
+echo "NaamVPN est actif en MODE FURTIF (port 443). Appareils : ${v.devices.length}"` : `command -v ufw >/dev/null && ufw allow ${v.port || "51820"}/udp || true
+echo "NaamVPN est actif. Appareils : ${v.devices.length}"`}
 `;
 
-const fresh = (): Vpn => { const k = keypair(); return { host: "", port: "51820", dns: "1.1.1.1, 9.9.9.9", mode: "tout", list: "", srvPriv: k.priv, srvPub: k.pub, devices: [] }; };
+const obfKey = () => Array.from(nacl.randomBytes(12)).map((b) => b.toString(16).padStart(2, "0")).join("");
+const fresh = (): Vpn => { const k = keypair(); return { host: "", port: "51820", dns: "1.1.1.1, 9.9.9.9", mode: "tout", list: "", srvPriv: k.priv, srvPub: k.pub, devices: [], stealth: false, obf: obfKey() }; };
 
 function Qr({ text }: { text: string }) {
   const [src, setSrc] = useState("");
@@ -112,7 +151,7 @@ const FEATURES = [
 ];
 const USES = [
   ["📶", "Wi-Fi public", "Café, hôtel, aéroport, école : votre connexion est chiffrée, personne sur le réseau ne voit ce que vous faites."],
-  ["🌐", "Réseaux restreints", "Retrouvez vos outils de travail et vos messageries là où c'est autorisé. Sur les réseaux très filtrés, la connexion peut être bloquée."],
+  ["🚫", "Réseaux qui bloquent", "En voyage (ex. Chine) ou pendant une coupure, retrouvez l'accès à YouTube, Google, Facebook, WhatsApp. Le mode furtif aide à passer là où les VPN sont filtrés."],
   ["🔀", "Tunnel partiel", "Tout faire passer par le VPN, tout sauf votre réseau local (imprimante, box), ou seulement certaines adresses."],
 ];
 const FAQ = [
@@ -120,7 +159,9 @@ const FAQ = [
   ["Est-ce que NaamouApps voit mon trafic ?", "Non. Votre trafic va directement de vos appareils à votre serveur. Les clés sont créées dans ce navigateur et ne sont envoyées nulle part."],
   ["Mon adresse IP est-elle cachée ?", "Les sites voient l'adresse IP de votre serveur, pas celle de votre appareil. Le pays affiché est celui de votre serveur."],
   ["Comment ajouter un appareil plus tard ?", "Revenez ici (sur le même navigateur), ajoutez l'appareil, puis relancez le nouveau script sur le serveur. Les anciens appareils continuent de fonctionner."],
-  ["Le VPN marche-t-il partout ?", "Il fonctionne sur la plupart des réseaux. Certains réseaux d'entreprise ou pays filtrent fortement ce type de connexion : elle peut alors être bloquée. Changer le port (par exemple 443) aide parfois."],
+  ["À quoi sert le mode furtif ?", "Certains réseaux (dans certains pays, ou pendant des événements) ne se contentent pas de bloquer des sites : ils détectent les VPN pour les couper. Le mode furtif déguise le trafic de NaamVPN pour qu'il ressemble à une connexion web ordinaire (port 443), ce qui le rend bien plus difficile à repérer et à bannir. Activez-le quand la connexion normale est bloquée."],
+  ["Le mode furtif marche-t-il à coup sûr en Chine ?", "Il augmente nettement vos chances, mais aucun VPN n'est invisible à 100 %. Les pays les plus stricts font une course permanente contre les VPN. Si un serveur est repéré, changez son adresse IP (recréez le serveur) ou son port. Sur ordinateur (Windows, Mac, Linux), le mode furtif est le plus efficace ; sur téléphone, il demande une étape de plus."],
+  ["Le VPN marche-t-il partout ?", "Il fonctionne sur la plupart des réseaux. Sur un réseau qui filtre fortement, activez le mode furtif. S'il est encore bloqué, essayez un autre serveur ou un autre pays d'hébergement."],
   ["Est-ce légal ?", "Un VPN est légal dans la plupart des pays, mais certains pays limitent ou encadrent leur usage. Renseignez-vous sur les règles du pays où vous vous trouvez. Utilisez NaamVPN de façon responsable."],
   ["Que faire si je perds mes clés ?", "Cliquez sur « Recommencer » pour créer de nouvelles clés, relancez le script sur le serveur et scannez les nouveaux QR codes. Pensez à télécharger la sauvegarde."],
 ];
@@ -131,7 +172,7 @@ export default function NaamVPN() {
   const [open, setOpen] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => { setV(load<Vpn | null>("naamvpn", null) || fresh()); }, []);
+  useEffect(() => { const s = load<Vpn | null>("naamvpn", null); setV(s ? { ...s, obf: s.obf || obfKey() } : fresh()); }, []);
   useEffect(() => { if (v) save("naamvpn", v); }, [v]);
   if (!v) return null;
   const up = (p: Partial<Vpn>) => setV({ ...v, ...p });
@@ -147,8 +188,12 @@ export default function NaamVPN() {
   const zipAll = async () => {
     const JSZip = (await import("jszip")).default; const z = new JSZip();
     z.file("naamvpn.sh", serverScript(v));
-    v.devices.forEach((d) => z.file(`${d.name.replace(/[^\p{L}\d -]/gu, "").trim() || d.id}.conf`, clientConf(v, d)));
-    z.file("LISEZ-MOI.txt", "1. Copiez naamvpn.sh sur votre serveur et lancez : sudo bash naamvpn.sh\n2. Importez chaque fichier .conf dans l'application WireGuard (ou scannez le QR code sur NaamouApps).\nGardez ces fichiers secrets : ils contiennent les clés de votre VPN.\n");
+    v.devices.forEach((d) => {
+      const base = d.name.replace(/[^\p{L}\d -]/gu, "").trim() || d.id;
+      z.file(`${base}.conf`, clientConf(v, d));
+      if (v.stealth) z.file(`${base}-furtif.conf`, clientConfObf(v, d));
+    });
+    z.file("LISEZ-MOI.txt", `1. Copiez naamvpn.sh sur votre serveur et lancez : sudo bash naamvpn.sh\n2. Importez chaque fichier .conf dans l'application WireGuard (ou scannez le QR code sur NaamouApps).\nGardez ces fichiers secrets : ils contiennent les clés de votre VPN.\n${v.stealth ? `\nMODE FURTIF (contourner les blocages) :\n- Sur ordinateur, lancez d'abord le tunnel (en administrateur) :\n  ${clientObfCmd(v)}\n  puis importez le fichier ...-furtif.conf.\n- Sur téléphone, utilisez le fichier .conf normal (port 443).\n` : ""}`);
     download(await z.generateAsync({ type: "blob" }), "NaamVPN.zip");
   };
   const ready = v.host.trim() && v.devices.length > 0;
@@ -157,9 +202,10 @@ export default function NaamVPN() {
     <div className="space-y-12">
       {/* Présentation */}
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-brand-dark to-brand p-6 text-white md:p-10">
-        <p className="text-sm font-semibold uppercase tracking-wide text-accent">NaamVPN</p>
-        <h2 className="mt-1 text-2xl font-extrabold md:text-4xl">Votre VPN privé, sur votre propre serveur.</h2>
-        <p className="mt-3 max-w-2xl text-white/85">Sécurisez votre connexion, cachez votre adresse IP et naviguez en privé, même sur un Wi-Fi public. Mise en place en quelques minutes, sans abonnement.</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/naamvpn-logo.png" alt="NaamVPN" className="h-12 w-auto drop-shadow md:h-16" />
+        <h2 className="mt-4 text-2xl font-extrabold md:text-4xl">Votre VPN privé, sur votre propre serveur.</h2>
+        <p className="mt-3 max-w-2xl text-white/85">Sécurisez votre connexion, cachez votre adresse IP et naviguez en privé, même sur un Wi-Fi public. Le mode furtif aide à retrouver Internet là où les réseaux bloquent les VPN. Mise en place en quelques minutes, sans abonnement.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="#creer-vpn" className="rounded-xl bg-accent px-5 py-3 font-bold text-white shadow-lg hover:brightness-110">Créer mon VPN ↓</a>
           <a href="#vpn-etapes" className="rounded-xl border border-white/50 px-5 py-3 font-semibold hover:bg-white/10">Comment ça marche</a>
@@ -196,8 +242,20 @@ export default function NaamVPN() {
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           <label className="md:col-span-2"><span className="label">Adresse IP (ou nom de domaine) de votre serveur</span>
             <input className="field" value={v.host} onChange={(e) => up({ host: e.target.value.trim() })} placeholder="ex. 203.0.113.10" /></label>
-          <label><span className="label">Port</span><input className="field" inputMode="numeric" value={v.port} onChange={(e) => up({ port: e.target.value.replace(/\D/g, "") })} /></label>
+          <label><span className="label">Port</span><input className="field disabled:bg-paper disabled:text-muted" inputMode="numeric" value={v.stealth ? "443" : v.port} disabled={v.stealth} onChange={(e) => up({ port: e.target.value.replace(/\D/g, "") })} /></label>
           <label className="md:col-span-3"><span className="label">Serveurs DNS</span><input className="field" value={v.dns} onChange={(e) => up({ dns: e.target.value })} /></label>
+        </div>
+
+        {/* Mode furtif : contourner les réseaux qui bloquent les VPN */}
+        <div className={`mt-5 rounded-xl border p-4 ${v.stealth ? "border-accent bg-accent/5" : "border-line"}`}>
+          <label className="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-[#fe8a02]" checked={!!v.stealth} onChange={(e) => up({ stealth: e.target.checked })} />
+            <span>
+              <span className="font-semibold">🕵️ Mode furtif — contourner les réseaux qui bloquent les VPN</span>
+              <span className="mt-1 block text-sm text-muted">À activer en voyage (ex. Chine) ou pendant une coupure, quand YouTube, Google, Facebook ou WhatsApp sont bloqués et qu&apos;un VPN normal ne passe pas. Le trafic est déguisé en connexion web ordinaire (port 443) pour échapper aux détecteurs. Aucun VPN n&apos;est invisible à 100 % : si un serveur est repéré, changez son adresse IP.</span>
+            </span>
+          </label>
+          {v.stealth && <p className="mt-2 rounded-lg bg-white p-2 text-xs text-muted">Le plus efficace sur ordinateur. Sur téléphone, une étape de plus est nécessaire (voir chaque appareil). Le serveur écoute alors sur le port 443.</p>}
         </div>
 
         <div className="mt-5">
@@ -236,6 +294,17 @@ export default function NaamVPN() {
                       <p className="text-sm text-muted">Dans l&apos;application WireGuard : « + » puis « Scanner un QR code ». Ou téléchargez le fichier et importez-le.</p>
                       <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-ink p-3 text-xs text-white">{clientConf(v, d)}</pre>
                       <button className="btn-ghost mt-2 text-sm" onClick={() => download(new Blob([clientConf(v, d)], { type: "text/plain" }), `${d.name}.conf`)}>⬇ Télécharger {d.name}.conf</button>
+                      {v.stealth && (
+                        <div className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+                          <p className="font-semibold">🕵️ Mode furtif actif</p>
+                          <p className="mt-1">Sur <b>ordinateur</b> (Windows, Mac, Linux), lancez d&apos;abord le tunnel ci-dessous (en administrateur), puis importez le fichier furtif ; votre VPN devient très difficile à détecter.</p>
+                          <pre className="mt-2 overflow-auto rounded bg-ink p-2 text-white">{clientObfCmd(v)}</pre>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button className="btn-ghost bg-white px-2 py-1 text-xs" onClick={() => download(new Blob([clientConfObf(v, d)], { type: "text/plain" }), `${d.name}-furtif.conf`)}>⬇ Fichier furtif (ordinateur)</button>
+                          </div>
+                          <p className="mt-2">Sur <b>téléphone</b> : gardez le QR code ci-dessus (port 443). Il passe la plupart des blocages ; sur les réseaux les plus stricts, utilisez un ordinateur.</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
