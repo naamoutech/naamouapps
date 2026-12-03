@@ -1,116 +1,217 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { categories, searchTools, tools, toolsIn } from "@/lib/tools";
-import { load, toggleFavorite } from "@/lib/storage";
-import ToolCard from "./ToolCard";
+import { categories, searchTools, toolsIn, toolPath, type CategoryId } from "@/lib/tools";
 
-const id = (t: { category: string; slug: string }) => `${t.category}/${t.slug}`;
+// Illustrations dessinées pour chaque catégorie (aperçus stylisés des outils)
+function Illustration({ id }: { id: CategoryId }) {
+  const frame = "relative mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl";
+  switch (id) {
+    case "argent":
+      return (
+        <div className={frame}>
+          <div className="rounded-xl bg-paper p-4 text-2xl font-bold">100 €</div>
+          <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            {[["🇬🇳 GNF", "1 011 600"], ["🇺🇸 USD", "116,28"], ["🇨🇳 CNY", "825,60"], ["TVA 18 %", "18 000"]].map(([a, b]) => (
+              <div key={a} className="rounded-lg bg-brand-soft p-3"><p className="text-xs text-muted">{a}</p><p className="text-lg font-bold text-brand-dark">{b}</p></div>
+            ))}
+          </div>
+        </div>
+      );
+    case "commerce":
+      return (
+        <div className={frame}>
+          <div className="flex items-start justify-between"><div><div className="h-3 w-24 rounded bg-ink/80" /><div className="mt-2 h-2 w-32 rounded bg-line" /></div><p className="text-xl font-extrabold text-brand">FACTURE</p></div>
+          <div className="mt-4 overflow-hidden rounded-lg border border-line text-xs">
+            <div className="grid grid-cols-[1fr_40px_80px] bg-brand px-3 py-2 font-semibold text-white"><span>Désignation</span><span>Qté</span><span className="text-right">Montant</span></div>
+            {[["Sac de riz 50 kg", "3", "1 350 000"], ["Livraison", "1", "50 000"]].map((r) => <div key={r[0]} className="grid grid-cols-[1fr_40px_80px] border-t border-line px-3 py-2"><span>{r[0]}</span><span>{r[1]}</span><span className="text-right">{r[2]}</span></div>)}
+          </div>
+          <div className="mt-3 ml-auto w-44 rounded-lg bg-brand px-3 py-2 text-right text-sm font-bold text-white">1 400 000 GNF</div>
+        </div>
+      );
+    case "gestion":
+      return (
+        <div className={frame}>
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            {[["À faire", "#a8a29e", ["Commander le stock"]], ["En cours", "#fe8a02", ["Préparer le devis", "Livraison Kaloum"]], ["Terminé", "#0a4aa3", ["Publier l'annonce"]]].map(([n, c, items]) => (
+              <div key={n as string} className="rounded-lg bg-paper p-2">
+                <p className="mb-2 font-semibold"><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: c as string }} />{n as string}</p>
+                {(items as string[]).map((t, i) => <div key={t} className="mb-1.5 rounded-md border border-line bg-white p-2 shadow-sm">{t}<div className="mt-1.5 h-1.5 rounded-full bg-stone-100"><div className="h-full rounded-full" style={{ width: `${n === "Terminé" ? 100 : n === "En cours" ? 40 + i * 20 : 5}%`, background: c as string }} /></div></div>)}
+              </div>
+            ))}
+          </div>
+          <div className="absolute -right-3 -top-3 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white shadow">🔔 2</div>
+        </div>
+      );
+    case "documents":
+      return (
+        <div className={`${frame} grid grid-cols-[70px_1fr] gap-0 overflow-hidden p-0`}>
+          <div className="bg-brand p-3"><div className="mx-auto h-12 w-12 rounded-full bg-white/80" /><div className="mt-3 space-y-1.5">{[1, 2, 3, 4].map((i) => <div key={i} className="h-1.5 rounded bg-white/60" />)}</div></div>
+          <div className="p-4">
+            <p className="text-lg font-extrabold">Aïssatou Bah</p><p className="text-sm font-semibold text-brand">Comptable confirmée</p>
+            {["PROFIL", "EXPÉRIENCE", "FORMATION"].map((s) => <div key={s} className="mt-3"><p className="border-b border-brand text-[10px] font-bold tracking-widest text-brand">{s}</p><div className="mt-1.5 space-y-1"><div className="h-1.5 w-full rounded bg-line" /><div className="h-1.5 w-4/5 rounded bg-line" /></div></div>)}
+          </div>
+        </div>
+      );
+    case "image":
+      return (
+        <div className={`${frame} grid grid-cols-2 gap-3`}>
+          <div className="rounded-xl bg-gradient-to-br from-sky-200 to-emerald-200 p-4"><div className="mx-auto mt-6 h-20 w-16 rounded-t-full bg-amber-700" /><p className="mt-2 text-center text-xs font-semibold text-ink/70">Avant</p></div>
+          <div className="rounded-xl p-4" style={{ background: "repeating-conic-gradient(#e7e5e4 0 25%, #fff 0 50%) 0 0 / 14px 14px" }}><div className="mx-auto mt-6 h-20 w-16 rounded-t-full bg-amber-700" /><p className="mt-2 text-center text-xs font-semibold text-ink/70">Après</p></div>
+          <div className="col-span-2 flex items-center gap-3 rounded-xl bg-paper p-3"><span className="grid h-10 w-10 place-items-center rounded-lg bg-brand text-lg text-white">✦</span><div><p className="font-bold text-brand">Kadiatou Couture</p><p className="text-[10px] tracking-widest text-muted">L&apos;ÉLÉGANCE SUR MESURE</p></div></div>
+        </div>
+      );
+    case "fichiers":
+      return (
+        <div className={frame}>
+          <div className="relative h-44">
+            {["PDF", "DOCX", "XLSX", "DXF"].map((e, i) => (
+              <div key={e} className="absolute w-32 rounded-lg border border-line bg-white p-3 shadow-md" style={{ left: `${i * 22}%`, top: `${(i % 2) * 18 + 10}px`, transform: `rotate(${(i - 1.5) * 5}deg)` }}>
+                <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold text-white ${["bg-red-600", "bg-blue-600", "bg-green-600", "bg-amber-600"][i]}`}>{e}</span>
+                <div className="mt-3 space-y-1.5"><div className="h-1.5 rounded bg-line" /><div className="h-1.5 w-3/4 rounded bg-line" /><div className="h-1.5 w-1/2 rounded bg-line" /></div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center justify-between rounded-lg bg-brand-soft px-3 py-2 text-sm"><span>4,2 Mo → <b>780 Ko</b></span><span className="font-semibold text-brand-dark">−81 %</span></div>
+        </div>
+      );
+    default:
+      return (
+        <div className={`${frame} grid grid-cols-2 gap-3`}>
+          <div className="grid aspect-square place-items-center rounded-xl bg-paper p-3">
+            <svg viewBox="0 0 21 21" className="h-full w-full" shapeRendering="crispEdges">
+              {[[0, 0], [14, 0], [0, 14]].map(([x, y]) => <g key={`${x}${y}`}><rect x={x} y={y} width="7" height="7" fill="#1c1917" /><rect x={x + 1} y={y + 1} width="5" height="5" fill="#fafaf9" /><rect x={x + 2} y={y + 2} width="3" height="3" fill="#1c1917" /></g>)}
+              {Array.from({ length: 120 }, (_, i) => { const x = (i * 7) % 21, y = Math.floor((i * 7) / 21) % 21; const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12); return !inFinder && (i * 37) % 5 < 2 ? <rect key={i} x={x} y={y} width="1" height="1" fill="#0a4aa3" /> : null; })}
+              {Array.from({ length: 441 }, (_, i) => { const x = i % 21, y = Math.floor(i / 21); const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12); return !inFinder && ((x * 7 + y * 13 + x * y) % 7) < 3 ? <rect key={`m${i}`} x={x} y={y} width="1" height="1" fill="#1c1917" /> : null; })}
+            </svg>
+          </div>
+          <div className="space-y-3">
+            <div className="rounded-xl bg-brand-soft p-3"><p className="text-xs text-muted">5 km en miles</p><p className="text-lg font-bold text-brand-dark">3,1069</p></div>
+            <div className="rounded-xl bg-paper p-3"><p className="text-xs text-muted">Mots</p><p className="text-lg font-bold">248</p></div>
+          </div>
+        </div>
+      );
+  }
+}
+
+const POINTS: Record<CategoryId, string[]> = {
+  argent: ["Convertir en GNF, euro, dollar ou yuan", "Calculer la TVA (HT ↔ TTC)", "Simuler les mensualités d'un prêt"],
+  commerce: ["Factures, devis, reçus et bons de livraison", "Trouver le bon prix de vente", "Estimer le fret de la Chine vers la Guinée"],
+  gestion: ["Suivre les tâches de l'équipe en pourcentage", "Planning, graphiques et rappels", "Gérer une tontine journalière et ses cartes"],
+  documents: ["CV professionnels et lettres de motivation", "Demandes d'emploi, de stage, de congé", "Attestations, bail, vente, procuration"],
+  image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
+  fichiers: ["Ouvrir PDF, Word, Excel, PowerPoint, plans DXF", "Compresser, fusionner, découper des PDF", "Transformer des photos en PDF"],
+  pratique: ["Créer un QR code pour votre boutique", "Convertir les unités en une ligne", "Compter les mots d'un texte"],
+};
 
 export default function Home() {
   const [q, setQ] = useState("");
-  const [favs, setFavs] = useState<string[]>([]);
-  const [recents, setRecents] = useState<string[]>([]);
-
-  useEffect(() => {
-    setFavs(load("favoris", []));
-    setRecents(load("recents", []));
-  }, []);
-
-  const results = useMemo(() => searchTools(q), [q]);
-  const pick = (ids: string[]) => ids.map((x) => tools.find((t) => id(t) === x)).filter(Boolean) as typeof tools;
-
-  const star = (t: (typeof tools)[number]) => (
-    <button
-      onClick={() => setFavs(toggleFavorite(id(t)))}
-      className="rounded-md p-1 text-xl leading-none text-muted hover:text-accent"
-      aria-label={favs.includes(id(t)) ? "Retirer des favoris" : "Ajouter aux favoris"}
-      title={favs.includes(id(t)) ? "Retirer des favoris" : "Ajouter aux favoris"}
-    >
-      {favs.includes(id(t)) ? "★" : "☆"}
-    </button>
-  );
-
-  const grid = (list: typeof tools) => (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {list.map((t) => (
-        <ToolCard key={id(t)} tool={t} action={star(t)} />
-      ))}
-    </div>
-  );
+  const results = useMemo(() => (q.trim() ? searchTools(q) : []), [q]);
 
   return (
     <>
-      <section className="rounded-2xl bg-brand px-6 py-12 text-center text-white md:py-16">
+      {/* En-tête */}
+      <section className="relative overflow-hidden rounded-3xl bg-brand px-6 py-14 text-center text-white md:py-20">
+        <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-icon.png" alt="NaamouApps" width={84} height={84} className="mx-auto mb-5 h-20 w-20 drop-shadow-lg" />
-        <h1 className="text-3xl font-bold md:text-5xl">Plusieurs applis, une solution pour chaque problème.</h1>
-        <p className="mt-3 text-lg text-white/85">Explorez, votre solution est sûrement ici.</p>
-        <div className="mx-auto mt-8 max-w-2xl">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Que voulez-vous faire ? Ex. : PDF, GNF…"
-            className="w-full rounded-xl border-0 px-5 py-4 text-lg text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50"
-            aria-label="Rechercher un outil"
-            autoFocus
-          />
+        <img src="/logo-icon.png" alt="NaamouApps" width={96} height={96} className="relative mx-auto mb-6 h-24 w-24 drop-shadow-xl" />
+        <h1 className="relative mx-auto max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">Plusieurs applis, une solution pour chaque problème.</h1>
+        <p className="relative mx-auto mt-4 max-w-2xl text-lg text-white/85">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
+        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+          <a href="#solutions" className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
+          <Link href="/pro/" className="rounded-xl border border-white/40 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
+        </div>
+        <div className="relative z-10 mx-auto mt-10 max-w-xl">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Vous cherchez quelque chose de précis ? Ex. : facture, PDF, logo…"
+            className="w-full rounded-xl border-0 px-5 py-4 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
+          {q && (
+            <div className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl bg-white text-left text-ink shadow-xl">
+              {results.length ? results.slice(0, 6).map((t) => (
+                <Link key={t.slug} href={toolPath(t)} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-paper">
+                  <span className="text-xl">{t.icon}</span><span><b className="block text-sm">{t.name}</b><span className="text-xs text-muted">{t.short}</span></span>
+                </Link>
+              )) : <p className="px-4 py-3 text-sm text-muted">Aucune solution trouvée. Parcourez les catégories ci-dessous.</p>}
+            </div>
+          )}
         </div>
       </section>
 
-      {q ? (
-        <section className="mt-10">
-          <h2 className="mb-4 text-xl font-bold">
-            {results.length ? `${results.length} outil${results.length > 1 ? "s" : ""} trouvé${results.length > 1 ? "s" : ""}` : "Aucun outil trouvé"}
-          </h2>
-          {results.length ? grid(results) : <p className="text-muted">Essayez un autre mot, ou parcourez les catégories plus bas.</p>}
-        </section>
-      ) : (
-        <>
-          {favs.length > 0 && (
-            <section className="mt-10">
-              <h2 className="mb-4 text-xl font-bold">★ Vos favoris</h2>
-              {grid(pick(favs))}
-            </section>
-          )}
-          {recents.length > 0 && (
-            <section className="mt-10">
-              <h2 className="mb-4 text-xl font-bold">Utilisés récemment</h2>
-              {grid(pick(recents).slice(0, 4))}
-            </section>
-          )}
-        </>
-      )}
+      {/* Chiffres clés */}
+      <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[["23", "solutions prêtes à l'emploi"], ["0 GNF", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
+          <div key={b} className="rounded-2xl border border-line bg-white p-5 text-center"><p className="text-2xl font-extrabold text-brand">{a}</p><p className="mt-1 text-sm text-muted">{b}</p></div>
+        ))}
+      </section>
 
-      {!q && (
-        <nav className="mt-10 flex flex-wrap gap-2" aria-label="Catégories">
-          {categories.map((c) => (
-            <a key={c.id} href={`#${c.id}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand">
-              {c.icon} {c.name} <span className="text-muted">({toolsIn(c.id).length})</span>
-            </a>
-          ))}
-        </nav>
-      )}
-
-      {!q && categories.map((c) => (
-        <section key={c.id} id={c.id} className="mt-12 scroll-mt-24">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold">{c.icon} {c.name}</h2>
-              <p className="text-sm text-muted">{c.description}</p>
+      {/* Comment ça marche */}
+      <section className="mt-16 text-center">
+        <h2 className="text-2xl font-extrabold md:text-3xl">Comment ça marche ?</h2>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {[["1", "Choisissez votre besoin", "Argent, commerce, documents, images… chaque catégorie regroupe les solutions d'un même domaine."], ["2", "Utilisez l'outil", "Pas de compte à créer, pas de logiciel à installer : tout s'ouvre dans votre navigateur."], ["3", "Téléchargez ou partagez", "PDF, image, Word, lien WhatsApp : récupérez votre résultat en un clic."]].map(([n, t, d]) => (
+            <div key={n} className="rounded-2xl border border-line bg-white p-6 text-left">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-accent font-bold text-white">{n}</span>
+              <h3 className="mt-4 text-lg font-bold">{t}</h3><p className="mt-1 text-muted">{d}</p>
             </div>
-            <Link href={`/${c.id}/`} className="shrink-0 text-sm font-medium text-brand hover:underline">Voir la catégorie →</Link>
-          </div>
-          {grid(toolsIn(c.id))}
-        </section>
-      ))}
-
-      <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-white p-6 md:flex-row md:items-center">
-        <div>
-          <h2 className="text-xl font-bold">Vous êtes une entreprise ?</h2>
-          <p className="mt-1 text-muted">Factures, stock, comptabilité, paie : l'Espace Pro arrive, avec des modules à la carte.</p>
+          ))}
         </div>
-        <Link href="/pro/" className="btn">Découvrir l'Espace Pro</Link>
+      </section>
+
+      {/* Solutions par catégorie */}
+      <section id="solutions" className="mt-20 scroll-mt-24">
+        <div className="text-center">
+          <h2 className="text-2xl font-extrabold md:text-3xl">Nos solutions</h2>
+          <p className="mt-2 text-muted">Sept domaines, une même promesse : régler votre problème simplement.</p>
+        </div>
+        <div className="mt-12 space-y-20">
+          {categories.map((c, i) => (
+            <div key={c.id} id={c.id} className={`grid scroll-mt-24 items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-dark">{c.icon} {toolsIn(c.id).length} solution{toolsIn(c.id).length > 1 ? "s" : ""}</span>
+                <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">{c.name}</h3>
+                <p className="mt-2 text-lg text-muted">{c.description}</p>
+                <ul className="mt-5 space-y-2">
+                  {POINTS[c.id].map((p) => <li key={p} className="flex gap-2"><span className="mt-0.5 text-accent">✔</span><span>{p}</span></li>)}
+                </ul>
+                <Link href={`/${c.id}/`} className="btn mt-6">Découvrir les solutions {c.name} →</Link>
+              </div>
+              <Illustration id={c.id} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Pourquoi nous */}
+      <section className="mt-24 rounded-3xl bg-paper p-8 md:p-12">
+        <h2 className="text-center text-2xl font-extrabold md:text-3xl">Pourquoi NaamouApps ?</h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {[["🔒", "Confidentiel", "Vos fichiers, photos et documents sont traités dans votre appareil. Rien n'est envoyé sur nos serveurs."], ["⚡", "Rapide et léger", "Des pages légères, pensées pour les connexions mobiles et les petits forfaits internet."], ["🇬🇳", "Pensé pour chez nous", "Francs guinéens, Mobile Money, tontine, fret depuis la Chine : des outils adaptés à notre réalité."]].map(([i, t, d]) => (
+            <div key={t}><span className="text-3xl">{i}</span><h3 className="mt-2 text-lg font-bold">{t}</h3><p className="mt-1 text-muted">{d}</p></div>
+          ))}
+        </div>
+      </section>
+
+      {/* Espace Pro */}
+      <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-white md:flex-row md:items-center md:p-12">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-accent">Pour les entreprises</p>
+          <h2 className="mt-1 text-2xl font-extrabold md:text-3xl">L&apos;Espace Pro arrive bientôt</h2>
+          <p className="mt-2 max-w-xl text-white/75">Factures, stock, comptabilité, paie et travail en équipe synchronisé : activez seulement les modules dont votre entreprise a besoin.</p>
+        </div>
+        <Link href="/pro/" className="rounded-xl bg-accent px-6 py-3 font-bold text-white hover:brightness-110">Devenir entreprise pilote</Link>
+      </section>
+
+      {/* Questions fréquentes */}
+      <section className="mt-16">
+        <h2 className="text-center text-2xl font-extrabold">Questions fréquentes</h2>
+        <div className="mx-auto mt-6 max-w-3xl space-y-3">
+          {[["C'est vraiment gratuit ?", "Oui. Les outils sont gratuits et sans inscription. Seul l'Espace Pro, destiné aux entreprises, sera payant."],
+            ["Mes documents sont-ils envoyés sur internet ?", "Non. Les fichiers, photos et données restent dans votre appareil : c'est lui qui fait le travail."],
+            ["Ça marche sur téléphone ?", "Oui, sur téléphone comme sur ordinateur. Vous pouvez même installer NaamouApps comme une application."],
+            ["Une solution manque ?", "Écrivez-nous : de nouvelles solutions sont ajoutées régulièrement selon vos besoins."]].map(([q2, a]) => (
+            <details key={q2} className="rounded-xl border border-line bg-white p-4"><summary className="cursor-pointer font-semibold">{q2}</summary><p className="mt-2 text-muted">{a}</p></details>
+          ))}
+        </div>
       </section>
     </>
   );
