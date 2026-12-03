@@ -1,7 +1,7 @@
 // Fichier central : chaque outil = une entrée. L'accueil, les catégories,
 // la recherche, les outils proches et le plan du site sont générés à partir d'ici.
 
-export type CategoryId = "argent" | "commerce" | "fichiers" | "pratique";
+export type CategoryId = "argent" | "commerce" | "creation" | "fichiers" | "pratique";
 
 export interface Category {
   id: CategoryId;
@@ -23,11 +23,39 @@ export interface Tool {
 export const categories: Category[] = [
   { id: "argent", name: "Argent", description: "Convertir et calculer en GNF, euro, dollar, yuan.", icon: "💱" },
   { id: "commerce", name: "Commerce", description: "Outils pour importer, vendre et calculer ses coûts.", icon: "📦" },
+  { id: "creation", name: "Création", description: "Logos, CV, lettres et attestations prêts à imprimer.", icon: "✍️" },
   { id: "fichiers", name: "Fichiers", description: "Alléger et préparer vos photos et PDF.", icon: "📄" },
   { id: "pratique", name: "Pratique", description: "Petits outils du quotidien, prêts en un clic.", icon: "🧰" },
 ];
 
 export const tools: Tool[] = [
+  {
+    slug: "createur-logo",
+    category: "creation",
+    name: "Créateur de logo",
+    short: "Un logo professionnel en quelques clics, gratuit.",
+    description: "Choisissez un modèle, écrivez le nom de votre entreprise, ajustez couleurs et symbole, puis téléchargez votre logo en haute qualité (PNG et SVG).",
+    keywords: ["logo", "marque", "entreprise", "boutique", "design", "image", "emblème"],
+    icon: "🎨",
+  },
+  {
+    slug: "cv-lettre-motivation",
+    category: "creation",
+    name: "CV et lettre de motivation",
+    short: "Un CV propre et sa lettre, prêts en PDF.",
+    description: "Remplissez vos informations une seule fois, choisissez un modèle de CV, générez votre lettre de motivation et téléchargez le tout en PDF ou Word.",
+    keywords: ["cv", "curriculum", "lettre de motivation", "emploi", "candidature", "stage", "travail"],
+    icon: "👔",
+  },
+  {
+    slug: "lettres-attestations",
+    category: "creation",
+    name: "Lettres et attestations",
+    short: "Demandes, attestations, bail, vente, procuration…",
+    description: "Plus de dix modèles prêts à remplir : demande d'emploi, de congé, attestation de travail, d'hébergement, de vente, acte de vente de terrain, contrat de bail, quittance, reconnaissance de dette, procuration.",
+    keywords: ["lettre", "attestation", "demande", "bail", "location", "vente", "terrain", "procuration", "quittance", "démission", "congé", "hébergement", "dette", "contrat"],
+    icon: "📝",
+  },
   {
     slug: "convertisseur-monnaie",
     category: "argent",

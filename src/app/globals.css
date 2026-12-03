@@ -33,3 +33,22 @@ body {
 .card {
   @apply rounded-xl border border-line bg-white;
 }
+
+/* Documents A4 (CV, lettres) : seule la page s'imprime */
+.a4 {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  color: #111;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.a4-wrap {
+  overflow: auto;
+}
+@media print {
+  @page { size: A4; margin: 0; }
+  body * { visibility: hidden !important; }
+  #print-area, #print-area * { visibility: visible !important; }
+  #print-area { position: absolute; left: 0; top: 0; box-shadow: none; transform: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header, footer { display: none !important; }
+}

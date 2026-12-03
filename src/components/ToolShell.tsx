@@ -7,6 +7,9 @@ const Loading = () => <p className="py-10 text-center text-muted">Chargement de 
 
 // Chaque outil est un module séparé, chargé seulement quand on ouvre sa page.
 const modules: Record<string, React.ComponentType> = {
+  "creation/createur-logo": dynamic(() => import("@/tools/Logo"), { ssr: false, loading: Loading }),
+  "creation/cv-lettre-motivation": dynamic(() => import("@/tools/Resume"), { ssr: false, loading: Loading }),
+  "creation/lettres-attestations": dynamic(() => import("@/tools/Letters"), { ssr: false, loading: Loading }),
   "argent/convertisseur-monnaie": dynamic(() => import("@/tools/Currency"), { ssr: false, loading: Loading }),
   "commerce/cout-envoi-chine-guinee": dynamic(() => import("@/tools/Freight"), { ssr: false, loading: Loading }),
   "fichiers/compresser": dynamic(() => import("@/tools/Compress"), { ssr: false, loading: Loading }),
