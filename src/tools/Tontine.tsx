@@ -28,8 +28,18 @@ function totals(card: Card, client: Client, c: Collector) {
   return { paidDays, verse, commission, avances, aRemettre: Math.max(0, verse - commission - avances) };
 }
 
-// QR code de la carte : ouvre directement la carte du client chez le collecteur
-const cardUrl = (cl: Client) => `${typeof location !== "undefined" ? location.origin : "https://naamouapps.com"}/commerce/tontine-journaliere/?carte=${cl.id}`;
+// QR code de la carte : il porte les infos du client, pour que le scan ouvre sa fiche
+// sur n'importe quel téléphone du collecteur, même si la carte n'y est pas encore enregistrée.
+const ORIGIN = () => (typeof location !== "undefined" ? location.origin : "https://naamouapps.com");
+const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const decodeCard = (raw: string): CardPayload | null => {
+  try { const j = decodeURIComponent(escape(atob(raw.replace(/-/g, "+").replace(/_/g, "/")))); const o = JSON.parse(j); return o && o.i ? o : null; } catch { return null; }
+};
+interface CardPayload { i: string; n: number; m: string; p: string; d: number; c: string; k: string; h: string }
+const cardUrl = (st: Store, cl: Client) => {
+  const o: CardPayload = { i: cl.id, n: cl.num, m: cl.name, p: cl.phone, d: cl.mise, c: st.collector.currency, k: st.collector.name, h: st.collector.phones };
+  return `${ORIGIN()}/commerce/tontine-journaliere/?c=${b64url(JSON.stringify(o))}`;
+};
 function qrSvg(text: string, x: number, y: number, size: number) {
   const q = QRCode.create(text, { errorCorrectionLevel: "M" }), n = q.modules.size, m = size / (n + 2);
   let d = "";
@@ -56,7 +66,7 @@ function cardSvg(st: Store, client: Client, card: Card) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">
   <rect width="${W}" height="${H}" rx="18" fill="${st.collector.cardColor || "#bfe3f5"}"/><rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="14" fill="none" stroke="#0f172a" stroke-width="2"/>
   <text x="${W / 2}" y="62" font-size="44" font-weight="900" text-anchor="middle" fill="#0f172a">CARTE TONTINE</text>
-  ${qrSvg(cardUrl(client), 778, 22, 100)}
+  ${qrSvg(cardUrl(st, client), 778, 22, 100)}
   <text x="${W / 2}" y="96" font-size="22" font-weight="700" text-anchor="middle" fill="#0f172a">${esc(c.name ? `${c.name} — ` : "")}Tél : ${esc(c.phones || "………………")}</text>
   <text x="${W / 2 - 40}" y="132" font-size="24" font-weight="700" text-anchor="middle" fill="#0f172a">Carte Mensuelle N° </text><text x="${W / 2 + 95}" y="132" font-size="24" fill="#1e3a8a" font-family="'Comic Sans MS', cursive">${client.num}</text>
   ${line("Nom :", client.name, 40, 175, 540)}${line("Tél :", client.phone, 600, 175, 860)}
@@ -70,9 +80,9 @@ function cardSvg(st: Store, client: Client, card: Card) {
 }
 
 // Étiquette QR à coller sur la carte papier du client
-const stickerSvg = (cl: Client, collector: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360" font-family="Arial, Helvetica, sans-serif">
+const stickerSvg = (st: Store, cl: Client, collector: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360" font-family="Arial, Helvetica, sans-serif">
   <rect width="300" height="360" rx="16" fill="#fff" stroke="#0a4aa3" stroke-width="4"/>
-  ${qrSvg(cardUrl(cl), 30, 20, 240)}
+  ${qrSvg(cardUrl(st, cl), 30, 20, 240)}
   <text x="150" y="292" font-size="24" font-weight="900" text-anchor="middle" fill="#0a4aa3">Carte N° ${cl.num}</text>
   <text x="150" y="320" font-size="17" text-anchor="middle" fill="#0f172a">${cl.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").slice(0, 28)}</text>
   <text x="150" y="344" font-size="13" text-anchor="middle" fill="#64748b">${collector.replace(/&/g, "&amp;").replace(/</g, "&lt;").slice(0, 34)}</text>
@@ -105,21 +115,38 @@ export default function Tontine() {
   useEffect(() => { const s = load<Store>("tontine", EMPTY); setSt({ ...EMPTY, ...s, collector: { ...EMPTY.collector, ...s.collector } }); setReady(true); }, []);
   useEffect(() => { if (ready) save("tontine", st); }, [st, ready]);
   useEffect(() => { if (ready && !st.collector.name) setTab("reglages"); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Ouverture par le QR code de la carte (?carte=…)
+  // Ouverture par le QR code de la carte. Le QR porte les infos du client :
+  // si la carte n'existe pas encore sur ce téléphone, on la crée à partir du QR.
+  const openClient = (id: string, mise: number) => { setTab("tournee"); setMonth(curMonth()); setPayId(id); setPayAmount(mise ? String(mise) : ""); setPayDone(null); };
   const openFromQr = (id: string) => {
     const cl = st.clients.find((x) => x.id === id);
     if (!cl) { setUnknown(true); return; }
-    setTab("tournee"); setMonth(curMonth()); setPayId(cl.id); setPayAmount(String(cl.mise)); setPayDone(null);
+    openClient(cl.id, cl.mise);
+  };
+  const openFromPayload = (raw: string) => {
+    const o = decodeCard(raw);
+    if (!o) { setUnknown(true); return; }
+    setSt((s) => {
+      if (s.clients.some((x) => x.id === o.i)) return s;
+      const num = o.n || (s.clients.reduce((mx, x) => Math.max(mx, x.num), 0) + 1);
+      const client: Client = { id: o.i, num, name: o.m || `Client ${num}`, phone: o.p || "", mise: o.d || 0, created: todayIso() };
+      const collector = s.collector.name ? s.collector : { ...s.collector, name: o.k || "", phones: o.h || "", currency: o.c || s.collector.currency };
+      return { ...s, clients: [...s.clients, client], collector };
+    });
+    openClient(o.i, o.d || 0);
   };
   useEffect(() => {
     if (!ready) return;
-    const id = new URLSearchParams(location.search).get("carte");
-    if (!id) return;
+    const sp = new URLSearchParams(location.search);
+    const payload = sp.get("c"), id = sp.get("carte");
+    if (!payload && !id) return;
     history.replaceState(null, "", location.pathname);
-    openFromQr(id);
+    if (payload) openFromPayload(payload); else if (id) openFromQr(id);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const onScan = (text: string) => {
     setScan(false);
+    const cm = text.match(/[?&]c=([^&\s]+)/);
+    if (cm) { openFromPayload(cm[1]); return; }
     const m = text.match(/[?&]carte=([\w-]+)/);
     if (m) openFromQr(m[1]); else setUnknown(true);
   };
@@ -323,7 +350,7 @@ export default function Tontine() {
             <p className="mt-2 text-xs text-muted">Soit {enLettres(openT.aRemettre)} {moneyWords(c.currency === "FCFA" ? "XOF" : c.currency)} à remettre en fin de mois.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button className="btn" onClick={() => svgToPng(cardSvg(st, open, openCard), `carte-tontine-${open.num}-${month}.png`)}>Télécharger la carte (image)</button>
-              <button className="btn-ghost" onClick={() => svgToPng(stickerSvg(open, c.name), `qr-carte-${open.num}.png`, 900, 1080)}>🔳 QR code à coller sur la carte</button>
+              <button className="btn-ghost" onClick={() => svgToPng(stickerSvg(st, open, c.name), `qr-carte-${open.num}.png`, 900, 1080)}>🔳 QR code à coller sur la carte</button>
               {open.phone && <button className="btn-ghost" onClick={() => share(open)}>Envoyer le relevé sur WhatsApp</button>}
               <button className="btn-ghost" disabled={!!openCard.closed} onClick={() => { const a = Number(prompt(`Montant de l'avance (${c.currency}) :`) || 0); if (a > 0) putCard({ ...openCard, avances: [...openCard.avances, { date: today, amount: a }] }); }}>+ Avance</button>
               <button className="btn-ghost text-red-600" onClick={() => { if (confirm(`Supprimer le client ${open.name} et toutes ses cartes ?`)) { setSt((s) => ({ ...s, clients: s.clients.filter((x) => x.id !== open.id), cards: s.cards.filter((k) => k.clientId !== open.id) })); setOpenId(null); } }}>Supprimer</button>
@@ -337,8 +364,8 @@ export default function Tontine() {
       {unknown && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setUnknown(false)}>
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-xl">
-            <p className="text-3xl">⚠️</p><p className="mt-2 font-bold">Carte introuvable sur ce téléphone</p>
-            <p className="mt-1 text-sm text-muted">Ce QR code appartient à une carte enregistrée sur un autre appareil, ou le client a été supprimé. Les cartes sont gardées dans le téléphone du collecteur.</p>
+            <p className="text-3xl">⚠️</p><p className="mt-2 font-bold">QR code non reconnu</p>
+            <p className="mt-1 text-sm text-muted">Ce QR code est ancien ou abîmé. Rouvrez la fiche du client, générez un nouveau QR code (bouton « QR code à coller sur la carte ») et collez-le sur sa carte. Les nouveaux QR codes s&apos;ouvrent sur n&apos;importe quel téléphone.</p>
             <button className="btn mt-4" onClick={() => setUnknown(false)}>OK</button>
           </div>
         </div>
