@@ -40,3 +40,16 @@ CREATE TABLE IF NOT EXISTS orgs (
   owner_id   BIGINT REFERENCES users(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Bannières vendues par toi-même (pub maison), affichées aux visiteurs non-Pro
+CREATE TABLE IF NOT EXISTS ads (
+  id         BIGSERIAL PRIMARY KEY,
+  title      TEXT DEFAULT '',
+  image      TEXT DEFAULT '',          -- URL de l'image (ou vide = bannière texte)
+  link       TEXT DEFAULT '',          -- où va le clic (site, WhatsApp...)
+  advertiser TEXT DEFAULT '',          -- annonceur (ta note : qui a payé)
+  active     BOOLEAN NOT NULL DEFAULT true,
+  starts     TIMESTAMPTZ,
+  ends       TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

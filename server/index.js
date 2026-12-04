@@ -52,6 +52,11 @@ const code6 = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.
 app.get("/health", async () => ({ ok: true }));
 // Grille des offres (pour la page « Passer à Pro »)
 app.get("/plans", async () => ({ plans: PLANS, currency: "GNF" }));
+// Bannières actives à afficher (public) : actives et dans la période
+app.get("/ads", async () => {
+  const { rows } = await pool.query("SELECT id,title,image,link FROM ads WHERE active=true AND (starts IS NULL OR starts<=now()) AND (ends IS NULL OR ends>=now()) ORDER BY created_at DESC LIMIT 20");
+  return { ads: rows };
+});
 
 // Inscription : crée le compte avec 10 jours d'essai sans pub
 app.post("/auth/signup", async (req, reply) => {
@@ -140,5 +145,17 @@ app.get("/admin/stats", { preHandler: admin }, async () => {
     codesLibres: await q("SELECT count(*) n FROM activation_codes WHERE used_by IS NULL"),
   };
 });
+
+// Gestion des bannières (admin)
+app.get("/admin/ads", { preHandler: admin }, async () => { const { rows } = await pool.query("SELECT * FROM ads ORDER BY created_at DESC"); return { ads: rows }; });
+app.post("/admin/ads", { preHandler: admin }, async (req) => {
+  const b = req.body || {};
+  const { rows } = await pool.query(
+    "INSERT INTO ads(title,image,link,advertiser,active,starts,ends) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+    [String(b.title||""), String(b.image||""), String(b.link||""), String(b.advertiser||""), b.active!==false, b.starts||null, b.ends||null]);
+  return { ad: rows[0] };
+});
+app.post("/admin/ads/:id/toggle", { preHandler: admin }, async (req) => { const { rows } = await pool.query("UPDATE ads SET active=NOT active WHERE id=$1 RETURNING *", [req.params.id]); return { ad: rows[0] }; });
+app.delete("/admin/ads/:id", { preHandler: admin }, async (req) => { await pool.query("DELETE FROM ads WHERE id=$1", [req.params.id]); return { ok: true }; });
 
 app.listen({ port: Number(PORT), host: "0.0.0.0" }).then(() => app.log.info(`API NaamouApps sur le port ${PORT}`));
