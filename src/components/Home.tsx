@@ -53,10 +53,10 @@ function Illustration({ id }: { id: CategoryId }) {
 }
 
 const POINTS: Record<CategoryId, string[]> = {
-  bureau: ["CV, lettres, attestations et contrats", "Lire et convertir PDF, Word, Excel, plans DXF", "Compresser, fusionner, découper des PDF ; tâches et VPN"],
-  finance: ["Convertir les monnaies et les unités", "Calculer la TVA et le bon prix de vente", "Simuler les mensualités d'un prêt"],
-  commerce: ["Factures, devis, reçus et bons de livraison", "Estimer le fret de la Chine vers l'Afrique", "Lien WhatsApp, QR code et tontine journalière"],
-  image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
+  bureau: ["CV, lettres, attestations, contrats et quittances", "Réunions et formations : présence signée, votes, compte rendu", "Inspection HSE, bulletin de paie, carte de visite, signature", "PDF, Word, Excel : lire, compresser, fusionner, découper"],
+  finance: ["Convertir les monnaies (33) et les unités", "Calculer la TVA, la marge et le bon prix de vente", "Simuler un prêt et partager des dépenses à plusieurs"],
+  commerce: ["Factures, devis, reçus et bons de livraison", "Ardoise clients, caisse du jour, factures impayées, étiquettes", "Fret Chine → Afrique, QR code, tontine, lien WhatsApp"],
+  image: ["Créateur de visuels : 50 modèles (post, story, flyer, banderole)", "Modèles de messages, planning de publication, filigrane", "Logo, détourage HD, retouche et conversion d'images"],
   evenementiel: ["Carte d'invitation à partager par lien ou WhatsApp", "Confirmation de présence (RSVP) et suivi des réponses", "Programme, dress code, photos et itinéraire"],
 };
 
@@ -87,7 +87,7 @@ function HeroBanner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-icon.png" alt="" className="drop-shadow-lg" style={{ width: "4.2cqw", height: "4.2cqw" }} />
         <b style={{ fontSize: "1.25cqw", marginTop: "0.6cqw" }}>NaamouApps</b>
-        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>33 solutions</span>
+        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>{tools.length} solutions</span>
       </div>
       {BUBBLES.map(([slug, label, x, y, d]) => {
         const t = tools.find((x) => x.slug === slug); const k = d / W * 100;
@@ -141,7 +141,7 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 pt-8">
       {/* Chiffres clés */}
       <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[["33", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
+        {[[String(tools.length), "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
           <div key={b} className="rounded-2xl border border-line bg-white p-5 text-center"><p className="text-2xl font-extrabold text-brand">{a}</p><p className="mt-1 text-sm text-muted">{b}</p></div>
         ))}
       </section>
@@ -227,7 +227,7 @@ export default function Home() {
           {[["C'est vraiment gratuit ?", "Oui. Les outils sont gratuits et sans inscription. Seul l'Espace Pro, destiné aux entreprises, sera payant."],
             ["Mes documents sont-ils envoyés sur internet ?", "Non. Les fichiers, photos et données restent dans votre appareil : c'est lui qui fait le travail."],
             ["Ça marche sur téléphone ?", "Oui, sur téléphone comme sur ordinateur. Vous pouvez même installer NaamouApps comme une application."],
-            ["Une solution manque ?", "Écrivez-nous : de nouvelles solutions sont ajoutées régulièrement selon vos besoins."]].map(([q2, a]) => (
+            ["Une solution manque ?", "Dites-le-nous via la Boîte à idées (l'ampoule 💡 en haut) : de nouvelles solutions sont ajoutées régulièrement selon vos besoins."]].map(([q2, a]) => (
             <details key={q2} className="rounded-xl border border-line bg-white p-4"><summary className="cursor-pointer font-semibold">{q2}</summary><p className="mt-2 text-muted">{a}</p></details>
           ))}
         </div>

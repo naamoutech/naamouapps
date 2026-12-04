@@ -21,10 +21,10 @@ export interface Tool {
 }
 
 export const categories: Category[] = [
-  { id: "bureau", name: "Bureau", description: "CV, lettres et attestations, tâches, VPN privé, et vos fichiers PDF, Word, Excel.", icon: "🗂️" },
-  { id: "finance", name: "Finance", description: "Convertir les monnaies et les unités, calculer la TVA, la marge et un prêt.", icon: "💱" },
-  { id: "commerce", name: "Commerce", description: "Factures et reçus, fret, contact WhatsApp, QR code et tontine.", icon: "📦" },
-  { id: "image", name: "Image et design", description: "Logo, détourage, retouche et images à partager.", icon: "🎨" },
+  { id: "bureau", name: "Bureau", description: "CV, lettres, contrats et quittances, réunions et présence, inspection HSE, paie, VPN, et vos fichiers PDF, Word, Excel.", icon: "🗂️" },
+  { id: "finance", name: "Finance", description: "Convertir les monnaies et les unités, calculer la TVA, la marge, un prêt et partager des dépenses.", icon: "💱" },
+  { id: "commerce", name: "Commerce", description: "Factures et reçus, ardoise clients, caisse, factures impayées, fret, QR code et tontine.", icon: "📦" },
+  { id: "image", name: "Image et design", description: "Studio com : visuels pour les réseaux (50 modèles), messages, planning, logo, détourage, retouche et filigrane.", icon: "🎨" },
   { id: "evenementiel", name: "Événementiel", description: "Carte d'invitation à partager : RSVP, photos, programme, dress code.", icon: "🎉" },
 ];
 
