@@ -5,6 +5,8 @@ import DocActions from "@/components/DocActions";
 import { enLettres, num } from "@/lib/format";
 import { load, save } from "@/lib/storage";
 import { MONEYS, PAY_MODES, moneyLabel } from "@/lib/africa";
+import { ProGate } from "@/components/ProGate";
+import { usePlan, isPremium } from "@/lib/plan";
 
 type Kind = "FACTURE" | "DEVIS" | "PROFORMA" | "REÇU" | "BON DE LIVRAISON";
 const KINDS: { id: Kind; label: string; prefix: string }[] = [
@@ -266,6 +268,9 @@ export default function Invoice() {
   const [history, setHistory] = useState<DocData[]>([]);
   const [clients, setClients] = useState<Party[]>([]);
   const [tab, setTab] = useState<"doc" | "entreprise" | "historique">("doc");
+  const premium = isPremium(usePlan());
+  // Gratuit : un seul format, sans logo, sans en-tête/pied, sans couleur, même si d'anciennes valeurs sont stockées.
+  const es: Settings = premium ? s : { ...s, logo: "", stamp: "", headerText: "", footerText: "", template: "epure", color: COLORS[0] };
 
   const nextNumber = (kind: Kind, counters: Record<string, number>) => {
     const k = KINDS.find((x) => x.id === kind)!;
@@ -417,24 +422,28 @@ export default function Invoice() {
               <label key={k} className="block"><span className="label">{{ name: "Nom de l'entreprise", address: "Adresse", phone: "Téléphone", email: "E-mail", nif: "NIF / RCCM" }[k]}</span>
                 <input className="field" value={s.seller[k]} onChange={(e) => upSeller(k, e.target.value)} /></label>
             ))}
+            <ProGate label="Logo et modèles : offres Pro / Entreprise">
             <div className="grid grid-cols-2 gap-3">
               <label className="text-sm"><span className="label">Logo</span><input type="file" accept="image/*" className="text-sm" onChange={(e) => image(e.target.files?.[0], "logo")} />
                 {s.logo && <button className="mt-1 block text-xs underline" onClick={() => upS({ logo: "" })}>Retirer</button>}</label>
               <label className="text-sm"><span className="label">Signature / cachet (image)</span><input type="file" accept="image/*" className="text-sm" onChange={(e) => image(e.target.files?.[0], "stamp")} />
                 {s.stamp && <button className="mt-1 block text-xs underline" onClick={() => upS({ stamp: "" })}>Retirer</button>}</label>
             </div>
-            <div><p className="label">Modèle de document</p>
+            <div className="mt-3"><p className="label">Modèle de document</p>
               <div className="grid grid-cols-2 gap-2">
                 {([["epure", "Épuré (noir et blanc)"], ["classique", "Classique (couleur)"]] as const).map(([k, l]) => (
                   <button key={k} onClick={() => upS({ template: k })} className={`rounded-lg border px-3 py-2 text-sm ${(s.template || "epure") === k ? "border-brand bg-brand-soft font-semibold" : "border-line bg-white"}`}>{l}</button>
                 ))}
               </div></div>
+            </ProGate>
             <label className="block"><span className="label">Paiement à l&apos;ordre de (facultatif)</span><input className="field" value={s.payTo || ""} onChange={(e) => upS({ payTo: e.target.value })} placeholder={s.seller.name || "Nom de l'entreprise"} /></label>
             <label className="block"><span className="label">Coordonnées de paiement (compte, Mobile Money…)</span><input className="field" value={s.account || ""} onChange={(e) => upS({ account: e.target.value })} placeholder="N° de compte 0123 4567 8901 / Orange Money 620 00 00 00" /></label>
             <label className="block"><span className="label">Conditions de paiement par défaut</span><input className="field" value={s.terms || ""} onChange={(e) => upS({ terms: e.target.value })} placeholder="Paiement sous 30 jours" /></label>
+            <ProGate label="En-tête, pied de page et couleur : offres Pro / Entreprise">
             <label className="block"><span className="label">En-tête personnalisé (haut de page, facultatif)</span><textarea className="field h-16" value={s.headerText || ""} onChange={(e) => upS({ headerText: e.target.value })} placeholder="Ex. RCCM GC-KAL-2026-B-00000 · NIF 000000 · Kaloum, Conakry" /></label>
-            <label className="block"><span className="label">Pied de page personnalisé (bas de page, facultatif)</span><textarea className="field h-16" value={s.footerText || ""} onChange={(e) => upS({ footerText: e.target.value })} placeholder="Ex. Merci pour votre confiance · Garantie 7 jours · www.votresite.com" /></label>
-            <div><p className="label">Couleur des documents (modèle Classique)</p><div className="flex gap-2">{COLORS.map((c) => <button key={c} onClick={() => upS({ color: c })} className={`h-8 w-8 rounded-full ${s.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}</div></div>
+            <label className="mt-3 block"><span className="label">Pied de page personnalisé (bas de page, facultatif)</span><textarea className="field h-16" value={s.footerText || ""} onChange={(e) => upS({ footerText: e.target.value })} placeholder="Ex. Merci pour votre confiance · Garantie 7 jours · www.votresite.com" /></label>
+            <div className="mt-3"><p className="label">Couleur des documents (modèle Classique)</p><div className="flex gap-2">{COLORS.map((c) => <button key={c} onClick={() => upS({ color: c })} className={`h-8 w-8 rounded-full ${s.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}</div></div>
+            </ProGate>
             <p className="text-xs text-muted">Pas encore de logo ? Créez-le gratuitement avec notre <a href="/image/createur-logo/" className="font-medium text-brand underline">créateur de logo</a>.</p>
           </div>
         )}
@@ -470,13 +479,15 @@ export default function Invoice() {
       </div>
 
       <div className="min-w-0 space-y-4">
-        <div className="flex gap-1 rounded-lg bg-paper p-1 sm:w-fit">
-          {([["epure", "Modèle Épuré"], ["classique", "Modèle Classique"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => upS({ template: k })} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${(s.template || "epure") === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{l}</button>
-          ))}
-        </div>
+        {premium && (
+          <div className="flex gap-1 rounded-lg bg-paper p-1 sm:w-fit">
+            {([["epure", "Modèle Épuré"], ["classique", "Modèle Classique"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => upS({ template: k })} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${(s.template || "epure") === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{l}</button>
+            ))}
+          </div>
+        )}
         <DocActions name={`${d.kind.toLowerCase().replace(/\s+/g, "-").replace("ç", "c")}-${d.number}`} />
-        <A4Preview sign="factures">{(s.template || "epure") === "epure" ? <PaperEpure d={d} s={s} /> : <Paper d={d} s={s} />}</A4Preview>
+        <A4Preview sign="factures">{(es.template || "epure") === "epure" ? <PaperEpure d={d} s={es} /> : <Paper d={d} s={es} />}</A4Preview>
         <p className="text-xs text-muted">🔒 Vos documents, clients et réglages restent dans cet appareil. Pensez à enregistrer chaque document pour le retrouver dans l&apos;historique.</p>
       </div>
     </div>
