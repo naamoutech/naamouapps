@@ -253,6 +253,15 @@ export const tools: Tool[] = [
     icon: "🔤",
   },
   {
+    slug: "signature-document",
+    category: "bureau",
+    name: "Signature électronique",
+    short: "Signez un PDF : signature dessinée ou importée, nom et date.",
+    description: "Importez un PDF, posez votre signature (dessinée à l'écran ou importée depuis votre appareil), votre nom et la date où vous voulez, puis téléchargez le document signé. Glisser-déposer, redimensionnable, tout dans le navigateur.",
+    keywords: ["signature", "signer", "pdf", "document", "électronique", "parapher", "contrat", "signataire"],
+    icon: "✍️",
+  },
+  {
     slug: "naamvpn",
     category: "bureau",
     name: "NaamVPN",
