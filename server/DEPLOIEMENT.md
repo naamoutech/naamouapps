@@ -68,6 +68,17 @@ La mesure est **anonyme** (sans cookie). Pour que le site envoie les vues à ton
 3. Va sur `naamouapps.com/tableau-de-bord`, saisis l'adresse de l'API et ta **clé admin** (`ADMIN_KEY`) : visiteurs, pages vues, outils les plus utilisés, mobile/ordinateur, par jour.
 > En attendant, les visiteurs sont déjà visibles dans ton **hPanel Hostinger** (statistiques du site).
 
+## 9. Envoi automatique de la Boîte à idées (facultatif)
+Les messages sont toujours **enregistrés** en base (table `feedback`, visibles via `/admin/feedback`). Pour les recevoir **par e-mail automatiquement**, ajoute au `.env` :
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=naamoutech1@gmail.com
+SMTP_PASS=mot_de_passe_application_gmail   # "mot de passe d'application" Google, pas ton mot de passe habituel
+FEEDBACK_TO=contact@naamougroup.com
+```
+Sans ces variables, les messages sont seulement enregistrés (pas d'e-mail). `npm install` installe la dépendance d'envoi.
+
 ## Résumé des routes
 - POST /auth/signup, POST /auth/login, GET /me
 - POST /pro/redeem (activer un code)

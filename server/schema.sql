@@ -79,3 +79,13 @@ CREATE TABLE IF NOT EXISTS analytics_seen (
   vid TEXT NOT NULL,
   PRIMARY KEY (day, vid)
 );
+
+-- Boîte à idées : messages des utilisateurs (remarques, propositions d'outils)
+CREATE TABLE IF NOT EXISTS feedback (
+  id         BIGSERIAL PRIMARY KEY,
+  type       TEXT DEFAULT '',
+  name       TEXT DEFAULT '',
+  email      TEXT DEFAULT '',
+  message    TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

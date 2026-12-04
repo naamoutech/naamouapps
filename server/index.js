@@ -159,6 +159,27 @@ app.post("/admin/ads", { preHandler: admin }, async (req) => {
 app.post("/admin/ads/:id/toggle", { preHandler: admin }, async (req) => { const { rows } = await pool.query("UPDATE ads SET active=NOT active WHERE id=$1 RETURNING *", [req.params.id]); return { ad: rows[0] }; });
 app.delete("/admin/ads/:id", { preHandler: admin }, async (req) => { await pool.query("DELETE FROM ads WHERE id=$1", [req.params.id]); return { ok: true }; });
 
+// --- Boîte à idées ---
+// Reçoit un message (public), l'enregistre, et l'envoie par e-mail si le SMTP est configuré.
+app.post("/feedback", async (req, reply) => {
+  const b = req.body || {};
+  const message = String(b.message || "").trim().slice(0, 4000);
+  if (!message) return reply.code(400).send({ error: "Message vide." });
+  const type = String(b.type || "").slice(0, 60), name = String(b.name || "").slice(0, 120), email = String(b.email || "").slice(0, 160);
+  try { await pool.query("INSERT INTO feedback(type,name,email,message) VALUES($1,$2,$3,$4)", [type, name, email, message]); } catch { /* ne bloque pas */ }
+  // Envoi e-mail automatique (facultatif) : nécessite SMTP_HOST, SMTP_USER, SMTP_PASS.
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, FEEDBACK_TO = "contact@naamougroup.com", FEEDBACK_FROM } = process.env;
+  if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
+    try {
+      const nodemailer = (await import("nodemailer")).default;
+      const t = nodemailer.createTransport({ host: SMTP_HOST, port: Number(SMTP_PORT) || 587, secure: Number(SMTP_PORT) === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
+      await t.sendMail({ from: FEEDBACK_FROM || SMTP_USER, to: FEEDBACK_TO, replyTo: email || undefined, subject: `NaamouApps — ${type || "message"}`, text: `De : ${name || "Anonyme"}\nE-mail : ${email || "non fourni"}\nType : ${type}\n\n${message}` });
+    } catch (e) { app.log.warn("E-mail feedback non envoyé : " + e); }
+  }
+  return { ok: true };
+});
+app.get("/admin/feedback", { preHandler: admin }, async () => { const { rows } = await pool.query("SELECT id,type,name,email,message,created_at FROM feedback ORDER BY created_at DESC LIMIT 500"); return { feedback: rows }; });
+
 // --- Mesure d'audience ---
 // Collecte anonyme (sans cookie). Appelée par le site à chaque vue de page/outil.
 app.post("/track", async (req, reply) => {
