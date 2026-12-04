@@ -1,0 +1,29 @@
+-- Base de données NaamouApps : comptes, essai, Pro, codes d'activation
+CREATE TABLE IF NOT EXISTS users (
+  id            BIGSERIAL PRIMARY KEY,
+  login         TEXT UNIQUE NOT NULL,           -- e-mail ou téléphone
+  name          TEXT DEFAULT '',
+  pass_hash     TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  trial_ends_at TIMESTAMPTZ NOT NULL,           -- fin des 10 jours sans pub
+  pro_until     TIMESTAMPTZ                      -- fin de l'abonnement Pro (NULL = pas Pro)
+);
+
+-- Codes d'activation : tu en génères, tu les remets au client après paiement Mobile Money
+CREATE TABLE IF NOT EXISTS activation_codes (
+  code       TEXT PRIMARY KEY,
+  months     INT NOT NULL DEFAULT 12,           -- durée ajoutée (12 mois par défaut)
+  note       TEXT DEFAULT '',                   -- ex. "Orange Money 04/12 - Mamadou"
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  used_by    BIGINT REFERENCES users(id),
+  used_at    TIMESTAMPTZ
+);
+
+-- Journal des paiements/activations (pour ton suivi)
+CREATE TABLE IF NOT EXISTS activations (
+  id         BIGSERIAL PRIMARY KEY,
+  user_id    BIGINT REFERENCES users(id),
+  code       TEXT,
+  months     INT,
+  at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);

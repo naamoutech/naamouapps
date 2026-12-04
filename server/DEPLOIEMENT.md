@@ -1,0 +1,63 @@
+# API NaamouApps — installation sur le VPS Hostinger
+
+Gère les comptes, l'essai de 10 jours, le statut Pro et les codes d'activation.
+Le site (naamouapps.com) reste servi comme avant ; cette API tourne à côté, sur le VPS.
+
+## 1. Prérequis sur le VPS (une seule fois)
+```bash
+sudo apt update
+sudo apt install -y nodejs npm postgresql
+sudo npm install -g pm2
+```
+
+## 2. Base de données
+```bash
+sudo -u postgres psql -c "CREATE USER naamou WITH PASSWORD 'UN_MOT_DE_PASSE_FORT';"
+sudo -u postgres psql -c "CREATE DATABASE naamou OWNER naamou;"
+```
+
+## 3. Récupérer le code et installer
+```bash
+cd /opt && git clone https://github.com/naamoutech/naamouapps.git
+cd naamouapps/server && npm install
+```
+
+## 4. Réglages (fichier .env dans server/)
+```
+DATABASE_URL=postgresql://naamou:UN_MOT_DE_PASSE_FORT@localhost:5432/naamou
+JWT_SECRET=mettre_une_longue_phrase_secrete_aleatoire
+ADMIN_KEY=une_cle_admin_secrete_connue_de_toi_seul
+PORT=8080
+TRIAL_DAYS=10
+CORS_ORIGIN=https://naamouapps.com
+```
+
+## 5. Créer les tables puis démarrer
+```bash
+set -a && . ./.env && set +a
+npm run init-db
+pm2 start index.js --name naamou-api
+pm2 save && pm2 startup   # pour redémarrer tout seul après reboot
+```
+
+## 6. Mettre l'API en HTTPS (sous-domaine api.naamouapps.com)
+- Créer un enregistrement DNS `api` qui pointe vers l'IP du VPS.
+- Mettre un reverse proxy (Nginx ou Caddy) qui envoie api.naamouapps.com vers http://localhost:8080, avec un certificat Let's Encrypt (gratuit).
+
+## 7. Générer des codes Pro (après un paiement Mobile Money)
+```bash
+curl -X POST https://api.naamouapps.com/admin/codes \
+  -H "X-Admin-Key: TA_CLE_ADMIN" -H "Content-Type: application/json" \
+  -d '{"count":5,"months":12,"note":"Orange Money - lot du 04/12"}'
+```
+Tu remets un code au client ; il l'entre dans « Passer à Pro » et son compte devient Pro 12 mois.
+
+## Mettre à jour l'API plus tard
+```bash
+cd /opt/naamouapps && git pull && cd server && npm install && pm2 restart naamou-api
+```
+
+## Résumé des routes
+- POST /auth/signup, POST /auth/login, GET /me
+- POST /pro/redeem (activer un code)
+- POST /admin/codes, GET /admin/codes, GET /admin/stats (protégées par X-Admin-Key)
