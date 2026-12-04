@@ -1,7 +1,7 @@
 // Fichier central : chaque outil = une entrée. L'accueil, les catégories,
 // la recherche, les outils proches et le plan du site sont générés à partir d'ici.
 
-export type CategoryId = "bureau" | "finance" | "commerce" | "image";
+export type CategoryId = "bureau" | "finance" | "commerce" | "image" | "evenementiel";
 
 export interface Category {
   id: CategoryId;
@@ -25,6 +25,7 @@ export const categories: Category[] = [
   { id: "finance", name: "Finance", description: "Convertir les monnaies et les unités, calculer la TVA, la marge et un prêt.", icon: "💱" },
   { id: "commerce", name: "Commerce", description: "Factures et reçus, fret, contact WhatsApp, QR code et tontine.", icon: "📦" },
   { id: "image", name: "Image et design", description: "Logo, détourage, retouche et images à partager.", icon: "🎨" },
+  { id: "evenementiel", name: "Événementiel", description: "Carte d'invitation à partager : RSVP, photos, programme, dress code.", icon: "🎉" },
 ];
 
 // Anciennes adresses (avant le regroupement des menus) : redirigées vers la nouvelle place
@@ -251,6 +252,12 @@ export const tools: Tool[] = [
     description: "Collez un texte pour compter les mots, les caractères et les phrases, et estimer le temps de lecture.",
     keywords: ["mots", "caractères", "compter", "texte", "lettres", "lecture"],
     icon: "🔤",
+  },
+  {
+    slug: "carte-invitation", category: "evenementiel", name: "Carte d'invitation",
+    short: "Invitation à partager : présence, photos, programme, cadeau.",
+    description: "Créez une belle page d'invitation (mariage, baptême, événement) à partager par lien ou WhatsApp : vos invités confirment leur présence, voient le programme, le dress code, les photos et l'itinéraire. Suivi des réponses et export.",
+    keywords: ["invitation", "mariage", "baptême", "événement", "rsvp", "présence", "carton", "faire-part"], icon: "🎉",
   },
   {
     slug: "ardoise-credits", category: "commerce", name: "Ardoise / crédits clients",

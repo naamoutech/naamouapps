@@ -30,6 +30,7 @@ const modules: Record<string, React.ComponentType> = {
   "convertisseur-unites": dynamic(() => import("@/tools/Units"), { ssr: false, loading: Loading }),
   "lien-whatsapp": dynamic(() => import("@/tools/WhatsappLink"), { ssr: false, loading: Loading }),
   "compteur-mots": dynamic(() => import("@/tools/WordCount"), { ssr: false, loading: Loading }),
+  "carte-invitation": dynamic(() => import("@/tools/Invitation"), { ssr: false, loading: Loading }),
   "ardoise-credits": dynamic(() => import("@/tools/Ardoise"), { ssr: false, loading: Loading }),
   "caisse-jour": dynamic(() => import("@/tools/Caisse"), { ssr: false, loading: Loading }),
   "factures-impayees": dynamic(() => import("@/tools/UnpaidInvoices"), { ssr: false, loading: Loading }),

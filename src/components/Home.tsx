@@ -57,6 +57,7 @@ const POINTS: Record<CategoryId, string[]> = {
   finance: ["Convertir les monnaies et les unités", "Calculer la TVA et le bon prix de vente", "Simuler les mensualités d'un prêt"],
   commerce: ["Factures, devis, reçus et bons de livraison", "Estimer le fret de la Chine vers l'Afrique", "Lien WhatsApp, QR code et tontine journalière"],
   image: ["Créer un logo en quelques clics", "Retirer l'arrière-plan d'une photo en HD", "Réparer les rayures et petits défauts"],
+  evenementiel: ["Carte d'invitation à partager par lien ou WhatsApp", "Confirmation de présence (RSVP) et suivi des réponses", "Programme, dress code, photos et itinéraire"],
 };
 
 
@@ -162,7 +163,7 @@ export default function Home() {
       <section id="solutions" className="mt-20 scroll-mt-24">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold md:text-3xl">Nos solutions</h2>
-          <p className="mt-2 text-muted">Quatre domaines, une même promesse : régler votre problème simplement.</p>
+          <p className="mt-2 text-muted">Cinq domaines, une même promesse : régler votre problème simplement.</p>
         </div>
         <div className="mt-12 space-y-20">
           {categories.map((c, i) => (

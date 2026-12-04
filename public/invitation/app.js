@@ -1,0 +1,42 @@
+(()=>{"use strict";
+localStorage.removeItem("vousetesinvite_rsvp");
+const $=s=>document.querySelector(s), STORE="vei_event_v1", GUESTS="vei_guests_v1", PHOTOS="vei_photos_v1", GIFT="vei_gift_v1", PIN="vei_admin_pin_v1";
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let event=read(STORE,{names:"Aly & Aicha",venue:"Conakry, Guinée",map:"https://www.google.com/maps/search/?api=1&query=Conakry%2C%20Guin%C3%A9e"});
+let guests=read(GUESTS,[]),photos=read(PHOTOS,[]),gift=read(GIFT,{text:"Votre présence est notre plus beau cadeau.",url:"",qr:""});
+function render(){
+ const names=event.names||"Aly & Aicha";$("#coupleNames").textContent=names;$("#footerNames").textContent="Avec amour, "+names;
+ $("#welcomeText").textContent=event.welcome||"Nous avons le bonheur de vous inviter à célébrer notre union.";
+ $("#eventDate").textContent=event.date||"NOTRE MARIAGE — DATE À CONFIRMER";
+ $("#introTitle").textContent=event.introTitle||"Le début d'une belle histoire";$("#introText").textContent=event.introText||"Votre présence rendra cette journée encore plus précieuse.";
+ $("#venueText").textContent=event.venue||"Conakry, Guinée — adresse à préciser";$("#mapLabel").textContent=event.venue||"Conakry, Guinée";
+ $("#mapLink").href=event.map||"https://www.google.com/maps/search/?api=1&query=Conakry%2C%20Guin%C3%A9e";
+ const lines=(event.schedule||"").split("\n").map(x=>x.trim()).filter(Boolean);
+ $("#schedule").innerHTML=lines.length?lines.map(line=>{let [time,...desc]=line.split("|");return `<li><b>${esc(time.trim())}</b><span>${esc(desc.join("|").trim())}</span></li>`}).join(""):'<li class="empty-state">Le programme sera communiqué prochainement.</li>';
+ $("#dressText").textContent=event.dressText||"Les consignes vestimentaires seront précisées par les organisateurs.";
+ const colors=(event.colors||"").split(",").map(x=>x.trim()).filter(x=>/^#[0-9a-f]{6}$/i.test(x));$("#swatches").innerHTML=colors.map(c=>`<span style="background:${c}" title="${c}"></span>`).join("");$("#dressLabel").textContent=colors.join(" • ");
+ $("#gallery").innerHTML=photos.map(p=>`<div style="background-image:url('${p}');background-size:cover;background-position:center"></div>`).join("");
+ $("#galleryCaption").textContent=photos.length?`${photos.length} photo(s) partagée(s).`:"Les photos seront publiées ici.";
+ $("#giftText").textContent=gift.text||"Votre présence est notre plus beau cadeau.";
+ $("#giftPayment").innerHTML=(gift.url?`<a class="outline-button" href="${esc(gift.url)}" target="_blank" rel="noopener">Ouvrir le lien de paiement</a>`:"")+(gift.qr?`<img src="${gift.qr}" alt="QR code de paiement">`:"");
+ $("#year").textContent=new Date().getFullYear();
+}
+function fillSettings(){const f=$("#settingsForm");for(const k of ["names","date","welcome","introTitle","introText","venue","map","schedule","dressText","colors"])if(f.elements[k])f.elements[k].value=event[k]||"";}
+function refreshGuests(){const present=guests.filter(g=>g.attendance==="Présent(e)");$("#guestStats").innerHTML=`<div class="stat"><b>${guests.length}</b>Réponses</div><div class="stat"><b>${present.length}</b>Présences</div><div class="stat"><b>${guests.filter(g=>g.attendance==="Absent(e)").length}</b>Absences</div><div class="stat"><b>${present.reduce((n,g)=>n+Number(g.guests||1),0)}</b>Personnes attendues</div>`;
+ $("#guestRows").innerHTML=guests.length?guests.map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(g.phone)}</td><td>${esc(g.attendance)}</td><td>${esc(g.guests)}</td><td>${new Date(g.createdAt).toLocaleDateString("fr-FR")}</td></tr>`).join(""):'<tr><td colspan="5">Aucune réponse enregistrée.</td></tr>';}
+function refreshPhotos(){$("#adminPhotos").innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button type="button" data-remove-photo="${i}">Supprimer</button></div>`).join("");$("#qrPreview").innerHTML=gift.qr?`<img src="${gift.qr}" alt="Aperçu du QR code">`:"";}
+function showAdmin(){const modal=$("#adminModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false");$("#adminLogin").hidden=!!sessionStorage.getItem("vei_admin_ok");$("#adminApp").hidden=!$("#adminLogin").hidden;if(!$("#adminApp").hidden){fillSettings();refreshGuests();refreshPhotos();$("#giftForm").elements.giftText.value=gift.text||"";$("#giftForm").elements.giftUrl.value=gift.url||"";}}
+$("#openAdmin").addEventListener("click",showAdmin);$("#closeAdmin").addEventListener("click",()=>{$("#adminModal").classList.remove("open");$("#adminModal").setAttribute("aria-hidden","true")});
+$("#loginBtn").addEventListener("click",()=>{const pin=$("#adminPin").value;if(pin.length<4){$("#loginNote").textContent="Choisissez un code d'au moins 4 caractères.";return}const saved=localStorage.getItem(PIN);if(!saved){localStorage.setItem(PIN,pin);$("#loginNote").textContent="Code créé sur cet appareil.";sessionStorage.setItem("vei_admin_ok","1")}else if(pin===saved){sessionStorage.setItem("vei_admin_ok","1")}else{$("#loginNote").textContent="Code incorrect.";return}showAdmin()});
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".admin-section").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab))}));
+$("#settingsForm").addEventListener("submit",e=>{e.preventDefault();event=Object.fromEntries(new FormData(e.currentTarget).entries());write(STORE,event);render();$("#settingsNote").textContent="Informations enregistrées sur cet appareil."});
+$("#rsvpForm").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());if(!data.name.trim()||!data.phone.trim())return;guests.push({...data,createdAt:new Date().toISOString()});write(GUESTS,guests);e.currentTarget.reset();$("#formNote").textContent="Merci. Votre réponse a bien été enregistrée sur cet appareil.";});
+$("#exportCsv").addEventListener("click",()=>{if(!guests.length){alert("Aucune réponse à exporter.");return}const rows=[["Nom","Téléphone","Réponse","Nombre de personnes","Message","Date"],...guests.map(g=>[g.name,g.phone,g.attendance,g.guests,g.message,new Date(g.createdAt).toLocaleString("fr-FR")])];const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="confirmations-invites.csv";a.click();URL.revokeObjectURL(a.href)});
+$("#clearGuests").addEventListener("click",()=>{if(confirm("Effacer définitivement toutes les réponses enregistrées sur cet appareil ?")){guests=[];write(GUESTS,guests);refreshGuests()}});
+$("#photoForm").addEventListener("submit",async e=>{e.preventDefault();const files=[...$("#photoFiles").files];if(!files.length){$("#photoNote").textContent="Sélectionnez au moins une image.";return}try{for(const file of files){if(!file.type.startsWith("image/"))continue;photos.push(await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)}))}write(PHOTOS,photos);render();refreshPhotos();$("#photoNote").textContent="Photos ajoutées sur cet appareil.";e.currentTarget.reset()}catch{$("#photoNote").textContent="Impossible de lire les images."}});
+$("#adminPhotos").addEventListener("click",e=>{const b=e.target.closest("[data-remove-photo]");if(!b)return;photos.splice(Number(b.dataset.removePhoto),1);write(PHOTOS,photos);render();refreshPhotos()});
+$("#giftForm").addEventListener("submit",async e=>{e.preventDefault();gift.text=e.currentTarget.elements.giftText.value;gift.url=e.currentTarget.elements.giftUrl.value;const file=$("#giftQr").files[0];if(file){gift.qr=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}write(GIFT,gift);render();refreshPhotos();$("#giftAdminNote").textContent="Options cadeau enregistrées sur cet appareil."});
+$("#resetAll").addEventListener("click",()=>{if(confirm("Cette action efface les réglages, photos, QR code et confirmations stockés localement. Continuer ?")){[STORE,GUESTS,PHOTOS,GIFT,PIN].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("vei_admin_ok");location.reload()}});
+render();
+})();
