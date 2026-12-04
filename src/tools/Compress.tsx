@@ -1,4 +1,5 @@
 "use client";
+import { getPdfjs } from "@/lib/pdfjs";
 import { useState } from "react";
 
 type Level = "leger" | "moyen" | "fort";
@@ -27,8 +28,7 @@ async function compressImage(file: File, lv: (typeof LEVELS)[Level]) {
 }
 
 async function compressPdf(file: File, lv: (typeof LEVELS)[Level], onProgress: (p: string) => void) {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  const pdfjs = await getPdfjs();
   const { PDFDocument } = await import("pdf-lib");
   const src = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   const out = await PDFDocument.create();

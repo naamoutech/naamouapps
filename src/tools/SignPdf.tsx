@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { load, save } from "@/lib/storage";
 import { download } from "@/lib/format";
+import { getPdfjs } from "@/lib/pdfjs";
 
 // Signature électronique : importer un PDF, poser une ou plusieurs signatures
 // (dessinées ou importées), un nom et une date, puis exporter le PDF signé.
@@ -87,8 +88,7 @@ export default function SignPdf() {
     setBusy("Ouverture du document…"); setEls([]); setPages([]); setFileName(file.name.replace(/\.pdf$/i, ""));
     try {
       const buf = await file.arrayBuffer(); bytesRef.current = buf.slice(0);
-      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      const pdfjs = await getPdfjs();
       const doc = await pdfjs.getDocument({ data: buf.slice(0) }).promise;
       const out: Page[] = [];
       for (let i = 1; i <= doc.numPages; i++) {
@@ -99,7 +99,7 @@ export default function SignPdf() {
         out.push({ url: c.toDataURL("image/jpeg", 0.85), wPt: vp1.width, hPt: vp1.height });
       }
       setPages(out);
-    } catch { setBusy("Ce fichier n'a pas pu être ouvert. Vérifiez que c'est bien un PDF."); return; }
+    } catch (err) { setBusy(`Ce PDF n'a pas pu être ouvert (${err instanceof Error ? err.message : "erreur"}). S'il est protégé par mot de passe, retirez-le d'abord.`); return; }
     setBusy("");
   };
 

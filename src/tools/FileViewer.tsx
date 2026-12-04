@@ -1,4 +1,5 @@
 "use client";
+import { getPdfjs } from "@/lib/pdfjs";
 import { useEffect, useRef, useState } from "react";
 import GeoView, { type Shape } from "./viewer/GeoView";
 import { fromGeoJSON, looksGeographic, parseDxf, parseGpx, parseKml, parseShpZip } from "./viewer/parse";
@@ -24,8 +25,7 @@ function PdfPages({ data }: { data: ArrayBuffer }) {
   useEffect(() => {
     let cancel = false;
     (async () => {
-      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      const pdfjs = await getPdfjs();
       const doc = await pdfjs.getDocument({ data: data.slice(0) }).promise;
       if (cancel || !box.current) return;
       box.current.innerHTML = "";
