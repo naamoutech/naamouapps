@@ -325,6 +325,36 @@ export const tools: Tool[] = [
     keywords: ["vpn", "naamvpn", "wifi", "sécurité", "ip", "privé", "wireguard", "tunnel", "connexion"],
     icon: "/naamvpn-icon.png",
   },
+  {
+    slug: "quittance-loyer", category: "bureau", name: "Quittance de loyer",
+    short: "Reçu de loyer A4 à remettre au locataire.",
+    description: "Établissez une quittance de loyer : bailleur, locataire, logement, période, loyer et charges, montant en lettres, signature, impression et export.",
+    keywords: ["quittance", "loyer", "reçu", "bailleur", "locataire", "location", "logement", "charges"], icon: "🏠",
+  },
+  {
+    slug: "reconnaissance-dette", category: "bureau", name: "Reconnaissance de dette",
+    short: "Document de prêt entre particuliers, signé.",
+    description: "Rédigez une reconnaissance de dette : débiteur, créancier, montant en lettres, échéance et modalités de remboursement, témoin, signature, impression et export.",
+    keywords: ["reconnaissance", "dette", "prêt", "emprunt", "créancier", "débiteur", "remboursement", "argent"], icon: "📝",
+  },
+  {
+    slug: "recu-cotisation", category: "bureau", name: "Reçu de cotisation / don",
+    short: "Reçu numéroté pour association ou tontine.",
+    description: "Délivrez un reçu de cotisation, de don ou d'adhésion pour votre association ou tontine : membre, motif, montant en lettres, numéro, trésorier, impression et export.",
+    keywords: ["reçu", "cotisation", "don", "association", "tontine", "adhésion", "membre", "trésorier"], icon: "🎟️",
+  },
+  {
+    slug: "contrat-simple", category: "bureau", name: "Contrat simple",
+    short: "Contrat de travail ou de prestation à remplir.",
+    description: "Rédigez un contrat de travail ou de prestation de service : parties, objet, durée, rémunération, clauses modifiables, signatures, impression et export.",
+    keywords: ["contrat", "travail", "prestation", "employé", "salarié", "prestataire", "embauche", "service"], icon: "📑",
+  },
+  {
+    slug: "tableau-reunion", category: "bureau", name: "Tableau de réunion",
+    short: "Colonnes et cartes à déplacer (kanban) pour vos réunions et projets.",
+    description: "Organisez une réunion ou un projet avec un tableau à colonnes (à faire, en cours, terminé) et des cartes à déplacer par glisser-déposer. Ajoutez, renommez et réorganisez librement. Tout reste dans votre appareil.",
+    keywords: ["tableau", "réunion", "projet", "kanban", "colonnes", "cartes", "tâches", "organisation", "équipe"], icon: "📋",
+  },
 ];
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);

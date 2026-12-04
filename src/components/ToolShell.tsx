@@ -41,6 +41,11 @@ const modules: Record<string, React.ComponentType> = {
   "convertisseur-images": dynamic(() => import("@/tools/ImageConvert"), { ssr: false, loading: Loading }),
   "signature-document": dynamic(() => import("@/tools/SignPdf"), { ssr: false, loading: Loading }),
   "naamvpn": dynamic(() => import("@/tools/NaamVPN"), { ssr: false, loading: Loading }),
+  "quittance-loyer": dynamic(() => import("@/tools/RentReceipt"), { ssr: false, loading: Loading }),
+  "reconnaissance-dette": dynamic(() => import("@/tools/DebtAck"), { ssr: false, loading: Loading }),
+  "recu-cotisation": dynamic(() => import("@/tools/ContribReceipt"), { ssr: false, loading: Loading }),
+  "contrat-simple": dynamic(() => import("@/tools/SimpleContract"), { ssr: false, loading: Loading }),
+  "tableau-reunion": dynamic(() => import("@/tools/Board"), { ssr: false, loading: Loading }),
   "texte-en-image": dynamic(() => import("@/tools/TextToImage"), { ssr: false, loading: Loading }),
 };
 
