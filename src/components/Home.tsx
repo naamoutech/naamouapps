@@ -86,7 +86,7 @@ function HeroBanner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-icon.png" alt="" className="drop-shadow-lg" style={{ width: "4.2cqw", height: "4.2cqw" }} />
         <b style={{ fontSize: "1.25cqw", marginTop: "0.6cqw" }}>NaamouApps</b>
-        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>24 solutions</span>
+        <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>33 solutions</span>
       </div>
       {BUBBLES.map(([slug, label, x, y, d]) => {
         const t = tools.find((x) => x.slug === slug); const k = d / W * 100;
@@ -140,7 +140,7 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 pt-8">
       {/* Chiffres clés */}
       <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[["24", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
+        {[["33", "solutions prêtes à l'emploi"], ["0 franc", "gratuit, sans inscription"], ["100 %", "vos fichiers restent chez vous"], ["📱💻", "sur téléphone et ordinateur"]].map(([a, b]) => (
           <div key={b} className="rounded-2xl border border-line bg-white p-5 text-center"><p className="text-2xl font-extrabold text-brand">{a}</p><p className="mt-1 text-sm text-muted">{b}</p></div>
         ))}
       </section>
