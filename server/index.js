@@ -37,6 +37,7 @@ function status(u) {
     trialDaysLeft: trial ? Math.ceil((new Date(u.trial_ends_at).getTime() - now) / DAY) : 0,
     showAds: !pro && !trial,
     maxDevices: maxDevices(plan), deviceCount: devices.length,
+    devices: devices.map((d) => ({ id: d.id, label: d.label || "", at: d.at || null })),
   };
 }
 // Authentification par jeton

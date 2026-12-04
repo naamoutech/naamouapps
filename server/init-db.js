@@ -11,8 +11,8 @@ if (ADMIN_LOGIN && ADMIN_PASSWORD) {
   const hash = await bcrypt.hash(ADMIN_PASSWORD, 10);
   const far = new Date(Date.now() + 100 * 365 * 864e5).toISOString(); // Pro "à vie" pour l'admin
   await pool.query(
-    `INSERT INTO users(login,name,pass_hash,is_admin,plan,pro_until)
-     VALUES($1,'Administrateur',$2,true,'entreprise',$3)
+    `INSERT INTO users(login,name,pass_hash,is_admin,plan,pro_until,trial_ends_at)
+     VALUES($1,'Administrateur',$2,true,'entreprise',$3,now())
      ON CONFLICT (login) DO UPDATE SET pass_hash=$2, is_admin=true, plan='entreprise', pro_until=$3`,
     [ADMIN_LOGIN, hash, far]
   );

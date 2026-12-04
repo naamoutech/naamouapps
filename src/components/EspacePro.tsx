@@ -1,0 +1,90 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
+import * as acc from "@/lib/account";
+import type { Status } from "@/lib/account";
+
+function Badge({ plan }: { plan: string }) {
+  const map: Record<string, string> = { gratuit: "bg-line text-ink", pro: "bg-brand text-white", entreprise: "bg-ink text-white" };
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${map[plan] || "bg-line"}`}>{plan}</span>;
+}
+
+export default function EspacePro() {
+  const [status, setStatus] = useState<Status | null>(null);
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [loginV, setLoginV] = useState(""); const [pass, setPass] = useState(""); const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
+
+  useEffect(() => { setStatus(acc.getStatus()); acc.refreshMe().then((s) => { if (s) setStatus(s); }).finally(() => setReady(true)); }, []);
+
+  const wrap = async (fn: () => Promise<Status | null | undefined>, okMsg = "") => { setBusy(true); setErr(""); setOk(""); try { const s = await fn(); if (s) setStatus(s); if (okMsg) setOk(okMsg); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur."); } finally { setBusy(false); } };
+  const doAuth = () => wrap(() => mode === "login" ? acc.login(loginV, pass) : acc.signup(loginV, pass, name));
+  const doRedeem = () => wrap(() => acc.redeem(code.trim()), "Offre activée. Merci !").then(() => setCode(""));
+  const doLogout = () => { acc.logout(); setStatus(null); setOk(""); setErr(""); };
+
+  if (!API_BASE) return (
+    <div className="rounded-2xl border border-line bg-paper p-5 text-sm text-ink/80">
+      <b>Espace Pro bientôt disponible.</b> Les comptes (Pro et Entreprise) s&apos;activeront dès la mise en ligne du serveur. Le reste du site est déjà 100 % utilisable, gratuitement et sans compte.
+    </div>
+  );
+
+  // Connecté : compte
+  if (status) {
+    const until = status.proUntil || status.trialEndsAt;
+    return (
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><p className="text-sm text-muted">Connecté</p><p className="text-lg font-bold">{status.name || status.login}</p></div>
+          <div className="flex items-center gap-2"><Badge plan={status.plan} />{status.isAdmin && <Link href="/tableau-de-bord/" className="text-sm text-brand underline">Tableau de bord</Link>}<button onClick={doLogout} className="text-sm text-muted underline">Déconnexion</button></div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">Offre</p><p className="font-semibold capitalize">{status.plan}{status.inTrial ? " (essai)" : ""}</p></div>
+          <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">{status.inTrial ? "Essai jusqu'au" : "Valable jusqu'au"}</p><p className="font-semibold">{until ? new Date(until).toLocaleDateString("fr-FR") : "—"}{status.inTrial ? ` · ${status.trialDaysLeft} j` : ""}</p></div>
+          <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">Appareils</p><p className="font-semibold">{status.deviceCount} / {status.maxDevices}</p></div>
+        </div>
+
+        <div className="mt-5 rounded-xl bg-brand-soft p-4">
+          <p className="font-semibold text-brand-dark">Activer un abonnement</p>
+          <p className="mt-1 text-sm text-ink/80">Payez par Mobile Money, envoyez la preuve à <a className="font-medium text-brand underline" href="mailto:contact@naamougroup.com">contact@naamougroup.com</a>, puis saisissez le code reçu.</p>
+          <div className="mt-2 flex gap-2"><input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code d'activation (ex. ABCDE-12345)" /><button className="btn" disabled={busy || !code.trim()} onClick={doRedeem}>Activer</button></div>
+        </div>
+
+        {(status.devices?.length || 0) > 0 && (
+          <div className="mt-5"><p className="text-sm font-semibold">Vos appareils</p>
+            <div className="mt-1 space-y-1">{status.devices!.map((d) => (
+              <div key={d.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm">
+                <span>{d.label || "Appareil"} {d.id === acc.thisDeviceId() && <span className="text-xs text-brand">(cet appareil)</span>}</span>
+                <button className="text-xs text-red-600 underline" disabled={busy} onClick={() => wrap(() => acc.removeDevice(d.id))}>Retirer</button>
+              </div>
+            ))}</div>
+          </div>
+        )}
+        {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
+        {ok && <p className="mt-3 text-sm text-green-700">{ok}</p>}
+      </div>
+    );
+  }
+
+  // Déconnecté : connexion / inscription
+  return (
+    <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-4 flex rounded-lg bg-paper p-1">
+        {([["login", "Connexion"], ["signup", "Créer un compte"]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => { setMode(k); setErr(""); }} className={`flex-1 rounded-md py-2 text-sm font-semibold ${mode === k ? "bg-white text-brand shadow-sm" : "text-muted"}`}>{l}</button>
+        ))}
+      </div>
+      <p className="mb-3 text-xs text-muted">Un compte sert uniquement aux offres <b>Pro</b> et <b>Entreprise</b>. Les outils gratuits ne demandent aucun compte.</p>
+      <div className="space-y-3">
+        {mode === "signup" && <label className="block"><span className="label">Nom / entreprise</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>}
+        <label className="block"><span className="label">Identifiant ou e-mail</span><input className="field" value={loginV} onChange={(e) => setLoginV(e.target.value)} autoComplete="username" /></label>
+        <label className="block"><span className="label">Mot de passe</span><input className="field" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+        <button className="btn w-full" disabled={busy || !loginV || !pass} onClick={doAuth}>{busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte (essai 10 jours)"}</button>
+        {err && <p className="text-sm text-red-600">{err}</p>}
+        {ready && mode === "signup" && <p className="text-xs text-muted">En créant un compte, vous démarrez un essai de 10 jours des fonctions Pro.</p>}
+      </div>
+    </div>
+  );
+}
