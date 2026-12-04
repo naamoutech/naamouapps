@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { download } from "@/lib/format";
+import PdfScroll from "@/components/PdfScroll";
 
 export default function MergePdf() {
   const [files, setFiles] = useState<File[]>([]);
@@ -51,6 +52,12 @@ export default function MergePdf() {
             </li>
           ))}
         </ol>
+      )}
+      {files.length > 0 && (
+        <div>
+          <p className="label">Aperçu du document fusionné (dans l&apos;ordre ci-dessus)</p>
+          <PdfScroll files={files} />
+        </div>
       )}
       <button className="btn" disabled={files.length < 2 || busy} onClick={run}>{busy ? "Fusion en cours…" : `Fusionner ${files.length || ""} PDF`}</button>
       {error && <p className="rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}

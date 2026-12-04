@@ -1,6 +1,7 @@
 "use client";
 import { getPdfjs } from "@/lib/pdfjs";
 import { useState } from "react";
+import PdfScroll from "@/components/PdfScroll";
 
 type Level = "leger" | "moyen" | "fort";
 const LEVELS: Record<Level, { label: string; quality: number; maxSide: number; pdfScale: number }> = {
@@ -82,6 +83,10 @@ export default function Compress() {
         <input type="file" accept="image/*,application/pdf" className="hidden"
           onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null); setError(""); }} />
       </label>
+
+      {file && (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) && (
+        <div><p className="label">Aperçu du document</p><PdfScroll files={[file]} /></div>
+      )}
 
       <div>
         <p className="label">Niveau de compression</p>

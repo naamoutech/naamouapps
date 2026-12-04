@@ -1,6 +1,14 @@
 "use client";
 import { useState } from "react";
 import { download } from "@/lib/format";
+import PdfScroll from "@/components/PdfScroll";
+
+// [0,2,4] -> "1, 3, 5" (regroupe les suites : "1-3, 5")
+function compactRange(nums: number[]) {
+  const s = [...new Set(nums)].sort((a, b) => a - b); const parts: string[] = []; let i = 0;
+  while (i < s.length) { let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; parts.push(i === j ? `${s[i] + 1}` : `${s[i] + 1}-${s[j] + 1}`); i = j + 1; }
+  return parts.join(", ");
+}
 
 // "1-3, 5" -> [0,1,2,4]
 function parseRange(s: string, max: number) {
@@ -33,6 +41,8 @@ export default function SplitPdf() {
   };
 
   const sel = parseRange(range, pages);
+  const selSet = new Set(sel || []);
+  const togglePage = (idx: number) => { const cur = new Set(parseRange(range, pages) || []); if (cur.has(idx)) cur.delete(idx); else cur.add(idx); setRange(compactRange([...cur])); };
 
   const run = async () => {
     if (!file || !sel) return;
@@ -60,6 +70,12 @@ export default function SplitPdf() {
           {range && !sel && <span className="mt-1 block text-sm text-red-600">Format invalide ou page hors limites (1 à {pages}).</span>}
           {sel && <span className="mt-1 block text-sm text-muted">{sel.length} page(s) sélectionnée(s).</span>}
         </label>
+      )}
+      {file && pages > 0 && (
+        <div>
+          <p className="label">Aperçu — cliquez une page pour la garder ou la retirer</p>
+          <PdfScroll files={[file]} selected={selSet} onToggle={togglePage} />
+        </div>
       )}
       <button className="btn" disabled={!sel || busy} onClick={run}>{busy ? "Extraction…" : "Extraire les pages"}</button>
       {error && <p className="rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
