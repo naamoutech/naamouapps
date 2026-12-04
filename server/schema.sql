@@ -27,3 +27,16 @@ CREATE TABLE IF NOT EXISTS activations (
   months     INT,
   at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Offres, appareils et entreprises (ajouts v2)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'gratuit';   -- gratuit | pro | entreprise
+ALTER TABLE users ADD COLUMN IF NOT EXISTS devices JSONB NOT NULL DEFAULT '[]'::jsonb; -- appareils enregistrés (max selon l'offre)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS org_id BIGINT;                           -- entreprise de rattachement
+ALTER TABLE activation_codes ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'pro'; -- offre que le code active
+
+CREATE TABLE IF NOT EXISTS orgs (
+  id         BIGSERIAL PRIMARY KEY,
+  name       TEXT NOT NULL,
+  owner_id   BIGINT REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
