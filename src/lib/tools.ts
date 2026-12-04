@@ -355,6 +355,18 @@ export const tools: Tool[] = [
     description: "Organisez une réunion ou un projet avec un tableau à colonnes (à faire, en cours, terminé) et des cartes à déplacer par glisser-déposer. Ajoutez, renommez et réorganisez librement. Tout reste dans votre appareil.",
     keywords: ["tableau", "réunion", "projet", "kanban", "colonnes", "cartes", "tâches", "organisation", "équipe"], icon: "📋",
   },
+  {
+    slug: "createur-visuels", category: "image", name: "Créateur de visuels",
+    short: "Post, story, bannière, flyer : visuels prêts pour les réseaux.",
+    description: "Créez des visuels pour Facebook, WhatsApp et Instagram : post carré, story, bannière ou flyer. Fond couleur, dégradé ou photo, titre, texte, bouton, logo, puis export en image HD.",
+    keywords: ["visuel", "post", "story", "bannière", "flyer", "affiche", "publicité", "infographie", "réseaux", "facebook", "instagram", "design"], icon: "🎨",
+  },
+  {
+    slug: "modeles-messages", category: "image", name: "Modèles de messages",
+    short: "Promo, nouveauté, recrutement… textes prêts + hashtags.",
+    description: "Rédigez vos publications en quelques secondes : promotion, nouveau produit, ouverture, recrutement, événement, remerciement. Texte prêt avec hashtags, à copier ou partager sur WhatsApp.",
+    keywords: ["message", "publication", "post", "texte", "promo", "annonce", "recrutement", "publicité", "communication", "hashtag", "communauté"], icon: "✏️",
+  },
 ];
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);

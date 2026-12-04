@@ -46,6 +46,8 @@ const modules: Record<string, React.ComponentType> = {
   "recu-cotisation": dynamic(() => import("@/tools/ContribReceipt"), { ssr: false, loading: Loading }),
   "contrat-simple": dynamic(() => import("@/tools/SimpleContract"), { ssr: false, loading: Loading }),
   "tableau-reunion": dynamic(() => import("@/tools/Board"), { ssr: false, loading: Loading }),
+  "createur-visuels": dynamic(() => import("@/tools/SocialVisual"), { ssr: false, loading: Loading }),
+  "modeles-messages": dynamic(() => import("@/tools/MessageTemplates"), { ssr: false, loading: Loading }),
   "texte-en-image": dynamic(() => import("@/tools/TextToImage"), { ssr: false, loading: Loading }),
 };
 
