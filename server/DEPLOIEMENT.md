@@ -61,7 +61,15 @@ Tu remets un code au client ; il l'entre dans « Passer à Pro » et son compte 
 cd /opt/naamouapps && git pull && cd server && npm install && pm2 restart naamou-api
 ```
 
+## 8. Activer le Tableau de bord (mesure d'audience)
+La mesure est **anonyme** (sans cookie). Pour que le site envoie les vues à ton API :
+1. Au **build du site** (Hostinger), définis la variable : `NEXT_PUBLIC_API_BASE=https://api.naamouapps.com`
+2. Redéploie le site. À partir de là, chaque visite/outil est compté sur **ton** serveur.
+3. Va sur `naamouapps.com/tableau-de-bord`, saisis l'adresse de l'API et ta **clé admin** (`ADMIN_KEY`) : visiteurs, pages vues, outils les plus utilisés, mobile/ordinateur, par jour.
+> En attendant, les visiteurs sont déjà visibles dans ton **hPanel Hostinger** (statistiques du site).
+
 ## Résumé des routes
 - POST /auth/signup, POST /auth/login, GET /me
 - POST /pro/redeem (activer un code)
-- POST /admin/codes, GET /admin/codes, GET /admin/stats (protégées par X-Admin-Key)
+- POST /track (mesure anonyme, public)
+- POST /admin/codes, GET /admin/codes, GET /admin/stats, GET /admin/analytics (protégées par X-Admin-Key)

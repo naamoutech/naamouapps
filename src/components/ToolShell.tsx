@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState } from "react";
 import { load, pushRecent, toggleFavorite } from "@/lib/storage";
+import { track } from "@/lib/track";
 import Solitaire from "./Solitaire";
 
 const Loading = () => <p className="py-10 text-center text-muted">Chargement de l'outil…</p>;
@@ -77,6 +78,7 @@ export default function ToolShell({ id, name, icon, description }: { id: string;
   useEffect(() => {
     pushRecent(id);
     setFav(load<string[]>("favoris", []).includes(id));
+    track("tool", id.split("/").pop() || id);
   }, [id]);
   const Tool = modules[id.split("/").pop() || id];
 

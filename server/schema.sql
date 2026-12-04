@@ -54,3 +54,28 @@ CREATE TABLE IF NOT EXISTS ads (
   ends       TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Mesure d'audience (anonyme, sans cookie) : vues de pages et d'outils, visiteurs, appareils
+CREATE TABLE IF NOT EXISTS analytics_views (
+  day   DATE NOT NULL,
+  path  TEXT NOT NULL,                 -- chemin de la page ou slug de l'outil
+  kind  TEXT NOT NULL DEFAULT 'page',  -- 'page' | 'tool'
+  views BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, path, kind)
+);
+CREATE TABLE IF NOT EXISTS analytics_device (
+  day    DATE NOT NULL,
+  device TEXT NOT NULL,                -- 'mobile' | 'desktop'
+  cnt    BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, device)
+);
+CREATE TABLE IF NOT EXISTS analytics_visits (
+  day      DATE PRIMARY KEY,
+  visitors BIGINT NOT NULL DEFAULT 0
+);
+-- Déduplication des visiteurs du jour (identifiant anonyme généré par le navigateur, pas de donnée personnelle)
+CREATE TABLE IF NOT EXISTS analytics_seen (
+  day DATE NOT NULL,
+  vid TEXT NOT NULL,
+  PRIMARY KEY (day, vid)
+);

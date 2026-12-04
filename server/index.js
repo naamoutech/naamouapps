@@ -158,4 +158,44 @@ app.post("/admin/ads", { preHandler: admin }, async (req) => {
 app.post("/admin/ads/:id/toggle", { preHandler: admin }, async (req) => { const { rows } = await pool.query("UPDATE ads SET active=NOT active WHERE id=$1 RETURNING *", [req.params.id]); return { ad: rows[0] }; });
 app.delete("/admin/ads/:id", { preHandler: admin }, async (req) => { await pool.query("DELETE FROM ads WHERE id=$1", [req.params.id]); return { ok: true }; });
 
+// --- Mesure d'audience ---
+// Collecte anonyme (sans cookie). Appelée par le site à chaque vue de page/outil.
+app.post("/track", async (req, reply) => {
+  try {
+    const b = req.body || {};
+    const kind = b.kind === "tool" ? "tool" : "page";
+    const path = String(b.path || "/").slice(0, 200);
+    const device = b.device === "mobile" ? "mobile" : "desktop";
+    const vid = String(b.vid || "").slice(0, 64);
+    await pool.query("INSERT INTO analytics_views(day,path,kind,views) VALUES(current_date,$1,$2,1) ON CONFLICT (day,path,kind) DO UPDATE SET views=analytics_views.views+1", [path, kind]);
+    await pool.query("INSERT INTO analytics_device(day,device,cnt) VALUES(current_date,$1,1) ON CONFLICT (day,device) DO UPDATE SET cnt=analytics_device.cnt+1", [device]);
+    if (vid) {
+      const r = await pool.query("INSERT INTO analytics_seen(day,vid) VALUES(current_date,$1) ON CONFLICT DO NOTHING", [vid]);
+      if (r.rowCount === 1) await pool.query("INSERT INTO analytics_visits(day,visitors) VALUES(current_date,1) ON CONFLICT (day) DO UPDATE SET visitors=analytics_visits.visitors+1");
+    }
+  } catch { /* la mesure ne doit jamais bloquer le site */ }
+  reply.code(204).send();
+});
+// Lecture du tableau de bord (admin)
+app.get("/admin/analytics", { preHandler: admin }, async (req) => {
+  const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
+  const since = `current_date - interval '${days - 1} days'`;
+  const rows = async (s) => (await pool.query(s)).rows;
+  const one = async (s) => (await pool.query(s)).rows[0] || {};
+  const tot = await one(`SELECT coalesce(sum(visitors),0) visitors FROM analytics_visits WHERE day>=${since}`);
+  const views = await one(`SELECT coalesce(sum(views),0) v FROM analytics_views WHERE day>=${since}`);
+  return {
+    days,
+    visitors: Number(tot.visitors),
+    pageViews: Number(views.v),
+    byDay: await rows(`SELECT to_char(g.d,'YYYY-MM-DD') AS day, coalesce(sum(av.views),0) AS views, coalesce(max(vi.visitors),0) AS visitors
+      FROM (SELECT generate_series(${since}, current_date, interval '1 day')::date AS d) g
+      LEFT JOIN analytics_views av ON av.day=g.d LEFT JOIN analytics_visits vi ON vi.day=g.d
+      GROUP BY g.d ORDER BY g.d`),
+    topTools: await rows(`SELECT path, sum(views) views FROM analytics_views WHERE kind='tool' AND day>=${since} GROUP BY path ORDER BY views DESC LIMIT 20`),
+    topPages: await rows(`SELECT path, sum(views) views FROM analytics_views WHERE kind='page' AND day>=${since} GROUP BY path ORDER BY views DESC LIMIT 20`),
+    devices: await rows(`SELECT device, sum(cnt) cnt FROM analytics_device WHERE day>=${since} GROUP BY device`),
+  };
+});
+
 app.listen({ port: Number(PORT), host: "0.0.0.0" }).then(() => app.log.info(`API NaamouApps sur le port ${PORT}`));
