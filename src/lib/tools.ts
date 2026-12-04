@@ -367,6 +367,24 @@ export const tools: Tool[] = [
     description: "Rédigez vos publications en quelques secondes : promotion, nouveau produit, ouverture, recrutement, événement, remerciement. Texte prêt avec hashtags, à copier ou partager sur WhatsApp.",
     keywords: ["message", "publication", "post", "texte", "promo", "annonce", "recrutement", "publicité", "communication", "hashtag", "communauté"], icon: "✏️",
   },
+  {
+    slug: "gestion-reunion", category: "bureau", name: "Gestion de réunion",
+    short: "Ordre du jour, présence signée, votes, actions, compte rendu PDF.",
+    description: "Organisez une réunion, une formation ou un événement : ordre du jour, liste de présence avec signatures, décisions et votes, actions à suivre, notes, rappel WhatsApp. Compte rendu exportable en PDF, tout reste dans votre appareil.",
+    keywords: ["réunion", "formation", "présence", "signature", "émargement", "compte rendu", "procès-verbal", "vote", "décision", "actions", "événement"], icon: "🗒️",
+  },
+  {
+    slug: "inspection-hse", category: "bureau", name: "Inspection HSE",
+    short: "Check-list sécurité, hygiène, environnement + rapport PDF.",
+    description: "Réalisez une inspection HSE (hygiène, sécurité, environnement) à partir de modèles de check-list : état conforme / non conforme, criticité, observations, score de conformité, actions correctives. Rapport exportable en PDF, hors-ligne.",
+    keywords: ["hse", "sécurité", "hygiène", "environnement", "inspection", "audit", "check-list", "epi", "incendie", "chantier", "conformité", "rapport"], icon: "🦺",
+  },
+  {
+    slug: "boite-idees", category: "bureau", name: "Boîte à idées",
+    short: "Proposez un outil ou envoyez une remarque.",
+    description: "Proposez un nouvel outil ou envoyez une remarque pour améliorer NaamouApps. Votre message part par e-mail, sans être enregistré sur le site.",
+    keywords: ["idée", "suggestion", "proposition", "remarque", "avis", "feedback", "contact", "amélioration"], icon: "💡",
+  },
 ];
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);
