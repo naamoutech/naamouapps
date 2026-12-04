@@ -31,7 +31,9 @@ function render(){
  $("#year").textContent=new Date().getFullYear();
 }
 function fillSettings(){const f=$("#settingsForm");for(const k of ["names","whatsapp","date","welcome","introTitle","introText","venue","map","schedule","dressText","colors"])if(f.elements[k])f.elements[k].value=event[k]||"";refreshShare();}
-function refreshShare(){const el=$("#shareLink");if(el)el.value=shareLink();}
+function qrSrc(link){return "https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=12&data="+encodeURIComponent(link)}
+function refreshShare(){const el=$("#shareLink");if(el)el.value=shareLink();const q=$("#shareQr");if(q)q.src=qrSrc(shareLink());}
+async function qrFile(){const r=await fetch(qrSrc(shareLink()));const b=await r.blob();return new File([b],"invitation-qr.png",{type:"image/png"})}
 function refreshGuests(){const present=guests.filter(g=>g.attendance==="Présent(e)");$("#guestStats").innerHTML=`<div class="stat"><b>${guests.length}</b>Réponses</div><div class="stat"><b>${present.length}</b>Présences</div><div class="stat"><b>${guests.filter(g=>g.attendance==="Absent(e)").length}</b>Absences</div><div class="stat"><b>${present.reduce((n,g)=>n+Number(g.guests||1),0)}</b>Personnes attendues</div>`;
  $("#guestRows").innerHTML=guests.length?guests.map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(g.phone)}</td><td>${esc(g.attendance)}</td><td>${esc(g.guests)}</td><td>${new Date(g.createdAt).toLocaleDateString("fr-FR")}</td></tr>`).join(""):'<tr><td colspan="5">Aucune réponse enregistrée.</td></tr>';}
 function refreshPhotos(){$("#adminPhotos").innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button type="button" data-remove-photo="${i}">Supprimer</button></div>`).join("");$("#qrPreview").innerHTML=gift.qr?`<img src="${gift.qr}" alt="Aperçu du QR code">`:"";}
@@ -41,7 +43,12 @@ $("#loginBtn").addEventListener("click",()=>{const pin=$("#adminPin").value;if(p
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".admin-section").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab))}));
 $("#settingsForm").addEventListener("submit",e=>{e.preventDefault();event=Object.fromEntries(new FormData(e.currentTarget).entries());write(STORE,event);render();refreshShare();$("#settingsNote").textContent="Enregistré. Copiez le lien ci-dessous et envoyez-le à vos invités."});
 $("#copyLink")&&$("#copyLink").addEventListener("click",async()=>{refreshShare();const v=$("#shareLink").value;try{await navigator.clipboard.writeText(v)}catch{$("#shareLink").select();document.execCommand("copy")}$("#settingsNote").textContent="Lien copié. Envoyez-le à vos invités."});
-$("#shareWa")&&$("#shareWa").addEventListener("click",()=>{refreshShare();const t=`Vous êtes invité(e) au mariage de ${event.names||""}. Détails et confirmation ici : ${$("#shareLink").value}`;window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")});
+$("#dlQr")&&$("#dlQr").addEventListener("click",async()=>{try{const f=await qrFile();const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download="invitation-qr.png";a.click();URL.revokeObjectURL(a.href);$("#settingsNote").textContent="QR téléchargé. Vous pouvez l'envoyer en pièce jointe sur WhatsApp."}catch{$("#settingsNote").textContent="QR indisponible (vérifiez votre connexion). Le lien seul fonctionne."}});
+$("#shareWa")&&$("#shareWa").addEventListener("click",async()=>{refreshShare();const link=$("#shareLink").value;const t=`Vous êtes invité(e) au mariage de ${event.names||""}. Détails et confirmation ici : ${link}`;
+ // Sur téléphone : partage natif avec le QR en pièce jointe (choisir WhatsApp).
+ try{const f=await qrFile();if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}catch{/* annulé ou non supporté */}
+ // Sinon : ouvrir WhatsApp avec le texte + lien (le QR reste téléchargeable à côté).
+ window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")});
 $("#rsvpForm").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());if(!data.name.trim()||!data.phone.trim())return;guests.push({...data,createdAt:new Date().toISOString()});write(GUESTS,guests);e.currentTarget.reset();
  const phone=onlyDigits(event.whatsapp);
  if(phone){const msg=`Confirmation mariage ${event.names||""}\nNom : ${data.name}\nTéléphone : ${data.phone}\nRéponse : ${data.attendance}\nPersonnes : ${data.guests}\nMessage : ${data.message||"-"}`;window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,"_blank");$("#formNote").textContent="Merci. Envoyez le message WhatsApp qui vient de s'ouvrir pour que les mariés reçoivent votre réponse.";}
