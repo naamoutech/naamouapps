@@ -4,6 +4,7 @@ import { API_BASE } from "@/lib/api";
 import { tools } from "@/lib/tools";
 
 interface Stats { days: number; visitors: number; pageViews: number; byDay: { day: string; views: number; visitors: number }[]; topTools: { path: string; views: number }[]; topPages: { path: string; views: number }[]; devices: { device: string; cnt: number }[] }
+interface Msg { id: number; type: string; name: string; email: string; message: string; created_at: string }
 const toolName = (slug: string) => tools.find((t) => t.slug === slug)?.name || slug;
 
 function Bars({ rows, label }: { rows: { name: string; v: number }[]; label: string }) {
@@ -26,6 +27,7 @@ export default function Dashboard() {
   const [key, setKey] = useState("");
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Stats | null>(null);
+  const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
 
@@ -36,9 +38,13 @@ export default function Dashboard() {
     setState("loading"); setErr("");
     try {
       localStorage.setItem("naamouapps:admincfg", JSON.stringify({ base, key }));
-      const r = await fetch(base.replace(/\/$/, "") + "/admin/analytics?days=" + days, { headers: { "x-admin-key": key } });
+      const b2 = base.replace(/\/$/, "");
+      const r = await fetch(b2 + "/admin/analytics?days=" + days, { headers: { "x-admin-key": key } });
       if (!r.ok) throw new Error(r.status === 403 ? "Clé admin incorrecte." : "Serveur injoignable (code " + r.status + ").");
-      setData(await r.json()); setState("idle");
+      setData(await r.json());
+      const rf = await fetch(b2 + "/admin/feedback", { headers: { "x-admin-key": key } });
+      if (rf.ok) { const d = await rf.json(); setMsgs(Array.isArray(d.feedback) ? d.feedback : []); }
+      setState("idle");
     } catch (e) { setState("error"); setErr(e instanceof Error ? e.message : "Erreur. Vérifiez que le serveur (VPS) est en ligne."); }
   };
 
@@ -72,6 +78,29 @@ export default function Dashboard() {
           <Bars label="Pages les plus vues" rows={data.topPages.map((t) => ({ name: t.path, v: Number(t.views) }))} />
           <Bars label={`Activité par jour (${data.days} j)`} rows={data.byDay.map((d) => ({ name: d.day, v: Number(d.views) }))} />
         </>
+      )}
+
+      {msgs && (
+        <div className="mt-2">
+          <p className="mb-2 text-sm font-semibold">💡 Messages — Boîte à idées <span className="text-muted">({msgs.length})</span></p>
+          {msgs.length === 0 ? <p className="text-sm text-muted">Aucun message pour l&apos;instant.</p> : (
+            <div className="space-y-2">
+              {msgs.map((m) => (
+                <div key={m.id} className="rounded-xl border border-line p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-dark">{m.type || "Message"}</span>
+                      <span className="font-semibold">{m.name || "Anonyme"}</span>
+                      {m.email && <a href={`mailto:${m.email}`} className="text-brand underline">{m.email}</a>}
+                    </div>
+                    <span className="text-xs text-muted">{new Date(m.created_at).toLocaleString("fr-FR")}</span>
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm text-ink/90">{m.message}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
