@@ -12,10 +12,10 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 const frDate = (s: string) => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
 
 export default function Caisse() {
-  const [st, setSt] = useState<Store>({ currency: "XOF", mvts: [] });
+  const [st, setSt] = useState<Store>({ currency: "GNF", mvts: [] });
   const [day, setDay] = useState(todayIso());
   const [form, setForm] = useState({ label: "", amount: "", type: "in" as "in" | "out" });
-  useEffect(() => { setSt(load("caisse", { currency: "XOF", mvts: [] })); }, []);
+  useEffect(() => { setSt(load("caisse", { currency: "GNF", mvts: [] })); }, []);
   const persist = (s: Store) => { setSt(s); save("caisse", s); };
   const cur = moneyLabel(st.currency);
 

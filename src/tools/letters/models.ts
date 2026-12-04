@@ -24,8 +24,8 @@ export const d = (s?: string) => {
   return `${day === 1 ? "1er" : day} ${MOIS[m - 1]} ${y}`;
 };
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n).replace(/[  ]/g, " ");
-export const amount = (s?: string, cur0 = "XOF") => {
-  const cur = (cur0 || "XOF").toUpperCase().trim() === "FCFA" ? "XOF" : (cur0 || "XOF").toUpperCase().trim();
+export const amount = (s?: string, cur0 = "GNF") => {
+  const cur = (cur0 || "GNF").toUpperCase().trim() === "FCFA" ? "XOF" : (cur0 || "GNF").toUpperCase().trim();
   const n = num(s || "");
   if (!n) return "………… " + moneyLabel(cur);
   const w = enLettres(n);
@@ -154,7 +154,7 @@ export const MODELS: Model[] = [
       body: [`Je soussigné(e) ${ident(v, "v_")}, ci-après « le Vendeur »,`,
         `certifie avoir vendu à ${ident(v, "a_")}, ci-après « l'Acheteur », le bien suivant :`,
         `${x(v.bien)}`,
-        `La vente est consentie et acceptée au prix de ${amount(v.prix, v.devise || "XOF")}, payé ${x(v.paiement)}, dont le Vendeur reconnaît avoir reçu la totalité et donne bonne et valable quittance.`,
+        `La vente est consentie et acceptée au prix de ${amount(v.prix, v.devise || "GNF")}, payé ${x(v.paiement)}, dont le Vendeur reconnaît avoir reçu la totalité et donne bonne et valable quittance.`,
         `Le Vendeur déclare être le propriétaire légitime du bien, qu'il est libre de toute dette, gage ou litige, et le remet à l'Acheteur dans l'état où il se trouve, que l'Acheteur déclare connaître et accepter. À compter de ce jour, l'Acheteur en devient seul propriétaire et responsable.`,
         `En foi de quoi, la présente attestation est établie pour servir et valoir ce que de droit.`],
       signatures: ["Le Vendeur\n(signature précédée de « lu et approuvé »)", "L'Acheteur\n(signature précédée de « lu et approuvé »)"], witnesses: true, legalisation: true,
@@ -175,7 +175,7 @@ export const MODELS: Model[] = [
         `IL A ÉTÉ CONVENU ET ARRÊTÉ CE QUI SUIT :`,
         `Article 1 – Objet. Le Vendeur vend, par les présentes, à l'Acheteur qui accepte, un terrain d'une superficie de ${x(v.superficie)} m², situé à ${x(v.situation)}${v.lot ? `, lot / parcelle n° ${v.lot}` : ""}, délimité comme suit : ${x(v.limites)}.`,
         `Article 2 – Origine de propriété. Le Vendeur déclare être le propriétaire légitime de ce terrain, en vertu de : ${x(v.titre)}, et garantit qu'il est libre de toute charge, hypothèque, occupation ou litige.`,
-        `Article 3 – Prix. La présente vente est consentie et acceptée moyennant le prix de ${amount(v.prix, v.devise || "XOF")}, payé ${x(v.paiement)}. Le Vendeur reconnaît avoir reçu cette somme et en donne quittance.`,
+        `Article 3 – Prix. La présente vente est consentie et acceptée moyennant le prix de ${amount(v.prix, v.devise || "GNF")}, payé ${x(v.paiement)}. Le Vendeur reconnaît avoir reçu cette somme et en donne quittance.`,
         `Article 4 – Transfert de propriété. L'Acheteur devient propriétaire du terrain à compter de ce jour. Le Vendeur s'engage à lui remettre tous les documents de propriété et à faciliter les démarches de mutation auprès des services compétents.`,
         `Article 5 – Litiges. En cas de contestation, les parties s'engagent à rechercher une solution à l'amiable. À défaut, le litige sera porté devant les juridictions compétentes du lieu de signature du présent acte.`,
         `Fait en trois (3) exemplaires originaux, en présence des témoins ci-dessous.`],
@@ -231,9 +231,9 @@ export const MODELS: Model[] = [
     render: (v) => ({
       kind: "acte", title: "RECONNAISSANCE DE DETTE", place: placeDate(v),
       body: [`Je soussigné(e) ${ident(v, "e_")},`,
-        `reconnais avoir reçu de ${ident(v, "p_")}, à titre de prêt, la somme de ${amount(v.montant, v.devise || "XOF")}, remise le ${d(v.remise)}.`,
+        `reconnais avoir reçu de ${ident(v, "p_")}, à titre de prêt, la somme de ${amount(v.montant, v.devise || "GNF")}, remise le ${d(v.remise)}.`,
         `Je m'engage à rembourser cette somme au plus tard le ${d(v.echeance)}, selon les modalités suivantes : ${x(v.modalites)}.`,
-        `Mention manuscrite à recopier par l'emprunteur : « Bon pour la somme de ${amount(v.montant, v.devise || "XOF")} ».`,
+        `Mention manuscrite à recopier par l'emprunteur : « Bon pour la somme de ${amount(v.montant, v.devise || "GNF")} ».`,
         `Fait pour servir et valoir ce que de droit.`],
       signatures: ["L'Emprunteur\n(« lu et approuvé », signature)", "Le Prêteur\n(signature)"], witnesses: true, legalisation: true,
     }),

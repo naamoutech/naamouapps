@@ -10,9 +10,9 @@ interface Store { currency: string; shop: string; items: Item[] }
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export default function PriceLabels() {
-  const [st, setSt] = useState<Store>({ currency: "XOF", shop: "", items: [] });
+  const [st, setSt] = useState<Store>({ currency: "GNF", shop: "", items: [] });
   const [f, setF] = useState({ name: "", price: "", qty: "1" });
-  useEffect(() => { setSt(load("etiquettes", { currency: "XOF", shop: "", items: [] })); }, []);
+  useEffect(() => { setSt(load("etiquettes", { currency: "GNF", shop: "", items: [] })); }, []);
   const persist = (s: Store) => { setSt(s); save("etiquettes", s); };
   const cur = moneyLabel(st.currency);
   const add = () => { const p = num(f.price); if (!f.name.trim() || !p) return; persist({ ...st, items: [...st.items, { id: uid(), name: f.name.trim(), price: p, qty: Math.max(1, parseInt(f.qty) || 1) }] }); setF({ name: "", price: "", qty: "1" }); };

@@ -15,13 +15,13 @@ const frDate = (s: string) => { const [y, m, d] = s.split("-"); return `${d}/${m
 const balance = (c: Client) => c.entries.reduce((a, e) => a + (e.type === "credit" ? e.amount : -e.amount), 0);
 
 export default function Ardoise() {
-  const [st, setSt] = useState<Store>({ currency: "XOF", clients: [] });
+  const [st, setSt] = useState<Store>({ currency: "GNF", clients: [] });
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [form, setForm] = useState({ label: "", amount: "", type: "credit" as "credit" | "paiement" });
 
-  useEffect(() => { setSt(load("ardoise", { currency: "XOF", clients: [] })); }, []);
+  useEffect(() => { setSt(load("ardoise", { currency: "GNF", clients: [] })); }, []);
   const persist = (s: Store) => { setSt(s); save("ardoise", s); };
   const cur = moneyLabel(st.currency);
 

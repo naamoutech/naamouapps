@@ -10,7 +10,7 @@ import { moneyLabel, moneyWords, MONEYS } from "@/lib/africa";
 interface Line { id: string; label: string; amount: string }
 interface Data { employer: string; employerInfo: string; employee: string; job: string; period: string; base: string; currency: string; primes: Line[]; retenues: Line[]; mode: string }
 const uid = () => Math.random().toString(36).slice(2, 9);
-const DEF: Data = { employer: "", employerInfo: "", employee: "", job: "", period: "", base: "", currency: "XOF", mode: "Virement", primes: [], retenues: [] };
+const DEF: Data = { employer: "", employerInfo: "", employee: "", job: "", period: "", base: "", currency: "GNF", mode: "Virement", primes: [], retenues: [] };
 
 function Paper({ d }: { d: Data }) {
   const cur = moneyLabel(d.currency);

@@ -6,13 +6,13 @@ import { MONEYS, money } from "@/lib/africa";
 // Valeur approximative de 1 USD (secours hors connexion), remplacée par les taux du jour dès qu'ils sont chargés
 const FALLBACK: Record<string, number> = { USD: 1, EUR: 0.86, CNY: 7.1, GNF: 8650, XOF: 565, XAF: 565, NGN: 1500, GHS: 11, KES: 129, MAD: 9.2, ZAR: 17.5, EGP: 48 };
 interface Rates { values: Record<string, number>; date: string; source: "jour" | "manuel" | "secours" }
-const DEFAULT_TARGETS = ["XOF", "GNF", "NGN", "EUR", "USD", "CNY"];
+const DEFAULT_TARGETS = ["GNF", "XOF", "NGN", "EUR", "USD", "CNY"];
 
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: n >= 100 ? 0 : 2 }).format(n);
 
 export default function Currency() {
   const [amount, setAmount] = useState("100");
-  const [from, setFrom] = useState("EUR");
+  const [from, setFrom] = useState("GNF");
   const [targets, setTargets] = useState<string[]>(DEFAULT_TARGETS);
   const [rates, setRates] = useState<Rates>({ values: FALLBACK, date: "", source: "secours" });
   const [edit, setEdit] = useState(false);
@@ -20,7 +20,7 @@ export default function Currency() {
 
   useEffect(() => {
     setTargets(load("devises-choisies", DEFAULT_TARGETS));
-    setFrom(load("devise-depart", "EUR"));
+    setFrom(load("devise-depart", "GNF"));
     const saved = load<Rates | null>("taux-afrique", null);
     if (saved) setRates(saved);
     if (saved?.source === "manuel") return;

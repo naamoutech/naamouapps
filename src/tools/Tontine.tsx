@@ -18,7 +18,7 @@ const curMonth = () => todayIso().slice(0, 7);
 const monthLabel = (m: string) => `${MOIS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
 const daysIn = (m: string) => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
-const EMPTY: Store = { collector: { name: "", phones: "", zone: "", currency: "XOF", commissionDays: 1, note: "Qui perd sa carte, perd son argent" }, clients: [], cards: [] };
+const EMPTY: Store = { collector: { name: "", phones: "", zone: "", currency: "GNF", commissionDays: 1, note: "Qui perd sa carte, perd son argent" }, clients: [], cards: [] };
 
 function totals(card: Card, client: Client, c: Collector) {
   const paidDays = Object.keys(card.days).length;

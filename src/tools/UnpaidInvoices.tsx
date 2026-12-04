@@ -12,9 +12,9 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 const frDate = (s: string) => { if (!s) return "—"; const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
 
 export default function UnpaidInvoices() {
-  const [st, setSt] = useState<Store>({ currency: "XOF", items: [] });
+  const [st, setSt] = useState<Store>({ currency: "GNF", items: [] });
   const [f, setF] = useState({ client: "", phone: "", number: "", amount: "", due: "" });
-  useEffect(() => { setSt(load("factures-impayees", { currency: "XOF", items: [] })); }, []);
+  useEffect(() => { setSt(load("factures-impayees", { currency: "GNF", items: [] })); }, []);
   const persist = (s: Store) => { setSt(s); save("factures-impayees", s); };
   const cur = moneyLabel(st.currency);
 

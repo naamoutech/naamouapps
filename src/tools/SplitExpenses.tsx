@@ -10,10 +10,10 @@ interface Store { currency: string; people: string[]; exps: Exp[] }
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export default function SplitExpenses() {
-  const [st, setSt] = useState<Store>({ currency: "XOF", people: [], exps: [] });
+  const [st, setSt] = useState<Store>({ currency: "GNF", people: [], exps: [] });
   const [person, setPerson] = useState("");
   const [f, setF] = useState({ label: "", payer: "", amount: "" });
-  useEffect(() => { setSt(load("partage-depenses", { currency: "XOF", people: [], exps: [] })); }, []);
+  useEffect(() => { setSt(load("partage-depenses", { currency: "GNF", people: [], exps: [] })); }, []);
   const persist = (s: Store) => { setSt(s); save("partage-depenses", s); };
   const cur = moneyLabel(st.currency);
 

@@ -38,7 +38,7 @@ const words = (n: number, cur: string) => {
 };
 
 const newDoc = (kind: Kind, number: string): DocData => ({
-  id: uid(), kind, number, date: today(), due: kind === "DEVIS" || kind === "PROFORMA" ? plus(30) : "", currency: load<string>("facture-devise", kind === "DEVIS" ? "GNF" : "XOF"),
+  id: uid(), kind, number, date: today(), due: kind === "DEVIS" || kind === "PROFORMA" ? plus(30) : "", currency: load<string>("facture-devise", kind === "DEVIS" ? "GNF" : "GNF"),
   client: { ...EMPTY_PARTY }, lines: [{ label: "", qty: "1", price: "" }], vat: "0", discount: "0", paid: "", payMode: "Espèces",
   reason: "", note: kind === "DEVIS" || kind === "PROFORMA" ? "Offre valable jusqu'à la date indiquée." : "Merci de votre confiance", status: "brouillon",
 });
@@ -302,7 +302,7 @@ export default function Invoice() {
   const changeKind = (kind: Kind) => {
     const fresh = !history.some((h) => h.id === d.id);
     // Devis : monnaie par défaut GNF (sauf préférence enregistrée)
-    const cur = fresh ? load<string>("facture-devise", kind === "DEVIS" ? "GNF" : "XOF") : d.currency;
+    const cur = fresh ? load<string>("facture-devise", kind === "DEVIS" ? "GNF" : "GNF") : d.currency;
     up({ kind, currency: cur, number: fresh ? nextNumber(kind, s.counters) : d.number, due: kind === "DEVIS" || kind === "PROFORMA" ? d.due || plus(30) : kind === "FACTURE" ? d.due : "" });
   };
 
