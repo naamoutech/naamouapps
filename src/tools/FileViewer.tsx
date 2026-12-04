@@ -19,38 +19,52 @@ const size = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} Mo` : `$
 const TEXT_EXT = ["txt", "md", "json", "xml", "html", "htm", "css", "js", "ts", "log", "ini", "yml", "yaml", "sql", "php", "py", "java", "c", "cpp", "srt", "vcf"];
 
 function PdfPages({ data }: { data: ArrayBuffer }) {
-  const box = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState<string[]>([]);
   const [info, setInfo] = useState("Chargement…");
-  const [zoom, setZoom] = useState(1.3);
+  const [zoom, setZoom] = useState(1);
+  const [cur, setCur] = useState(0);
   useEffect(() => {
     let cancel = false;
     (async () => {
       const pdfjs = await getPdfjs();
       const doc = await pdfjs.getDocument({ data: data.slice(0) }).promise;
-      if (cancel || !box.current) return;
-      box.current.innerHTML = "";
-      setInfo(`${doc.numPages} page(s)`);
+      if (cancel) return;
+      const out: string[] = [];
       for (let i = 1; i <= doc.numPages && !cancel; i++) {
-        const page = await doc.getPage(i), vp = page.getViewport({ scale: zoom * 1.5 });
-        const c = document.createElement("canvas");
-        c.width = vp.width; c.height = vp.height;
-        c.style.width = `${vp.width / 1.5}px`; c.style.maxWidth = "100%";
-        c.className = "mx-auto mb-4 block rounded border border-line bg-white shadow-sm";
-        box.current?.appendChild(c);
+        const page = await doc.getPage(i), vp = page.getViewport({ scale: 2 });
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
         await page.render({ canvasContext: c.getContext("2d")!, viewport: vp }).promise;
+        out.push(c.toDataURL("image/jpeg", 0.85));
       }
+      if (!cancel) { setPages(out); setInfo(`${doc.numPages} page(s)`); setCur(0); }
     })().catch(() => setInfo("Ce PDF n'a pas pu être lu (protégé ou endommagé)."));
     return () => { cancel = true; };
-  }, [data, zoom]);
+  }, [data]);
+  const go = (d: number) => setCur((c) => Math.max(0, Math.min(pages.length - 1, c + d)));
   return (
     <div>
-      <div className="mb-3 flex items-center gap-2 text-sm text-muted">
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted">
         <span>{info}</span>
-        <button className="btn-ghost ml-auto h-8 px-3 py-0" onClick={() => setZoom(Math.max(0.6, zoom - 0.2))}>−</button>
-        <span className="w-12 text-center">{Math.round(zoom * 77)} %</span>
-        <button className="btn-ghost h-8 px-3 py-0" onClick={() => setZoom(Math.min(3, zoom + 0.2))}>+</button>
+        {pages.length > 1 && <span className="flex items-center gap-1">
+          <button className="btn-ghost h-8 px-3 py-0 disabled:opacity-40" disabled={cur === 0} onClick={() => go(-1)} aria-label="Page précédente">←</button>
+          <span className="min-w-[80px] text-center font-semibold text-ink">Page {cur + 1} / {pages.length}</span>
+          <button className="btn-ghost h-8 px-3 py-0 disabled:opacity-40" disabled={cur >= pages.length - 1} onClick={() => go(1)} aria-label="Page suivante">→</button>
+        </span>}
+        <span className="ml-auto flex items-center gap-1">
+          <button className="btn-ghost h-8 px-3 py-0" onClick={() => setZoom(Math.max(0.5, +(zoom - 0.2).toFixed(1)))}>−</button>
+          <span className="w-12 text-center">{Math.round(zoom * 100)} %</span>
+          <button className="btn-ghost h-8 px-3 py-0" onClick={() => setZoom(Math.min(3, +(zoom + 0.2).toFixed(1)))}>+</button>
+        </span>
       </div>
-      <div ref={box} className="max-h-[75vh] overflow-auto rounded-lg bg-stone-100 p-4" />
+      <div className="relative max-h-[75vh] overflow-auto rounded-lg bg-stone-100 p-4 text-center">
+        {pages[cur] && /* eslint-disable-next-line @next/next/no-img-element */ (
+          <img src={pages[cur]} alt={`Page ${cur + 1}`} className="mx-auto block rounded border border-line bg-white shadow-sm" style={{ width: `${zoom * 100}%`, maxWidth: zoom <= 1 ? "100%" : "none" }} />
+        )}
+      </div>
+      {pages.length > 1 && <div className="mt-2 flex justify-center gap-2">
+        <button className="btn-ghost px-4 disabled:opacity-40" disabled={cur === 0} onClick={() => go(-1)}>← Précédent</button>
+        <button className="btn-ghost px-4 disabled:opacity-40" disabled={cur >= pages.length - 1} onClick={() => go(1)}>Suivant →</button>
+      </div>}
     </div>
   );
 }
