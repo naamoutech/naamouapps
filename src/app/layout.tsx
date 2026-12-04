@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { DesktopMenu, MobileMenu } from "@/components/NavMenu";
+import GlobalSearch from "@/components/GlobalSearch";
 import RegisterSW from "@/components/RegisterSW";
 import Analytics from "@/components/Analytics";
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="text-xl font-extrabold italic tracking-tight max-[380px]:text-lg max-[350px]:hidden sm:text-2xl"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
             <DesktopMenu />
-            <div className="ml-auto flex items-center gap-2"><MobileMenu />
+            <div className="ml-auto flex items-center gap-2"><GlobalSearch /><MobileMenu />
             <Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold max-[380px]:px-2 sm:px-4 sm:py-2.5 sm:text-base text-white hover:bg-brand">
               Espace Pro
             </Link></div>
