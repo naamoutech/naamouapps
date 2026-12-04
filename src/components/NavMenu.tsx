@@ -16,6 +16,9 @@ export function DesktopMenu() {
             className={`block whitespace-nowrap rounded-lg px-3.5 py-2.5 hover:bg-brand-soft hover:text-brand ${active ? "bg-brand-soft text-brand" : ""}`}>{c.name}</Link>
         );
       })}
+      <Link href="/bureau/boite-idees/" title="Boîte à idées" className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2.5 hover:bg-brand-soft hover:text-brand">
+        <span className="blink-bulb text-lg">💡</span>Boîte à idées
+      </Link>
     </nav>
   );
 }
@@ -36,6 +39,9 @@ export function MobileMenu() {
                 <span className="text-xl">{c.icon}</span>{c.name}
               </Link>
             ))}
+            <Link href="/bureau/boite-idees/" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-3 text-base font-semibold hover:bg-paper">
+              <span className="blink-bulb text-xl">💡</span>Boîte à idées
+            </Link>
           </div>
         </>
       )}

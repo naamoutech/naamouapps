@@ -85,3 +85,11 @@ body.solitaire .tool-window { margin-top: 0; min-height: calc(100vh - 96px); bor
 .doc-fmt[data-align="justify"] p { text-align: justify !important; }
 .doc-fmt[data-align="center"] p { text-align: center !important; }
 .doc-fmt[data-align="right"] p { text-align: right !important; }
+
+/* Ampoule Boîte à idées : clignote avec un halo jaune */
+@keyframes blinkBulb {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 0 rgba(245, 179, 1, 0)); }
+  50% { opacity: 0.35; filter: drop-shadow(0 0 6px rgba(245, 179, 1, 0.95)); }
+}
+.blink-bulb { animation: blinkBulb 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .blink-bulb { animation: none; } }
