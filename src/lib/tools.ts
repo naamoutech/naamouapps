@@ -397,6 +397,36 @@ export const tools: Tool[] = [
     description: "Ajoutez un filigrane (texte ou logo) sur vos photos pour les protéger : transparence, taille, position ou mosaïque qui couvre toute l'image. Export en PNG, tout dans votre appareil.",
     keywords: ["filigrane", "watermark", "protéger", "photo", "logo", "marque", "copyright", "mosaïque"], icon: "🔏",
   },
+  {
+    slug: "billetterie", category: "evenementiel", name: "Billetterie et tickets QR",
+    short: "Billets numériques avec QR et contrôle des entrées.",
+    description: "Générez des billets numériques avec QR code unique pour votre événement, imprimez-les, puis contrôlez les entrées en scannant : un billet déjà utilisé est refusé. Hors-ligne, sur votre appareil.",
+    keywords: ["billet", "ticket", "billetterie", "qr", "entrée", "contrôle", "scanner", "événement", "concert", "soirée"], icon: "🎫",
+  },
+  {
+    slug: "badges-nominatifs", category: "evenementiel", name: "Badges nominatifs",
+    short: "Badges nom, fonction, organisation et QR à imprimer.",
+    description: "Créez et imprimez des badges avec nom, fonction, organisation et QR code de contact pour vos conférences, formations et rencontres professionnelles. Planche A4 prête à découper.",
+    keywords: ["badge", "nominatif", "conférence", "formation", "participant", "qr", "nom", "fonction", "événement"], icon: "📛",
+  },
+  {
+    slug: "tirage-sort", category: "evenementiel", name: "Tirage au sort et roue",
+    short: "Tombola, roue de cadeaux, tirage au sort.",
+    description: "Organisez tombolas, jeux et tirages au sort : saisissez les participants, faites tourner la roue ou tirez un ou plusieurs gagnants au hasard. Parfait pour animer vos événements.",
+    keywords: ["tirage", "sort", "roue", "tombola", "cadeau", "jeu", "hasard", "gagnant", "loterie", "animation"], icon: "🎡",
+  },
+  {
+    slug: "annonce-deces", category: "evenementiel", name: "Annonce de décès",
+    short: "Avis de décès et programme funéraire, partage WhatsApp.",
+    description: "Créez avec sobriété un avis de décès, un avis de prière et un programme d'inhumation, avec message de condoléances et partage WhatsApp. Impression et export PDF.",
+    keywords: ["décès", "avis", "funéraille", "inhumation", "condoléances", "prière", "deuil", "annonce", "programme"], icon: "🕊️",
+  },
+  {
+    slug: "discours-ceremonie", category: "evenementiel", name: "Discours de cérémonie",
+    short: "Discours de mariage, remerciements, annonces du MC.",
+    description: "Préparez rapidement un discours de mariage, des remerciements, une introduction de maître de cérémonie, une annonce officielle ou un mot de baptême, à copier ou partager.",
+    keywords: ["discours", "cérémonie", "mariage", "remerciement", "maître de cérémonie", "mc", "annonce", "baptême", "allocution"], icon: "🎤",
+  },
 ];
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);
