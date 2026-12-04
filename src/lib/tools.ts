@@ -385,6 +385,18 @@ export const tools: Tool[] = [
     description: "Proposez un nouvel outil ou envoyez une remarque pour améliorer NaamouApps. Votre message part par e-mail, sans être enregistré sur le site.",
     keywords: ["idée", "suggestion", "proposition", "remarque", "avis", "feedback", "contact", "amélioration"], icon: "💡",
   },
+  {
+    slug: "planning-publication", category: "image", name: "Planning de publication",
+    short: "Quoi poster chaque jour de la semaine, par réseau.",
+    description: "Planifiez vos publications de la semaine : jour, heure, réseau (WhatsApp, Facebook, Instagram, TikTok) et contenu à publier, avec suivi « fait ». Planning imprimable en PDF.",
+    keywords: ["planning", "publication", "calendrier", "réseaux", "community", "post", "semaine", "contenu", "programmer"], icon: "📅",
+  },
+  {
+    slug: "filigrane", category: "image", name: "Filigrane sur photo",
+    short: "Protégez vos photos avec un texte ou logo en filigrane.",
+    description: "Ajoutez un filigrane (texte ou logo) sur vos photos pour les protéger : transparence, taille, position ou mosaïque qui couvre toute l'image. Export en PNG, tout dans votre appareil.",
+    keywords: ["filigrane", "watermark", "protéger", "photo", "logo", "marque", "copyright", "mosaïque"], icon: "🔏",
+  },
 ];
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);

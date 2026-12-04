@@ -51,6 +51,8 @@ const modules: Record<string, React.ComponentType> = {
   "gestion-reunion": dynamic(() => import("@/tools/MeetingManager"), { ssr: false, loading: Loading }),
   "inspection-hse": dynamic(() => import("@/tools/HseInspection"), { ssr: false, loading: Loading }),
   "boite-idees": dynamic(() => import("@/tools/Suggestions"), { ssr: false, loading: Loading }),
+  "planning-publication": dynamic(() => import("@/tools/PublishPlanner"), { ssr: false, loading: Loading }),
+  "filigrane": dynamic(() => import("@/tools/Watermark"), { ssr: false, loading: Loading }),
   "texte-en-image": dynamic(() => import("@/tools/TextToImage"), { ssr: false, loading: Loading }),
 };
 
