@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PlanPreview from "@/components/PlanPreview";
 
 export const metadata = { title: "Espace Pro — gestion modulaire pour PME", description: "Factures, stock, comptabilité SYSCOHADA, paie : activez seulement les modules dont votre entreprise a besoin." };
 
@@ -44,6 +45,7 @@ export default function ProPage() {
       <p className="mt-10 text-center text-muted">
         En attendant, utilisez nos <Link href="/" className="font-medium text-brand underline">outils gratuits</Link>.
       </p>
+      <PlanPreview />
     </>
   );
 }

@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS activations (
 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'gratuit';   -- gratuit | pro | entreprise
 ALTER TABLE users ADD COLUMN IF NOT EXISTS devices JSONB NOT NULL DEFAULT '[]'::jsonb; -- appareils enregistrés (max selon l'offre)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS org_id BIGINT;                           -- entreprise de rattachement
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT false;  -- administrateur de la plateforme
 ALTER TABLE activation_codes ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'pro'; -- offre que le code active
 
 CREATE TABLE IF NOT EXISTS orgs (

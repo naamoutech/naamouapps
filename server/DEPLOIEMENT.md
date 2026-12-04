@@ -30,7 +30,11 @@ ADMIN_KEY=une_cle_admin_secrete_connue_de_toi_seul
 PORT=8080
 TRIAL_DAYS=10
 CORS_ORIGIN=https://naamouapps.com
+# Administrateur créé automatiquement par init-db (identifiants connus de toi seul) :
+ADMIN_LOGIN=contact@naamougroup.com
+ADMIN_PASSWORD=TON_MOT_DE_PASSE_ADMIN
 ```
+> `init-db` crée (ou met à jour) le compte **administrateur** avec `ADMIN_LOGIN` / `ADMIN_PASSWORD` : offre Entreprise, `is_admin = true`. Garde ce fichier `.env` privé (il est ignoré par git).
 
 ## 5. Créer les tables puis démarrer
 ```bash

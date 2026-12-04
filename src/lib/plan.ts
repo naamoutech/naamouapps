@@ -3,7 +3,7 @@
 // Pro et Entreprise débloquent toutes les options (modèles, en-tête, pied, logo…).
 // La seule différence Pro / Entreprise est le nombre d'utilisateurs (géré côté serveur).
 import { useEffect, useState } from "react";
-import { load } from "./storage";
+import { load, save } from "./storage";
 
 export type Plan = "gratuit" | "pro" | "entreprise";
 
@@ -29,6 +29,15 @@ export function getPlan(): Plan {
 
 // Débloqué pour Pro et Entreprise (toutes les options payantes).
 export const isPremium = (p: Plan = getPlan()) => p === "pro" || p === "entreprise";
+
+// Aperçu local (test) : force l'offre sur CET appareil, en attendant le serveur Espace Pro.
+// Ne remplace pas la vraie activation par code (serveur) : c'est uniquement pour vérifier l'affichage.
+export function setPlanLocal(plan: Plan) {
+  const a = getAuth();
+  const until = plan === "gratuit" ? undefined : new Date(Date.now() + 365 * 864e5).toISOString();
+  save("auth", { ...a, plan, until, name: a.name || "Aperçu" });
+  notifyPlanChange();
+}
 
 // À appeler après connexion / activation / déconnexion pour rafraîchir l'écran.
 export function notifyPlanChange() {

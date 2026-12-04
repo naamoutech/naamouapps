@@ -31,7 +31,7 @@ function status(u) {
   const plan = pro ? (u.plan && u.plan !== "gratuit" ? u.plan : "pro") : "gratuit";
   const devices = Array.isArray(u.devices) ? u.devices : [];
   return {
-    name: u.name || "", login: u.login,
+    name: u.name || "", login: u.login, isAdmin: !!u.is_admin,
     plan, isPro: !!pro, proUntil: u.pro_until,
     inTrial: trial, trialEndsAt: u.trial_ends_at,
     trialDaysLeft: trial ? Math.ceil((new Date(u.trial_ends_at).getTime() - now) / DAY) : 0,
