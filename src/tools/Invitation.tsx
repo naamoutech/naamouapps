@@ -4,7 +4,7 @@ import { useState } from "react";
 // Carte d'invitation (Événementiel) : page d'invitation à partager, avec RSVP,
 // photos, programme, dress code et suivi des réponses. Le site autonome est servi
 // à l'adresse /evenementiel/ ; cet outil l'intègre et permet de l'ouvrir et de le partager.
-const PATH = "/invitation/";
+const PATH = "/invitation/index.html";
 
 export default function Invitation() {
   const [copied, setCopied] = useState(false);
@@ -30,7 +30,7 @@ export default function Invitation() {
       </div>
 
       <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-        Important : les réglages, photos et confirmations sont gardés dans le navigateur de chaque appareil. Les réponses des invités restent sur leur téléphone et ne reviennent pas automatiquement vers vous. Pour centraliser les réponses de tous les invités, un compte en ligne (Espace Pro) sera nécessaire.
+        Comment ça marche : réglez vos infos et votre numéro WhatsApp dans <b>Administration</b>, puis envoyez le <b>lien</b> généré à vos invités (il contient votre événement). Chaque confirmation vous arrive par WhatsApp. Les photos ajoutées restent sur l&apos;appareil de l&apos;organisateur.
       </p>
     </div>
   );
