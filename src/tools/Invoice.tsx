@@ -21,7 +21,7 @@ interface DocData {
   client: Party; lines: Line[]; vat: string; discount: string; paid: string; payMode: string;
   reason: string; note: string; status: "brouillon" | "envoyé" | "payé";
 }
-interface Settings { seller: Party; logo: string; stamp: string; color: string; counters: Record<string, number>; template?: "epure" | "classique"; payTo?: string; account?: string; terms?: string }
+interface Settings { seller: Party; logo: string; stamp: string; color: string; counters: Record<string, number>; template?: "epure" | "classique"; payTo?: string; account?: string; terms?: string; headerText?: string; footerText?: string }
 
 const CURR: Record<string, string> = Object.fromEntries(MONEYS.map((m) => [m.code, m.words]));
 const COLORS = ["#0a4aa3", "#1e3a8a", "#111827", "#7c2d12", "#6d28d9", "#be123c"];
@@ -54,6 +54,7 @@ function Paper({ d, s }: { d: DocData; s: Settings }) {
 
   return (
     <div style={{ padding: "16mm 16mm 14mm", fontFamily: "Arial, Helvetica, sans-serif", fontSize: "10pt", color: "#1c1917", lineHeight: 1.45, minHeight: "297mm", display: "flex", flexDirection: "column" }}>
+      {s.headerText && <div style={{ textAlign: "center", fontSize: "8.5pt", color: "#78716c", borderBottom: "1px solid #e7e5e4", paddingBottom: "2.5mm", marginBottom: "4mm", whiteSpace: "pre-wrap" }}>{s.headerText}</div>}
       <div style={{ display: "flex", justifyContent: "space-between", gap: "8mm", alignItems: "flex-start" }}>
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -137,6 +138,7 @@ function Paper({ d, s }: { d: DocData; s: Settings }) {
       </div>
 
       <div style={{ marginTop: "auto", paddingTop: "8mm", borderTop: "1px solid #e7e5e4", fontSize: "8pt", color: "#a8a29e", textAlign: "center" }}>
+        {s.footerText ? <div style={{ whiteSpace: "pre-wrap", marginBottom: "1.5mm" }}>{s.footerText}</div> : null}
         {seller.name}{seller.phone ? ` · ${seller.phone}` : ""}{seller.email ? ` · ${seller.email}` : ""}
       </div>
     </div>
@@ -156,6 +158,7 @@ function PaperEpure({ d, s }: { d: DocData; s: Settings }) {
   const title = d.kind === "BON DE LIVRAISON" ? "BON DE LIVRAISON" : d.kind;
   return (
     <div style={{ background: "#f5f3ee", padding: "16mm 16mm 12mm", fontFamily: "'Helvetica Neue', Arial, sans-serif", color: ink, minHeight: "297mm", display: "flex", flexDirection: "column", fontSize: "10pt", lineHeight: 1.5 }}>
+      {s.headerText && <div style={{ textAlign: "center", fontSize: "8.5pt", letterSpacing: "0.02em", borderBottom: `1px solid ${ink}`, paddingBottom: "2.5mm", marginBottom: "5mm", whiteSpace: "pre-wrap" }}>{s.headerText}</div>}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
           <div style={{ fontSize: title.length > 10 ? "36pt" : "50pt", fontWeight: 300, letterSpacing: "-0.01em", lineHeight: 1 }}>{title}</div>
@@ -247,6 +250,7 @@ function PaperEpure({ d, s }: { d: DocData; s: Settings }) {
         {s.stamp && <img src={s.stamp} alt="" style={{ maxHeight: "24mm", display: "block", margin: "4mm 0 0 auto" }} />}
         <div style={{ borderTop: `1px solid ${ink}`, margin: "4mm 0 3mm" }} />
         <div style={{ textAlign: "center", fontSize: "10pt", letterSpacing: "0.04em" }}>{(d.note || "Merci de votre confiance").toUpperCase()}</div>
+        {s.footerText && <div style={{ textAlign: "center", fontSize: "8pt", color: "#555", marginTop: "3mm", whiteSpace: "pre-wrap" }}>{s.footerText}</div>}
       </div>
     </div>
   );
@@ -426,6 +430,8 @@ export default function Invoice() {
             <label className="block"><span className="label">Paiement à l&apos;ordre de (facultatif)</span><input className="field" value={s.payTo || ""} onChange={(e) => upS({ payTo: e.target.value })} placeholder={s.seller.name || "Nom de l'entreprise"} /></label>
             <label className="block"><span className="label">Coordonnées de paiement (compte, Mobile Money…)</span><input className="field" value={s.account || ""} onChange={(e) => upS({ account: e.target.value })} placeholder="N° de compte 0123 4567 8901 / Orange Money 620 00 00 00" /></label>
             <label className="block"><span className="label">Conditions de paiement par défaut</span><input className="field" value={s.terms || ""} onChange={(e) => upS({ terms: e.target.value })} placeholder="Paiement sous 30 jours" /></label>
+            <label className="block"><span className="label">En-tête personnalisé (haut de page, facultatif)</span><textarea className="field h-16" value={s.headerText || ""} onChange={(e) => upS({ headerText: e.target.value })} placeholder="Ex. RCCM GC-KAL-2026-B-00000 · NIF 000000 · Kaloum, Conakry" /></label>
+            <label className="block"><span className="label">Pied de page personnalisé (bas de page, facultatif)</span><textarea className="field h-16" value={s.footerText || ""} onChange={(e) => upS({ footerText: e.target.value })} placeholder="Ex. Merci pour votre confiance · Garantie 7 jours · www.votresite.com" /></label>
             <div><p className="label">Couleur des documents (modèle Classique)</p><div className="flex gap-2">{COLORS.map((c) => <button key={c} onClick={() => upS({ color: c })} className={`h-8 w-8 rounded-full ${s.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} aria-label={`Couleur ${c}`} />)}</div></div>
             <p className="text-xs text-muted">Pas encore de logo ? Créez-le gratuitement avec notre <a href="/image/createur-logo/" className="font-medium text-brand underline">créateur de logo</a>.</p>
           </div>

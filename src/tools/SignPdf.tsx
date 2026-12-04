@@ -184,18 +184,30 @@ export default function SignPdf() {
             <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900">Signature visuelle, pratique pour la vie courante. Ce n&apos;est pas une signature électronique certifiée au sens légal.</p>
           </div>
 
-          {/* Aperçu des pages */}
-          <div className="space-y-6">
-            {pages.map((pg, i) => (
-              <div key={i} className="relative mx-auto w-full max-w-3xl select-none rounded-lg border border-line shadow-sm" onPointerDown={() => setPage1Ref(i)}>
+          {/* Aperçu : une page à la fois, avec les flèches ← → */}
+          <div>
+            {pages.length > 1 && (
+              <div className="sticky top-20 z-10 mb-3 flex items-center justify-center gap-3 rounded-xl border border-line bg-white/95 px-3 py-2 shadow-sm backdrop-blur">
+                <button className="btn-ghost px-3 py-1.5 disabled:opacity-40" disabled={page1Ref === 0} onClick={() => setPage1Ref(Math.max(0, page1Ref - 1))} aria-label="Page précédente">←</button>
+                <span className="text-sm font-semibold">Page {page1Ref + 1} / {pages.length}</span>
+                <button className="btn-ghost px-3 py-1.5 disabled:opacity-40" disabled={page1Ref >= pages.length - 1} onClick={() => setPage1Ref(Math.min(pages.length - 1, page1Ref + 1))} aria-label="Page suivante">→</button>
+              </div>
+            )}
+            {(() => { const i = page1Ref, pg = pages[i]; return (
+              <div className="relative mx-auto w-full max-w-3xl select-none rounded-lg border border-line shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={pg.url} alt={`Page ${i + 1}`} className="pointer-events-none block w-full rounded-lg" draggable={false} />
+                {/* Flèches posées sur la page */}
+                {pages.length > 1 && <>
+                  <button onClick={() => setPage1Ref(Math.max(0, i - 1))} disabled={i === 0} className="absolute left-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-lg text-white disabled:opacity-0" aria-label="Page précédente">←</button>
+                  <button onClick={() => setPage1Ref(Math.min(pages.length - 1, i + 1))} disabled={i >= pages.length - 1} className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-lg text-white disabled:opacity-0" aria-label="Page suivante">→</button>
+                </>}
                 <span className="absolute left-2 top-2 rounded bg-black/50 px-2 py-0.5 text-xs text-white">Page {i + 1}</span>
                 {els.filter((e) => e.page === i).map((el) => (
                   <Draggable key={el.id} el={el} selected={sel === el.id} onSelect={() => setSel(el.id)} onChange={(p) => upEl(el.id, p)} onDelete={() => delEl(el.id)} />
                 ))}
               </div>
-            ))}
+            ); })()}
           </div>
         </div>
       )}
