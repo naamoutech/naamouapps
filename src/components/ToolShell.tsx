@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { Component, useEffect, useState } from "react";
 import { load, pushRecent, toggleFavorite } from "@/lib/storage";
 import { track } from "@/lib/track";
+import BannerAd from "./BannerAd";
 import Solitaire from "./Solitaire";
 
 const Loading = () => <p className="py-10 text-center text-muted">Chargement de l'outil…</p>;
@@ -98,6 +99,7 @@ export default function ToolShell({ id, name, icon, description }: { id: string;
         </button>
         </div>
       </div>
+      <BannerAd />
       <div className="tool-window card mt-5 p-4 sm:mt-6 sm:p-5 md:p-8">
         <Guard>{Tool ? <Tool /> : <p>Outil introuvable.</p>}</Guard>
       </div>
