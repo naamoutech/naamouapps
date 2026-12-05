@@ -6,6 +6,12 @@ import pg from "pg";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { randomUUID } from "crypto";
+import { execFile } from "child_process";
+import { promisify } from "util";
+import { writeFile, readFile, mkdtemp, rm } from "fs/promises";
+import os from "os";
+import path from "path";
+const pexec = promisify(execFile);
 
 const { DATABASE_URL, JWT_SECRET, ADMIN_KEY, PORT = 8080, TRIAL_DAYS = 10, CORS_ORIGIN = "*", SITE_URL = "https://naamouapps.com" } = process.env;
 const randToken = () => randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, "");
@@ -141,6 +147,30 @@ app.post("/auth/reset", async (req, reply) => {
   const hash = await bcrypt.hash(password, 10);
   await pool.query("UPDATE users SET pass_hash=$1, reset_code=NULL, reset_expires=NULL WHERE id=$2", [hash, u.id]);
   return { ok: true };
+});
+
+// Conversion fidèle PDF → Word (.docx) : conserve texte éditable, tableaux, images et positions (pdf2docx)
+app.post("/convert/pdf-to-word", { bodyLimit: 30 * 1024 * 1024 }, async (req, reply) => {
+  const b64 = String(req.body?.pdf || "");
+  if (!b64) return reply.code(400).send({ error: "Aucun PDF reçu." });
+  let buf;
+  try { buf = Buffer.from(b64, "base64"); } catch { return reply.code(400).send({ error: "PDF illisible." }); }
+  if (!buf.length || buf.slice(0, 5).toString("latin1") !== "%PDF-") return reply.code(400).send({ error: "Fichier PDF invalide." });
+  if (buf.length > 25 * 1024 * 1024) return reply.code(413).send({ error: "PDF trop volumineux (max 25 Mo)." });
+  const dir = await mkdtemp(path.join(os.tmpdir(), "p2w-"));
+  const inp = path.join(dir, "in.pdf"), outp = path.join(dir, "out.docx");
+  try {
+    await writeFile(inp, buf);
+    await pexec("python3", ["-c", "import sys\nfrom pdf2docx import Converter\nc=Converter(sys.argv[1])\nc.convert(sys.argv[2])\nc.close()", inp, outp], { timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
+    const out = await readFile(outp);
+    return { name: "document.docx", docx: out.toString("base64") };
+  } catch (e) {
+    req.log.error("pdf2word: " + (e && e.message));
+    const miss = e && /ENOENT|No module named|pdf2docx/i.test(String(e.message || e.stderr || ""));
+    return reply.code(500).send({ error: miss ? "Le convertisseur n'est pas installé sur le serveur." : "Conversion impossible (PDF protégé ou trop complexe)." });
+  } finally {
+    rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
 });
 
 // État du compte (appelé au chargement du site)
