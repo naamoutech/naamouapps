@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "@/lib/api";
 import { tools } from "@/lib/tools";
 
@@ -43,10 +43,16 @@ export default function Dashboard() {
   const [np, setNp] = useState({ text: "", link: "", price: "", old_price: "", cta: "" });
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
+  const baseRef = useRef(base); const keyRef = useRef(key);
+  useEffect(() => { baseRef.current = base; }, [base]);
+  useEffect(() => { keyRef.current = key; }, [key]);
 
-  useEffect(() => { try { const c = JSON.parse(localStorage.getItem("naamouapps:admincfg") || "{}"); if (c.base) setBase(c.base); if (c.key) setKey(c.key); } catch { /* */ } }, []);
+  // Restaure la session admin et se reconnecte automatiquement au rechargement
+  useEffect(() => { try { const c = JSON.parse(localStorage.getItem("naamouapps:admincfg") || "{}"); if (c.base) setBase(c.base); if (c.key) setKey(c.key); if (c.base && c.key) load(c.base, c.key); } catch { /* */ } }, []);
 
-  const load = async () => {
+  const logoutAdmin = () => { try { localStorage.removeItem("naamouapps:admincfg"); } catch { /* */ } setKey(""); setData(null); setState("idle"); setErr(""); };
+  const load = async (b0?: string, k0?: string) => {
+    const base = b0 ?? baseRef.current, key = k0 ?? keyRef.current;
     if (!base || !key) { setState("error"); setErr("Renseignez l'adresse de l'API et la clé admin."); return; }
     setState("loading"); setErr("");
     try {
@@ -153,8 +159,9 @@ export default function Dashboard() {
           <input className="field" value={base} onChange={(e) => setBase(e.target.value)} placeholder="https://api.naamouapps.com" />
           <input className="field" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Clé admin (ADMIN_KEY)" />
           <select className="field" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[7, 30, 90].map((d) => <option key={d} value={d}>{d} jours</option>)}</select>
-          <button className="btn" onClick={load}>Afficher</button>
+          <button className="btn" onClick={() => load()}>{state === "loading" ? "…" : "Se connecter"}</button>
         </div>
+        {data && <p className="mt-2 text-xs text-muted">Session admin active — vous restez connecté après un rechargement. <button onClick={logoutAdmin} className="font-semibold text-red-600 underline">Se déconnecter</button></p>}
         {state === "error" && <p className="mt-2 text-sm text-red-600">{err}</p>}
         {!API_BASE && <p className="mt-2 text-xs text-muted">Astuce : la mesure commence à collecter une fois l&apos;Espace Pro installé sur ton VPS et l&apos;adresse de l&apos;API renseignée au déploiement. En attendant, les visiteurs sont visibles dans ton hPanel Hostinger.</p>}
       </div>
