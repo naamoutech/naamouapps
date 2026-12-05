@@ -121,6 +121,13 @@ app.post("/pro/redeem", { preHandler: auth }, async (req, reply) => {
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 
+// Résiliation par l'utilisateur : retour à l'offre gratuite, à tout moment
+app.post("/pro/cancel", { preHandler: auth }, async (req) => {
+  await pool.query("UPDATE users SET plan='gratuit', pro_until=NULL WHERE id=$1", [req.user.id]);
+  const { rows } = await pool.query("SELECT * FROM users WHERE id=$1", [req.user.id]);
+  return { ok: true, status: status(rows[0]) };
+});
+
 // Enregistrer l'appareil courant ; refuse au-delà de la limite de l'offre
 app.post("/device/register", { preHandler: auth }, async (req, reply) => {
   const id = String(req.body?.deviceId || "").slice(0, 80);

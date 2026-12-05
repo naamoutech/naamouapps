@@ -36,6 +36,7 @@ export default function EspacePro() {
   });
   const doRedeem = () => wrap(() => acc.redeem(code.trim()), "Offre activée. Merci !").then(() => setCode(""));
   const doLogout = () => { acc.logout(); setStatus(null); setOk(""); setErr(""); };
+  const doCancel = () => { if (typeof window !== "undefined" && !window.confirm("Résilier votre abonnement maintenant ? Vous repassez à l'offre gratuite et perdez le temps Pro restant. Vous pourrez réactiver à tout moment avec un code.")) return; wrap(() => acc.cancelPlan(), "Abonnement résilié. Vous êtes repassé à l'offre gratuite."); };
 
   if (!API_BASE) return (
     <div className="rounded-2xl border border-line bg-paper p-5 text-sm text-ink/80">
@@ -104,6 +105,10 @@ export default function EspacePro() {
               <summary className="cursor-pointer text-muted hover:text-ink">Prolonger / renouveler avec un code</summary>
               <div className="mt-2 flex gap-2"><input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code (ex. ABCDE-12345)" /><button className="btn" disabled={busy || !code.trim()} onClick={doRedeem}>Prolonger</button></div>
             </details>
+
+            <div className="mt-4 border-t border-line pt-3 text-right">
+              <button onClick={doCancel} disabled={busy} className="text-sm font-medium text-red-600 underline hover:text-red-700" title="Repasser à l'offre gratuite">Résilier mon abonnement</button>
+            </div>
           </>
         ) : (
           <div className="mt-5 rounded-xl bg-brand-soft p-4">

@@ -42,6 +42,7 @@ export async function signup(login: string, password: string, name: string) { co
 export async function login(login: string, password: string) { const d = await api("/auth/login", { method: "POST", body: { login, password } }); setAuth(d.token, d.status); await registerDevice().catch(() => {}); return d.status as Status; }
 export async function refreshMe() { if (!getToken() || !API_BASE) return null; try { const d = await api("/me", { auth: true }); setAuth(getToken(), d.status); return d.status as Status; } catch (e) { if (String(e).toLowerCase().includes("connect")) logout(); return null; } }
 export async function redeem(code: string) { const d = await api("/pro/redeem", { method: "POST", auth: true, body: { code } }); setAuth(getToken(), d.status); return d.status as Status; }
+export async function cancelPlan() { const d = await api("/pro/cancel", { method: "POST", auth: true }); setAuth(getToken(), d.status); return d.status as Status; }
 export async function registerDevice() { const d = await api("/device/register", { method: "POST", auth: true, body: { deviceId: deviceId(), label: deviceLabel() } }); setAuth(getToken(), d.status); return d.status as Status; }
 export async function removeDevice(id: string) { const d = await api("/device/remove", { method: "POST", auth: true, body: { deviceId: id } }); setAuth(getToken(), d.status); return d.status as Status; }
 export const thisDeviceId = () => deviceId();
