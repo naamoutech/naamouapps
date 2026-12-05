@@ -52,11 +52,24 @@ export default function EspacePro() {
           <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">Appareils</p><p className="font-semibold">{status.deviceCount} / {status.maxDevices}</p></div>
         </div>
 
-        <div className="mt-5 rounded-xl bg-brand-soft p-4">
-          <p className="font-semibold text-brand-dark">Activer un abonnement</p>
-          <p className="mt-1 text-sm text-ink/80">Payez par Mobile Money, envoyez la preuve à <a className="font-medium text-brand underline" href="mailto:contact@naamougroup.com">contact@naamougroup.com</a>, puis saisissez le code reçu.</p>
-          <div className="mt-2 flex gap-2"><input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code d'activation (ex. ABCDE-12345)" /><button className="btn" disabled={busy || !code.trim()} onClick={doRedeem}>Activer</button></div>
-        </div>
+        {status.isPro ? (
+          <>
+            <div className="mt-5 rounded-xl border border-green-200 bg-green-50 p-4">
+              <p className="font-semibold text-green-800">✓ Abonnement {status.plan === "entreprise" ? "Entreprise" : "Pro"} actif</p>
+              <p className="mt-1 text-sm text-green-800/90">Toutes les fonctions sont débloquées, sans publicité{until ? `, jusqu'au ${new Date(until).toLocaleDateString("fr-FR")}` : ""}.</p>
+            </div>
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer text-muted hover:text-ink">Prolonger / renouveler avec un code</summary>
+              <div className="mt-2 flex gap-2"><input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code (ex. ABCDE-12345)" /><button className="btn" disabled={busy || !code.trim()} onClick={doRedeem}>Prolonger</button></div>
+            </details>
+          </>
+        ) : (
+          <div className="mt-5 rounded-xl bg-brand-soft p-4">
+            <p className="font-semibold text-brand-dark">{status.inTrial ? "Essai gratuit en cours — passez à Pro" : "Activer un abonnement"}</p>
+            <p className="mt-1 text-sm text-ink/80">{status.inTrial ? `Il vous reste ${status.trialDaysLeft} j d'essai. ` : ""}Payez par Mobile Money, envoyez la preuve à <a className="font-medium text-brand underline" href="mailto:contact@naamougroup.com">contact@naamougroup.com</a>, puis saisissez le code reçu.</p>
+            <div className="mt-2 flex gap-2"><input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code d'activation (ex. ABCDE-12345)" /><button className="btn" disabled={busy || !code.trim()} onClick={doRedeem}>Activer</button></div>
+          </div>
+        )}
 
         {(status.devices?.length || 0) > 0 && (
           <div className="mt-5"><p className="text-sm font-semibold">Vos appareils</p>
