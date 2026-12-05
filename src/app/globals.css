@@ -94,6 +94,13 @@ body.solitaire .tool-window { margin-top: 0; min-height: calc(100vh - 96px); bor
 .blink-bulb { animation: blinkBulb 1.1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .blink-bulb { animation: none; } }
 
+/* Barre promo : texte défilant (marquee) */
+.promo-marquee { overflow: hidden; white-space: nowrap; }
+.promo-track { display: inline-block; white-space: nowrap; padding-left: 100%; animation: promoScroll 18s linear infinite; }
+.promo-marquee:hover .promo-track { animation-play-state: paused; }
+@keyframes promoScroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .promo-track { animation: none; padding-left: 0; white-space: normal; } }
+
 /* Bulles du héros : chacune s'illumine à tour de rôle, en boucle */
 @media (prefers-reduced-motion: no-preference) {
   .hero-bubble { animation: heroBubble 6.6s ease-in-out infinite; transform-origin: center; will-change: transform, filter; }

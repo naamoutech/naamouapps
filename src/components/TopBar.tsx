@@ -28,19 +28,19 @@ export default function TopBar() {
 
   return (
     <div className="bg-ink text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-sm">
-        <span className="font-semibold text-accent">{p.text}</span>
-        {hasPrice && (
-          <span className="inline-flex items-center gap-2">
-            {p.price && <span className="font-bold">{p.price}</span>}
-            {p.old_price && <span className="text-white/60 line-through">{p.old_price}</span>}
-          </span>
-        )}
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 text-sm">
+        <div className="promo-marquee min-w-0 flex-1">
+          <div className="promo-track">
+            <span className="font-semibold text-accent">{p.text}</span>
+            {p.price && <span className="ml-3 font-bold">{p.price}</span>}
+            {p.old_price && <span className="ml-2 text-white/60 line-through">{p.old_price}</span>}
+          </div>
+        </div>
         {p.link ? (
-          <a href={p.link} target="_blank" rel="noopener sponsored" className="inline-flex items-center gap-1 rounded-md bg-accent px-3 py-1 text-xs font-bold text-white hover:brightness-110">
+          <a href={p.link} target="_blank" rel="noopener sponsored" className="shrink-0 inline-flex items-center gap-1 rounded-md bg-accent px-3 py-1 text-xs font-bold text-white hover:brightness-110">
             {p.cta || "Acheter"} <span aria-hidden>→</span>
           </a>
-        ) : hasPrice ? null : <span aria-hidden>→</span>}
+        ) : null}
       </div>
     </div>
   );
