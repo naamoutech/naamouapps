@@ -234,6 +234,18 @@ app.post("/admin/users/:id/validate", { preHandler: admin }, async (req) => {
   await pool.query("UPDATE users SET validated=true, validate_token=NULL WHERE id=$1", [req.params.id]);
   return { ok: true };
 });
+// Rejeter / supprimer un inscrit (jamais un administrateur)
+app.delete("/admin/users/:id", { preHandler: admin }, async (req, reply) => {
+  const { rows } = await pool.query("SELECT is_admin FROM users WHERE id=$1", [req.params.id]);
+  if (!rows[0]) return { ok: true };
+  if (rows[0].is_admin) return reply.code(400).send({ error: "Impossible de rejeter un administrateur." });
+  const id = req.params.id;
+  // Détacher les références pour éviter les erreurs de clé étrangère
+  await pool.query("UPDATE activation_codes SET used_by=NULL WHERE used_by=$1", [id]);
+  await pool.query("DELETE FROM activations WHERE user_id=$1", [id]);
+  await pool.query("DELETE FROM users WHERE id=$1", [id]);
+  return { ok: true };
+});
 app.post("/admin/users/:id/plan", { preHandler: admin }, async (req) => {
   const plan = ["pro", "entreprise", "gratuit"].includes(String(req.body?.plan)) ? req.body.plan : "pro";
   const months = Math.max(0, Math.min(60, Number(req.body?.months) || 1));

@@ -84,6 +84,13 @@ export default function Dashboard() {
     await fetch(b2 + `/admin/users/${id}/plan`, { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ plan, months }) });
     reloadUsers();
   };
+  const rejectUser = async (id: number, label: string) => {
+    if (typeof window !== "undefined" && !window.confirm(`Rejeter (supprimer) le compte « ${label} » ? Cette action est définitive.`)) return;
+    const b2 = base.replace(/\/$/, "");
+    const r = await fetch(b2 + `/admin/users/${id}`, { method: "DELETE", headers: { "x-admin-key": key } });
+    if (!r.ok) { setErr("Impossible de rejeter ce compte (administrateur ?)."); setState("error"); return; }
+    reloadUsers();
+  };
 
   const genCodes = async () => {
     if (!base || !key) return;
@@ -278,6 +285,7 @@ export default function Dashboard() {
                         <button onClick={() => activateUser(u.id, "pro", am)} className="rounded bg-brand px-2 py-1 text-xs font-semibold text-white hover:brightness-110">Activer Pro</button>
                         <button onClick={() => activateUser(u.id, "entreprise", am)} className="rounded bg-ink px-2 py-1 text-xs font-semibold text-white hover:brightness-110">Entreprise</button>
                         {u.plan !== "gratuit" && <button onClick={() => activateUser(u.id, "gratuit", 0)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:bg-paper">Repasser gratuit</button>}
+                        <button onClick={() => rejectUser(u.id, u.name || u.login)} className="rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Rejeter</button>
                       </div>
                     </td>
                   </tr>
