@@ -3,10 +3,48 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { categories } from "@/lib/tools";
+import { usePlan, isPremium } from "@/lib/plan";
+
+// Couleurs des boutons catégories (version Pro) : rouge, jaune, vert, bleu…
+const PRO_COLORS: Record<string, string> = {
+  accueil: "linear-gradient(135deg,#334155,#1e293b)",
+  bureau: "linear-gradient(135deg,#ef4444,#b91c1c)",
+  finance: "linear-gradient(135deg,#f59e0b,#d97706)",
+  commerce: "linear-gradient(135deg,#16a34a,#15803d)",
+  evenementiel: "linear-gradient(135deg,#2563eb,#1d4ed8)",
+  idees: "linear-gradient(135deg,#9333ea,#7e22ce)",
+};
+
+// Barre Pro : menu remplacé par des boutons catégories colorés, en cadre rectangulaire, animés au survol
+export function ProNav() {
+  const plan = usePlan();
+  const pathname = usePathname();
+  if (!isPremium(plan)) return null;
+  const btn = "shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md";
+  const items: [string, string, string][] = [
+    ["/", "Accueil", "accueil"],
+    ...categories.map((c) => [`/${c.id}/`, c.name, c.id] as [string, string, string]),
+    ["/bureau/boite-idees/", "💡 Boîte à idées", "idees"],
+  ];
+  return (
+    <nav className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {items.map(([href, label, id]) => {
+        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        return (
+          <Link key={href} href={href} aria-current={active ? "page" : undefined}
+            className={`${btn} ${active ? "ring-2 ring-white/70 ring-offset-1" : ""}`}
+            style={{ background: PRO_COLORS[id] || PRO_COLORS.accueil }}>{label}</Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 // Menu simple, sans liste déroulante : un clic sur un menu ouvre la page de ses solutions
 export function DesktopMenu() {
   const pathname = usePathname();
+  const plan = usePlan();
+  if (isPremium(plan)) return null; // en Pro : barre colorée (ProNav) à la place
   return (
     <nav className="hidden items-center gap-1 text-base font-medium text-ink/75 xl:flex">
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}
@@ -28,7 +66,9 @@ export function DesktopMenu() {
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const plan = usePlan();
   useEffect(() => setOpen(false), [pathname]);
+  if (isPremium(plan)) return null; // en Pro : barre colorée (ProNav) à la place
   return (
     <div className="xl:hidden">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-ghost whitespace-nowrap px-3 py-2 text-sm max-[380px]:px-2 sm:px-4 sm:text-base">{open ? "✕" : "☰"}<span className="hidden lg:inline"> {open ? "Fermer" : "Menu"}</span></button>

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { DesktopMenu, MobileMenu } from "@/components/NavMenu";
+import { DesktopMenu, MobileMenu, ProNav } from "@/components/NavMenu";
 import GlobalSearch from "@/components/GlobalSearch";
 import RegisterSW from "@/components/RegisterSW";
 import Analytics from "@/components/Analytics";
@@ -43,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="text-xl font-extrabold italic tracking-tight max-[420px]:hidden sm:text-2xl"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
             <HideOnHome><DesktopMenu /></HideOnHome>
+            <HideOnHome><ProNav /></HideOnHome>
             <HeaderBanner />
             <HideOnHome><div className="pointer-events-none absolute inset-x-0 top-0 flex h-full items-center justify-center"><div className="pointer-events-auto"><MobileMenu /></div></div></HideOnHome>
             <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch />
