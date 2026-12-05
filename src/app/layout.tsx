@@ -26,6 +26,9 @@ export const viewport: Viewport = { themeColor: "#0a4aa3", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{var n=performance.getEntriesByType('navigation')[0];var reload=n?n.type==='reload':(performance.navigation&&performance.navigation.type===1);var p=location.pathname;if(reload&&p!=='/'&&p!=='/index.html'){if(sessionStorage.getItem('naamou_skip_reload_home')){sessionStorage.removeItem('naamou_skip_reload_home')}else{location.replace('/')}}}catch(e){}" }} />
+      </head>
       <body className="min-h-screen overflow-x-clip antialiased">
         <Analytics />
         <ExitGuard />

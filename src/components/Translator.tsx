@@ -101,7 +101,11 @@ export default function Translator() {
     document.documentElement.lang = lang;
     // Tout changement de langue recharge la page : montage propre dans la bonne langue.
     // On signale un rechargement volontaire pour ne pas déclencher le popup de fermeture.
-    const onLang = () => { (window as unknown as { __naamouReload?: boolean }).__naamouReload = true; location.reload(); };
+    const onLang = () => {
+      (window as unknown as { __naamouReload?: boolean }).__naamouReload = true;
+      try { sessionStorage.setItem("naamou_skip_reload_home", "1"); } catch { /* */ }
+      location.reload();
+    };
     window.addEventListener("naamou-lang", onLang);
     if (lang !== "en") return () => window.removeEventListener("naamou-lang", onLang);
 
