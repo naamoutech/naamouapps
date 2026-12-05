@@ -295,7 +295,7 @@ app.post("/admin/promos", { preHandler: admin }, async (req) => {
   const link = String(req.body?.link || "").trim().slice(0, 400);
   const price = String(req.body?.price || "").trim().slice(0, 40);
   const oldPrice = String(req.body?.old_price || "").trim().slice(0, 40);
-  const cta = (String(req.body?.cta || "").trim().slice(0, 30)) || "Acheter";
+  const cta = (String(req.body?.cta || "").trim().slice(0, 30)) || "Souscrire";
   if (!text) return { ok: false };
   const { rows } = await pool.query("INSERT INTO promos(text,link,price,old_price,cta) VALUES($1,$2,$3,$4,$5) RETURNING *", [text, link, price, oldPrice, cta]);
   return { promo: rows[0] };

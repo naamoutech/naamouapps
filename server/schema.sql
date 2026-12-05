@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS promos (
   link       TEXT DEFAULT '',          -- lien au clic (site, WhatsApp…) ; vide = non cliquable
   price      TEXT DEFAULT '',          -- prix actuel (ex. « 400 000 GNF »)
   old_price  TEXT DEFAULT '',          -- ancien prix barré (ex. « 800 000 GNF »)
-  cta        TEXT DEFAULT 'Acheter',   -- libellé du bouton
+  cta        TEXT DEFAULT 'Souscrire',   -- libellé du bouton
   active     BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

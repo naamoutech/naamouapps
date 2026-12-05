@@ -38,7 +38,7 @@ export default function TopBar() {
         </div>
         {p.link ? (
           <a href={p.link} target="_blank" rel="noopener sponsored" className="shrink-0 inline-flex items-center gap-1 rounded-md bg-accent px-3 py-1 text-xs font-bold text-white hover:brightness-110">
-            {p.cta || "Acheter"} <span aria-hidden>→</span>
+            {p.cta && p.cta !== "Acheter" ? p.cta : "Souscrire"} <span aria-hidden>→</span>
           </a>
         ) : null}
       </div>

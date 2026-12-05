@@ -247,7 +247,7 @@ export default function Dashboard() {
             <input className="field" value={np.link} onChange={(e) => setNp({ ...np, link: e.target.value })} placeholder="Lien du bouton (site, WhatsApp…) — facultatif" />
             <input className="field" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} placeholder="Prix (ex. 400 000 GNF)" />
             <input className="field" value={np.old_price} onChange={(e) => setNp({ ...np, old_price: e.target.value })} placeholder="Ancien prix barré (ex. 800 000 GNF) — facultatif" />
-            <input className="field" value={np.cta} onChange={(e) => setNp({ ...np, cta: e.target.value })} placeholder="Bouton (défaut : Acheter)" />
+            <input className="field" value={np.cta} onChange={(e) => setNp({ ...np, cta: e.target.value })} placeholder="Bouton (défaut : Souscrire)" />
             <button className="btn" onClick={addPromo}>Ajouter</button>
           </div>
           <p className="mt-1 text-xs text-muted">Comment ça marche : tu ajoutes un produit ici → il s&apos;affiche en haut du site pour tous les visiteurs (pas les abonnés Pro). Plusieurs produits défilent toutes les 5 s. « Désactiver » le cache sans le supprimer.</p>
