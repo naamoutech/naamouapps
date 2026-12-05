@@ -8,6 +8,9 @@ CREATE TABLE IF NOT EXISTS users (
   trial_ends_at TIMESTAMPTZ NOT NULL,           -- fin des 10 jours sans pub
   pro_until     TIMESTAMPTZ                      -- fin de l'abonnement Pro (NULL = pas Pro)
 );
+-- Réinitialisation du mot de passe par code (migration sans erreur si déjà présent)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code    TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_expires TIMESTAMPTZ;
 
 -- Codes d'activation : tu en génères, tu les remets au client après paiement Mobile Money
 CREATE TABLE IF NOT EXISTS activation_codes (

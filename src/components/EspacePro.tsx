@@ -20,6 +20,7 @@ export default function EspacePro() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [loginV, setLoginV] = useState(""); const [pass, setPass] = useState(""); const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [forgot, setForgot] = useState(false); const [rCode, setRCode] = useState(""); const [rPass, setRPass] = useState(""); const [rSent, setRSent] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
   const [validateLink, setValidateLink] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -27,8 +28,8 @@ export default function EspacePro() {
 
   useEffect(() => { setStatus(acc.getStatus()); acc.refreshMe().then((s) => { if (s) setStatus(s); }).finally(() => setReady(true)); setRecent(load<string[]>("recents", [])); setFav(load<string[]>("favoris", [])); }, []);
 
-  const wrap = async (fn: () => Promise<Status | null | undefined>, okMsg = "") => { setBusy(true); setErr(""); setOk(""); try { const s = await fn(); if (s) setStatus(s); if (okMsg) setOk(okMsg); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur."); } finally { setBusy(false); } };
   const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s.trim());
+  const wrap = async (fn: () => Promise<Status | null | undefined>, okMsg = "") => { setBusy(true); setErr(""); setOk(""); try { const s = await fn(); if (s) setStatus(s); if (okMsg) setOk(okMsg); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur."); } finally { setBusy(false); } };
   const doAuth = () => wrap(async () => {
     if (mode === "login") return acc.login(loginV, pass);
     if (!emailOk(loginV)) throw new Error("Entrez un e-mail valide (Gmail ou e-mail d'entreprise).");
@@ -37,6 +38,8 @@ export default function EspacePro() {
     return s;
   });
   const doRedeem = () => wrap(() => acc.redeem(code.trim()), "Offre activée. Merci !").then(() => setCode(""));
+  const doForgot = () => wrap(async () => { if (!emailOk(loginV)) throw new Error("Entrez votre e-mail pour recevoir un code."); await acc.forgotPassword(loginV); setRSent(true); return null; }, "Si ce compte existe, un code à 6 chiffres a été envoyé à cet e-mail.");
+  const doReset = () => wrap(async () => { await acc.resetPassword(loginV, rCode.trim(), rPass); setForgot(false); setRSent(false); setRCode(""); setRPass(""); setPass(""); setMode("login"); return null; }, "Mot de passe mis à jour. Connectez-vous.");
   const doLogout = () => { acc.logout(); setStatus(null); setOk(""); setErr(""); };
   const doCancel = () => { if (typeof window !== "undefined" && !window.confirm("Résilier votre abonnement maintenant ? Vous repassez à l'offre gratuite et perdez le temps Pro restant. Vous pourrez réactiver à tout moment avec un code.")) return; wrap(() => acc.cancelPlan(), "Abonnement résilié. Vous êtes repassé à l'offre gratuite."); };
 
@@ -136,6 +139,32 @@ export default function EspacePro() {
     );
   }
 
+  // Mot de passe oublié
+  if (forgot) {
+    return (
+      <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <p className="mb-1 text-lg font-bold">Mot de passe oublié</p>
+        <p className="mb-3 text-xs text-muted">Saisissez votre e-mail : un code à 6 chiffres vous est envoyé. Entrez-le avec votre nouveau mot de passe.</p>
+        <form className="space-y-3" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+          <label className="block"><span className="label">E-mail</span><input className="field" type="email" value={loginV} onChange={(e) => setLoginV(e.target.value)} placeholder="ex. vous@gmail.com" autoComplete="off" /></label>
+          {!rSent ? (
+            <button className="btn w-full" disabled={busy || !loginV} onClick={doForgot}>{busy ? "…" : "Recevoir un code"}</button>
+          ) : (
+            <>
+              <label className="block"><span className="label">Code reçu (6 chiffres)</span><input className="field tracking-widest" inputMode="numeric" value={rCode} onChange={(e) => setRCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" autoComplete="off" /></label>
+              <label className="block"><span className="label">Nouveau mot de passe</span><input className="field" type="password" value={rPass} onChange={(e) => setRPass(e.target.value)} autoComplete="new-password" /></label>
+              <button className="btn w-full" disabled={busy || rCode.length < 6 || rPass.length < 6} onClick={doReset}>{busy ? "…" : "Changer mon mot de passe"}</button>
+              <button type="button" className="w-full text-xs text-muted underline" onClick={doForgot}>Renvoyer un code</button>
+            </>
+          )}
+          {err && <p className="text-sm text-red-600">{err}</p>}
+          {ok && <p className="text-sm text-green-700">{ok}</p>}
+        </form>
+        <button type="button" className="mt-3 text-sm text-brand underline" onClick={() => { setForgot(false); setRSent(false); setRCode(""); setRPass(""); setErr(""); setOk(""); }}>← Retour à la connexion</button>
+      </div>
+    );
+  }
+
   // Déconnecté : connexion / inscription
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
@@ -145,11 +174,12 @@ export default function EspacePro() {
         ))}
       </div>
       <p className="mb-3 text-xs text-muted">Un compte sert uniquement aux offres <b>Pro</b> et <b>Entreprise</b>. Les outils gratuits ne demandent aucun compte.</p>
-      <div className="space-y-3">
-        {mode === "signup" && <label className="block"><span className="label">Nom / entreprise</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>}
-        <label className="block"><span className="label">{mode === "signup" ? "E-mail (Gmail ou entreprise)" : "E-mail"}</span><input className="field" type="email" value={loginV} onChange={(e) => setLoginV(e.target.value)} placeholder="ex. vous@gmail.com" autoComplete="username" /></label>
-        <label className="block"><span className="label">Mot de passe</span><input className="field" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+      <form className="space-y-3" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+        {mode === "signup" && <label className="block"><span className="label">Nom / entreprise</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" /></label>}
+        <label className="block"><span className="label">{mode === "signup" ? "E-mail (Gmail ou entreprise)" : "E-mail"}</span><input className="field" type="email" value={loginV} onChange={(e) => setLoginV(e.target.value)} placeholder="ex. vous@gmail.com" autoComplete="off" /></label>
+        <label className="block"><span className="label">Mot de passe</span><input className="field" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="new-password" /></label>
         <button className="btn w-full" disabled={busy || !loginV || !pass} onClick={doAuth}>{busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}</button>
+        {mode === "login" && <button type="button" className="w-full text-sm text-brand underline" onClick={() => { setForgot(true); setErr(""); setOk(""); setRSent(false); }}>Mot de passe oublié ?</button>}
         {err && <p className="text-sm text-red-600">{err}</p>}
         {validateLink && (
           <div className="rounded-lg bg-brand-soft p-3 text-sm">
@@ -159,7 +189,7 @@ export default function EspacePro() {
           </div>
         )}
         {ready && mode === "signup" && <p className="text-xs text-muted">Un e-mail valide (Gmail ou entreprise) est requis. Les outils gratuits restent accessibles sans compte.</p>}
-      </div>
+      </form>
     </div>
   );
 }

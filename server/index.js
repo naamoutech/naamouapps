@@ -54,6 +54,18 @@ const code6 = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.
 // Email réel exigé à l'inscription (pas de faux comptes) : format valide + domaine non jetable
 const DISPOSABLE = new Set(["mailinator.com","yopmail.com","guerrillamail.com","10minutemail.com","tempmail.com","temp-mail.org","trashmail.com","throwawaymail.com","getnada.com","maildrop.cc","sharklasers.com","fakeinbox.com","dispostable.com","mohmal.com","emailondeck.com","moakt.com","mintemail.com","spam4.me","grr.la"]);
 const isRealEmail = (s) => { const e = String(s || "").trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) return false; const dom = e.split("@")[1]; if (DISPOSABLE.has(dom)) return false; if (dom.split(".").some((p) => !p)) return false; return true; };
+const code4 = () => String(Math.floor(100000 + Math.random() * 900000)); // code à 6 chiffres
+// Envoi d'e-mail (facultatif) : actif seulement si SMTP_HOST/SMTP_USER/SMTP_PASS sont définis
+async function sendMail(to, subject, text) {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, FEEDBACK_FROM } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return false;
+  try {
+    const nodemailer = (await import("nodemailer")).default;
+    const t = nodemailer.createTransport({ host: SMTP_HOST, port: Number(SMTP_PORT) || 587, secure: Number(SMTP_PORT) === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
+    await t.sendMail({ from: FEEDBACK_FROM || SMTP_USER, to, subject, text });
+    return true;
+  } catch (e) { app.log.warn("E-mail non envoyé : " + e); return false; }
+}
 
 app.get("/health", async () => ({ ok: true }));
 // Grille des offres (pour la page « Passer à Pro »)
@@ -98,6 +110,36 @@ app.post("/auth/login", async (req, reply) => {
   const { rows } = await pool.query("SELECT * FROM users WHERE login=$1", [login]);
   if (!rows[0] || !(await bcrypt.compare(password, rows[0].pass_hash))) return reply.code(401).send({ error: "Identifiant ou mot de passe incorrect." });
   return { token: sign(rows[0]), status: status(rows[0]) };
+});
+
+// Mot de passe oublié : génère un code à 6 chiffres (valable 30 min), l'envoie par e-mail si SMTP configuré
+app.post("/auth/forgot", async (req) => {
+  const login = normLogin(req.body?.login);
+  const { rows } = await pool.query("SELECT * FROM users WHERE login=$1", [login]);
+  const u = rows[0];
+  if (u) {
+    const code = code4();
+    const exp = new Date(Date.now() + 30 * 60 * 1000);
+    await pool.query("UPDATE users SET reset_code=$1, reset_expires=$2 WHERE id=$3", [code, exp, u.id]);
+    const sent = await sendMail(login, "NaamouApps — code de réinitialisation",
+      `Bonjour,\n\nVotre code de réinitialisation est : ${code}\nIl est valable 30 minutes.\n\nSaisissez-le dans « Mot de passe oublié » pour choisir un nouveau mot de passe.\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n\nNaamouApps`);
+    app.log.info(`Reset demandé pour ${login} (e-mail ${sent ? "envoyé" : "non configuré — voir admin"})`);
+  }
+  // Réponse générique (ne révèle pas si le compte existe)
+  return { ok: true };
+});
+
+// Réinitialisation : vérifie le code et enregistre le nouveau mot de passe
+app.post("/auth/reset", async (req, reply) => {
+  const login = normLogin(req.body?.login), code = String(req.body?.code || "").trim(), password = String(req.body?.password || "");
+  if (password.length < 6) return reply.code(400).send({ error: "Mot de passe de 6 caractères minimum." });
+  const { rows } = await pool.query("SELECT * FROM users WHERE login=$1", [login]);
+  const u = rows[0];
+  if (!u || !u.reset_code || u.reset_code !== code || !u.reset_expires || new Date(u.reset_expires) < new Date())
+    return reply.code(400).send({ error: "Code invalide ou expiré." });
+  const hash = await bcrypt.hash(password, 10);
+  await pool.query("UPDATE users SET pass_hash=$1, reset_code=NULL, reset_expires=NULL WHERE id=$2", [hash, u.id]);
+  return { ok: true };
 });
 
 // État du compte (appelé au chargement du site)
@@ -171,6 +213,11 @@ app.get("/admin/codes", { preHandler: admin }, async () => { const { rows } = aw
 app.get("/admin/users", { preHandler: admin }, async () => {
   const { rows } = await pool.query("SELECT id,login,name,plan,validated,created_at,trial_ends_at,pro_until FROM users ORDER BY created_at DESC LIMIT 500");
   return { users: rows };
+});
+// Demandes de réinitialisation en cours (codes à transmettre si l'e-mail n'est pas configuré)
+app.get("/admin/resets", { preHandler: admin }, async () => {
+  const { rows } = await pool.query("SELECT login,name,reset_code,reset_expires FROM users WHERE reset_code IS NOT NULL AND reset_expires > now() ORDER BY reset_expires DESC LIMIT 100");
+  return { resets: rows };
 });
 app.post("/admin/users/:id/validate", { preHandler: admin }, async (req) => {
   await pool.query("UPDATE users SET validated=true, validate_token=NULL WHERE id=$1", [req.params.id]);
