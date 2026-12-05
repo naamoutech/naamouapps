@@ -42,7 +42,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             </div>
             {rest.length > 0 && (
               <>
-                <h2 className="mt-10 text-lg font-bold">Tous les outils</h2>
+                <h2 className="mt-10 text-lg font-bold">Autres outils</h2>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {rest.map((t) => <ToolCard key={t.slug} tool={t} />)}
                 </div>
