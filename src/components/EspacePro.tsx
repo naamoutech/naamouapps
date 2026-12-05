@@ -50,7 +50,7 @@ export default function EspacePro() {
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><p className="text-sm text-muted">Connecté</p><p className="text-lg font-bold">{status.name || status.login}</p></div>
-          <div className="flex items-center gap-2"><Badge plan={status.plan} />{status.isAdmin && <Link href="/tableau-de-bord/" className="text-sm text-brand underline">Tableau de bord</Link>}<button onClick={doLogout} className="text-sm text-muted underline">Déconnexion</button></div>
+          <div className="flex items-center gap-2"><Badge plan={status.plan} />{status.isAdmin && <Link href="/tableau-de-bord/" className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold hover:bg-paper">Tableau de bord</Link>}<button onClick={doLogout} className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50" title="Fermer ma session">Déconnexion</button></div>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">Offre</p><p className="font-semibold capitalize">{status.plan}{status.inTrial ? " (essai)" : ""}</p></div>
