@@ -21,6 +21,7 @@ const modules: Record<string, React.ComponentType> = {
   "convertisseur-monnaie": dynamic(() => import("@/tools/Currency"), { ssr: false, loading: Loading }),
   "cout-envoi-chine-guinee": dynamic(() => import("@/tools/Freight"), { ssr: false, loading: Loading }),
   "compresser": dynamic(() => import("@/tools/Compress"), { ssr: false, loading: Loading }),
+  "pdf-en-word": dynamic(() => import("@/tools/PdfToWord"), { ssr: false, loading: Loading }),
   "qr-code": dynamic(() => import("@/tools/QrCode"), { ssr: false, loading: Loading }),
   "facture-rapide": dynamic(() => import("@/tools/Invoice"), { ssr: false, loading: Loading }),
   "facturation-pro": dynamic(() => import("@/tools/Facturation"), { ssr: false, loading: Loading }),

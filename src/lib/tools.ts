@@ -147,6 +147,16 @@ export const tools: Tool[] = [
     icon: "🗜️",
   },
   {
+    slug: "pdf-en-word",
+    category: "bureau",
+    name: "PDF en Word",
+    short: "Convertissez un PDF en document Word (.docx) éditable.",
+    description:
+      "Transformez un PDF en fichier Word (.docx) que vous pouvez modifier, directement dans votre appareil. Le texte est récupéré et réécrit en paragraphes. Vos fichiers ne sont jamais envoyés sur internet. (Un PDF scanné en image ne contient pas de texte à récupérer.)",
+    keywords: ["pdf", "word", "docx", "convertir", "conversion", "éditer", "modifier", "texte", "document"],
+    icon: "📝",
+  },
+  {
     slug: "qr-code",
     category: "commerce",
     name: "Générateur de QR code",

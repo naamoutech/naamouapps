@@ -51,6 +51,8 @@ const DICT: Record<string, string> = {
   "Convertisseur de monnaie": "Currency converter",
   "Coût d'envoi Chine → Afrique": "Shipping cost China → Africa",
   "Compresser photo ou PDF": "Compress photo or PDF",
+  "PDF en Word": "PDF to Word",
+  "Convertissez un PDF en document Word (.docx) éditable.": "Convert a PDF into an editable Word (.docx) document.",
   "Générateur de QR code": "QR code generator",
   "Texte en image": "Text to image",
   "Factures, reçus et devis": "Invoices, receipts and quotes",
