@@ -5,6 +5,7 @@ import { tools } from "@/lib/tools";
 
 interface Stats { days: number; visitors: number; pageViews: number; byDay: { day: string; views: number; visitors: number }[]; topTools: { path: string; views: number }[]; topPages: { path: string; views: number }[]; devices: { device: string; cnt: number }[] }
 interface Msg { id: number; type: string; name: string; email: string; message: string; created_at: string }
+interface Code { code: string; months: number; note: string; plan?: string; created_at: string; used_by: number | null; used_at: string | null }
 const toolName = (slug: string) => tools.find((t) => t.slug === slug)?.name || slug;
 
 function Bars({ rows, label }: { rows: { name: string; v: number }[]; label: string }) {
@@ -28,6 +29,9 @@ export default function Dashboard() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Stats | null>(null);
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
+  const [codes, setCodes] = useState<Code[] | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]);
+  const [g, setG] = useState({ plan: "pro", months: 1, count: 5, note: "" });
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
 
@@ -44,9 +48,24 @@ export default function Dashboard() {
       setData(await r.json());
       const rf = await fetch(b2 + "/admin/feedback", { headers: { "x-admin-key": key } });
       if (rf.ok) { const d = await rf.json(); setMsgs(Array.isArray(d.feedback) ? d.feedback : []); }
+      const rc = await fetch(b2 + "/admin/codes", { headers: { "x-admin-key": key } });
+      if (rc.ok) { const d = await rc.json(); setCodes(Array.isArray(d.codes) ? d.codes : []); }
       setState("idle");
     } catch (e) { setState("error"); setErr(e instanceof Error ? e.message : "Erreur. Vérifiez que le serveur (VPS) est en ligne."); }
   };
+
+  const genCodes = async () => {
+    if (!base || !key) return;
+    try {
+      const b2 = base.replace(/\/$/, "");
+      const r = await fetch(b2 + "/admin/codes", { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify(g) });
+      if (!r.ok) { setErr("Échec de la génération des codes."); setState("error"); return; }
+      const d = await r.json(); setFresh(Array.isArray(d.codes) ? d.codes : []);
+      const rc = await fetch(b2 + "/admin/codes", { headers: { "x-admin-key": key } });
+      if (rc.ok) { const dd = await rc.json(); setCodes(Array.isArray(dd.codes) ? dd.codes : []); }
+    } catch { setErr("Serveur injoignable."); setState("error"); }
+  };
+  const copyFresh = () => { navigator.clipboard?.writeText(fresh.join("\n")).catch(() => {}); };
 
   const devMobile = data?.devices.find((d) => d.device === "mobile")?.cnt || 0;
   const devDesktop = data?.devices.find((d) => d.device === "desktop")?.cnt || 0;
@@ -78,6 +97,41 @@ export default function Dashboard() {
           <Bars label="Pages les plus vues" rows={data.topPages.map((t) => ({ name: t.path, v: Number(t.views) }))} />
           <Bars label={`Activité par jour (${data.days} j)`} rows={data.byDay.map((d) => ({ name: d.day, v: Number(d.views) }))} />
         </>
+      )}
+
+      {data && (
+        <div className="rounded-xl border border-line p-4">
+          <p className="mb-2 text-sm font-semibold">🔑 Codes d&apos;activation Pro</p>
+          <div className="grid gap-2 sm:grid-cols-[auto_auto_auto_1fr_auto]">
+            <select className="field" value={g.plan} onChange={(e) => setG({ ...g, plan: e.target.value })}><option value="pro">Pro</option><option value="entreprise">Entreprise</option></select>
+            <select className="field" value={g.months} onChange={(e) => setG({ ...g, months: Number(e.target.value) })}>{[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m} mois</option>)}</select>
+            <input className="field" type="number" min={1} max={50} value={g.count} onChange={(e) => setG({ ...g, count: Math.max(1, Math.min(50, Number(e.target.value))) })} aria-label="Nombre de codes" />
+            <input className="field" value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} placeholder="Note (ex. client, campagne) — facultatif" />
+            <button className="btn" onClick={genCodes}>Générer</button>
+          </div>
+          {fresh.length > 0 && (
+            <div className="mt-3 rounded-lg bg-brand-soft p-3">
+              <div className="mb-2 flex items-center justify-between"><span className="text-sm font-semibold text-brand-dark">{fresh.length} code(s) généré(s) — à remettre aux clients après paiement</span><button className="btn-ghost text-sm" onClick={copyFresh}>📋 Tout copier</button></div>
+              <div className="flex flex-wrap gap-2">{fresh.map((c) => <span key={c} className="rounded bg-white px-2 py-1 font-mono text-sm font-bold tracking-wider">{c}</span>)}</div>
+            </div>
+          )}
+          {codes && codes.length > 0 && (
+            <div className="mt-3 max-h-64 overflow-auto rounded-lg border border-line">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 bg-paper text-left text-muted"><tr><th className="p-2">Code</th><th className="p-2">Offre</th><th className="p-2">Durée</th><th className="p-2">État</th></tr></thead>
+                <tbody>{codes.map((c) => (
+                  <tr key={c.code} className="border-t border-line">
+                    <td className="p-2 font-mono font-semibold">{c.code}</td>
+                    <td className="p-2 capitalize">{c.plan || "pro"}</td>
+                    <td className="p-2">{c.months} mois</td>
+                    <td className="p-2">{c.used_by ? <span className="text-muted">utilisé</span> : <span className="font-semibold text-green-700">libre</span>}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+          {codes && codes.length === 0 && <p className="mt-2 text-sm text-muted">Aucun code pour l&apos;instant. Générez-en ci-dessus.</p>}
+        </div>
       )}
 
       {msgs && (
