@@ -22,7 +22,6 @@ export function ProNav() {
   if (!isPremium(plan)) return null;
   const btn = "shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md";
   const items: [string, string, string][] = [
-    ["/", "Accueil", "accueil"],
     ...categories.map((c) => [`/${c.id}/`, c.name, c.id] as [string, string, string]),
     ["/bureau/boite-idees/", "💡 Boîte à idées", "idees"],
   ];
