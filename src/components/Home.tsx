@@ -52,6 +52,13 @@ function Illustration({ id }: { id: CategoryId }) {
   }
 }
 
+const CAT_COLORS: Partial<Record<CategoryId, string>> = {
+  bureau: "linear-gradient(135deg,#ef4444,#b91c1c)",
+  finance: "linear-gradient(135deg,#f59e0b,#d97706)",
+  commerce: "linear-gradient(135deg,#16a34a,#15803d)",
+  evenementiel: "linear-gradient(135deg,#2563eb,#1d4ed8)",
+};
+
 const POINTS: Record<CategoryId, string[]> = {
   bureau: ["CV, lettres, attestations, contrats et quittances", "Réunions et formations : présence signée, votes, compte rendu", "Inspection HSE, bulletin de paie, carte de visite, signature", "PDF, Word, Excel : lire, compresser, fusionner, découper"],
   finance: ["Convertir les monnaies (33) et les unités", "Calculer la TVA, la marge et le bon prix de vente", "Simuler un prêt et partager des dépenses à plusieurs"],
@@ -150,7 +157,26 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold md:text-3xl">Nos solutions</h2>
           <p className="mt-2 text-muted">Quatre domaines, une même promesse : régler votre problème simplement.</p>
         </div>
-        <div className="mt-12 space-y-20">
+        <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-4 md:gap-6">
+          {categories.map((c) => {
+            const col = CAT_COLORS[c.id];
+            return (
+              <Link
+                key={c.id}
+                href={`/${c.id}/`}
+                className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl p-5 text-white shadow-lg transition hover:brightness-105 hover:shadow-xl"
+                style={{ background: col }}
+              >
+                <span className="text-3xl drop-shadow-sm md:text-4xl">{c.icon}</span>
+                <span>
+                  <span className="block text-lg font-extrabold leading-tight drop-shadow-sm md:text-2xl">{c.name}</span>
+                  <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold opacity-90">{toolsIn(c.id).length} solution{toolsIn(c.id).length > 1 ? "s" : ""} <span className="transition group-hover:translate-x-0.5">→</span></span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="mt-20 space-y-20">
           {categories.map((c, i) => (
             <div key={c.id} id={c.id} className={`grid scroll-mt-24 items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
               <div>
