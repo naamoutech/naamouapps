@@ -436,6 +436,21 @@ export const getCategory = (id: string) => categories.find((c) => c.id === id);
 export const getTool = (category: string, slug: string) =>
   tools.find((t) => t.category === category && t.slug === slug);
 export const toolsIn = (id: string) => tools.filter((t) => t.category === id);
+
+// Outils mis en avant (« Les plus utilisés ») en tête de chaque menu, par ordre d'importance.
+const FEATURED: string[] = [
+  // Bureau — le quotidien d'un bureau : réunions, PDF, tâches, documents de prestation
+  "gestion-reunion", "tableau-reunion", "inspection-hse", "compresser", "fusionner-pdf", "extraire-pages-pdf", "photos-en-pdf", "signature-document", "gestionnaire-taches", "lecteur-fichiers", "contrat-simple",
+  // Commerce — vendre et suivre l'argent au jour le jour
+  "facture-rapide", "ardoise-credits", "caisse-jour", "factures-impayees", "etiquettes-prix", "qr-code",
+  // Finance — calculs de tous les jours
+  "convertisseur-monnaie", "marge-prix-de-vente", "tva-ht-ttc", "pret-mensualites",
+  // Event & Daily — création visuelle et événements
+  "createur-visuels", "carte-invitation", "billetterie", "createur-logo", "modeles-messages", "badges-nominatifs", "detourage-photo",
+];
+const FRANK = new Map(FEATURED.map((s, i) => [s, i]));
+export const featuredIn = (id: string) => toolsIn(id).filter((t) => FRANK.has(t.slug)).sort((a, b) => FRANK.get(a.slug)! - FRANK.get(b.slug)!);
+export const otherIn = (id: string) => toolsIn(id).filter((t) => !FRANK.has(t.slug));
 export const toolPath = (t: Tool) => `/${t.category}/${t.slug}/`;
 
 export const relatedTools = (t: Tool, n = 3) => {
