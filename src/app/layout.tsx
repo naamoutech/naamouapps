@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ExitGuard />
         <Translator />
         <header className="sticky top-0 z-20 border-b border-line/70 bg-white/85 shadow-sm backdrop-blur-md">
-          <div className="mx-auto flex h-[4.6rem] max-w-7xl items-center gap-2 px-3 sm:px-4 lg:gap-4">
+          <div className="relative mx-auto flex h-[4.6rem] max-w-7xl items-center gap-2 px-3 sm:px-4 lg:gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-2.5 text-lg font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-icon.png" alt="" width={44} height={44} className="h-9 w-9 sm:h-11 sm:w-11" />
@@ -39,7 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <HideOnHome><DesktopMenu /></HideOnHome>
             <HeaderBanner />
-            <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch /><HideOnHome><MobileMenu /></HideOnHome>
+            <HideOnHome><div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><MobileMenu /></div></HideOnHome>
+            <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch />
             <HideOnHome><Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-brand max-[380px]:px-2 sm:px-4 sm:py-2.5"><span className="lg:hidden">Pro</span><span className="hidden lg:inline">Espace Pro</span></Link></HideOnHome></div>
           </div>
         </header>
