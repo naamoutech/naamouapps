@@ -34,6 +34,7 @@ export default function Dashboard() {
   const [codes, setCodes] = useState<Code[] | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const [g, setG] = useState({ plan: "pro", months: 1, count: 5, note: "" });
+  const [fe, setFe] = useState({ email: "", plan: "pro", months: 1 });
   const [users, setUsers] = useState<User[] | null>(null);
   const [am, setAm] = useState(1);
   const [promos, setPromos] = useState<Promo[] | null>(null);
@@ -92,6 +93,19 @@ export default function Dashboard() {
     } catch { setErr("Serveur injoignable."); setState("error"); }
   };
   const copyFresh = () => { navigator.clipboard?.writeText(fresh.join("\n")).catch(() => {}); };
+  const genForEmail = async () => {
+    if (!base || !key || !fe.email.trim()) return;
+    try {
+      const b2 = base.replace(/\/$/, "");
+      const body = { plan: fe.plan, months: fe.months, count: 1, note: fe.email.trim() };
+      const r = await fetch(b2 + "/admin/codes", { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) { setErr("Échec de la génération du code."); setState("error"); return; }
+      const d = await r.json(); setFresh(Array.isArray(d.codes) ? d.codes : []);
+      const rc = await fetch(b2 + "/admin/codes", { headers: { "x-admin-key": key } });
+      if (rc.ok) { const dd = await rc.json(); setCodes(Array.isArray(dd.codes) ? dd.codes : []); }
+      setFe({ ...fe, email: "" });
+    } catch { setErr("Serveur injoignable."); setState("error"); }
+  };
 
   const reloadPromos = async () => { const b2 = base.replace(/\/$/, ""); const r = await fetch(b2 + "/admin/promos", { headers: { "x-admin-key": key } }); if (r.ok) { const d = await r.json(); setPromos(Array.isArray(d.promos) ? d.promos : []); } };
   const addPromo = async () => {
@@ -145,6 +159,19 @@ export default function Dashboard() {
             <input className="field" value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} placeholder="Note (ex. client, campagne) — facultatif" />
             <button className="btn" onClick={genCodes}>Générer</button>
           </div>
+
+          {/* Code pour un utilisateur précis (email) */}
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="mb-1.5 text-sm font-semibold">👤 Code pour un utilisateur (email)</p>
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+              <input className="field" type="email" value={fe.email} onChange={(e) => setFe({ ...fe, email: e.target.value })} placeholder="Email du client (ex. client@gmail.com)" />
+              <select className="field" value={fe.plan} onChange={(e) => setFe({ ...fe, plan: e.target.value })}><option value="pro">Pro</option><option value="entreprise">Entreprise</option></select>
+              <select className="field" value={fe.months} onChange={(e) => setFe({ ...fe, months: Number(e.target.value) })}>{[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m} mois</option>)}</select>
+              <button className="btn" disabled={!fe.email.trim()} onClick={genForEmail}>Générer le code</button>
+            </div>
+            <p className="mt-1 text-xs text-muted">Génère 1 code rattaché à cet email (visible dans la note). Copie-le et envoie-le au client ; il le saisit dans son Espace Pro pour activer.</p>
+          </div>
+
           {fresh.length > 0 && (
             <div className="mt-3 rounded-lg bg-brand-soft p-3">
               <div className="mb-2 flex items-center justify-between"><span className="text-sm font-semibold text-brand-dark">{fresh.length} code(s) généré(s) — à remettre aux clients après paiement</span><button className="btn-ghost text-sm" onClick={copyFresh}>📋 Tout copier</button></div>
