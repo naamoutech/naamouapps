@@ -39,6 +39,7 @@ export default function Dashboard() {
   const [am, setAm] = useState(1);
   const [promos, setPromos] = useState<Promo[] | null>(null);
   const [resets, setResets] = useState<{ login: string; name?: string; reset_code: string; reset_expires: string }[]>([]);
+  const [resetEmail, setResetEmail] = useState("");
   const [np, setNp] = useState({ text: "", link: "", price: "", old_price: "", cta: "" });
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
@@ -116,6 +117,14 @@ export default function Dashboard() {
     const b2 = base.replace(/\/$/, "");
     await fetch(b2 + "/admin/promos", { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify(np) });
     setNp({ text: "", link: "", price: "", old_price: "", cta: "" }); reloadPromos();
+  };
+  const reloadResets = async () => { const b2 = base.replace(/\/$/, ""); const r = await fetch(b2 + "/admin/resets", { headers: { "x-admin-key": key } }); if (r.ok) { const d = await r.json(); setResets(Array.isArray(d.resets) ? d.resets : []); } };
+  const genResetCode = async () => {
+    if (!resetEmail.trim()) return;
+    const b2 = base.replace(/\/$/, "");
+    const r = await fetch(b2 + "/admin/reset-code", { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ login: resetEmail.trim() }) });
+    if (!r.ok) { setErr("Aucun compte avec cet e-mail."); setState("error"); return; }
+    setResetEmail(""); reloadResets();
   };
   const togglePromo = async (id: number) => { const b2 = base.replace(/\/$/, ""); await fetch(b2 + `/admin/promos/${id}/toggle`, { method: "POST", headers: { "x-admin-key": key } }); reloadPromos(); };
   const delPromo = async (id: number) => { const b2 = base.replace(/\/$/, ""); await fetch(b2 + `/admin/promos/${id}`, { method: "DELETE", headers: { "x-admin-key": key } }); reloadPromos(); };
@@ -203,10 +212,14 @@ export default function Dashboard() {
       {promos && (
         <div className="rounded-xl border border-line p-4">
           <p className="mb-2 text-sm font-semibold">📣 Barre promo du haut (pub produits)</p>
-          {resets.length > 0 && (
-            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
-              <p className="text-sm font-semibold text-amber-800">🔑 Mots de passe oubliés — codes à transmettre</p>
-              <p className="mt-0.5 text-xs text-amber-800/80">Si l&apos;e-mail automatique n&apos;est pas configuré, envoie le code au client (WhatsApp/e-mail). Valable 30 min.</p>
+          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+            <p className="text-sm font-semibold text-amber-800">🔑 Mots de passe oubliés</p>
+            <p className="mt-0.5 text-xs text-amber-800/80">Génère un code pour un client (ou vois ci-dessous ceux qui ont cliqué « Mot de passe oublié »). Donne-le-lui ; il le saisit dans « Mot de passe oublié » avec son nouveau mot de passe. Valable 30 min.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <input className="field min-w-0 flex-1" type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="E-mail du client" />
+              <button className="btn" disabled={!resetEmail.trim()} onClick={genResetCode}>Générer un code</button>
+            </div>
+            {resets.length > 0 && (
               <div className="mt-2 space-y-1">
                 {resets.map((r) => (
                   <div key={r.login} className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-white px-2 py-1 text-sm">
@@ -215,8 +228,8 @@ export default function Dashboard() {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <input className="field" value={np.text} onChange={(e) => setNp({ ...np, text: e.target.value })} placeholder="Nom du produit (ex. Orange Nola Fun)" />
             <input className="field" value={np.link} onChange={(e) => setNp({ ...np, link: e.target.value })} placeholder="Lien du bouton (site, WhatsApp…) — facultatif" />

@@ -219,6 +219,17 @@ app.get("/admin/resets", { preHandler: admin }, async () => {
   const { rows } = await pool.query("SELECT login,name,reset_code,reset_expires FROM users WHERE reset_code IS NOT NULL AND reset_expires > now() ORDER BY reset_expires DESC LIMIT 100");
   return { resets: rows };
 });
+// L'admin génère un code de réinitialisation pour un e-mail (à transmettre au client)
+app.post("/admin/reset-code", { preHandler: admin }, async (req, reply) => {
+  const login = normLogin(req.body?.login);
+  const { rows } = await pool.query("SELECT id FROM users WHERE login=$1", [login]);
+  if (!rows[0]) return reply.code(404).send({ error: "Aucun compte avec cet e-mail." });
+  const code = code4();
+  const exp = new Date(Date.now() + 30 * 60 * 1000);
+  await pool.query("UPDATE users SET reset_code=$1, reset_expires=$2 WHERE id=$3", [code, exp, rows[0].id]);
+  await sendMail(login, "NaamouApps — code de réinitialisation", `Votre code de réinitialisation est : ${code}\nValable 30 minutes.`);
+  return { ok: true, login, code, expires: exp };
+});
 app.post("/admin/users/:id/validate", { preHandler: admin }, async (req) => {
   await pool.query("UPDATE users SET validated=true, validate_token=NULL WHERE id=$1", [req.params.id]);
   return { ok: true };
