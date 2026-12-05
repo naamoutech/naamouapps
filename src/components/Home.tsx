@@ -79,7 +79,7 @@ const BUBBLES: [string, string, number, number, number][] = [
 ];
 function HeroBanner() {
   return (
-    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(96%, calc((100svh - 4.6rem - 250px) * 3))" }}>
+    <div className="relative mx-auto mt-5 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/30" style={{ containerType: "inline-size", width: "min(96%, calc(60svh * 3))" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/hero-reseau.jpg" alt="" width={W} height={H} className="block h-auto w-full" />
       {/* Écran du téléphone */}
@@ -89,13 +89,14 @@ function HeroBanner() {
         <b style={{ fontSize: "1.25cqw", marginTop: "0.6cqw" }}>NaamouApps</b>
         <span style={{ fontSize: "0.95cqw", opacity: 0.9 }}>{tools.length} solutions</span>
       </div>
-      {BUBBLES.map(([slug, label, x, y, d]) => {
+      {BUBBLES.map(([slug, label, x, y, d], i) => {
         const t = tools.find((x) => x.slug === slug); const k = d / W * 100;
         return (
-          <div key={slug} className="absolute flex flex-col items-center justify-center text-center text-brand-dark"
-            style={{ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${k}%`, transform: "translate(-50%, -50%)" }}>
-            {t?.icon?.startsWith("/") ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src={t.icon} alt="" style={{ width: `${k * 0.36}cqw`, height: `${k * 0.36}cqw` }} className="object-contain" />) : <span style={{ fontSize: `${k * 0.3}cqw`, lineHeight: 1 }}>{t?.icon}</span>}
-            <span className="hidden font-bold leading-tight sm:block" style={{ fontSize: `${Math.max(k * 0.105, 0.95)}cqw`, marginTop: `${k * 0.04}cqw`, maxWidth: "88%" }}>{label}</span>
+          <div key={slug} className="absolute" style={{ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${k}%`, transform: "translate(-50%, -50%)" }}>
+            <div className="hero-bubble flex flex-col items-center justify-center text-center text-brand-dark" style={{ animationDelay: `${(i * 6.6 / BUBBLES.length).toFixed(2)}s` }}>
+              {t?.icon?.startsWith("/") ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src={t.icon} alt="" style={{ width: `${k * 0.36}cqw`, height: `${k * 0.36}cqw` }} className="object-contain" />) : <span style={{ fontSize: `${k * 0.3}cqw`, lineHeight: 1 }}>{t?.icon}</span>}
+              <span className="hidden font-bold leading-tight sm:block" style={{ fontSize: `${Math.max(k * 0.105, 0.95)}cqw`, marginTop: `${k * 0.04}cqw`, maxWidth: "88%" }}>{label}</span>
+            </div>
           </div>
         );
       })}

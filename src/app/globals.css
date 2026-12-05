@@ -93,3 +93,13 @@ body.solitaire .tool-window { margin-top: 0; min-height: calc(100vh - 96px); bor
 }
 .blink-bulb { animation: blinkBulb 1.1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .blink-bulb { animation: none; } }
+
+/* Bulles du héros : chacune s'illumine à tour de rôle, en boucle */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bubble { animation: heroBubble 6.6s ease-in-out infinite; transform-origin: center; will-change: transform, filter; }
+  @keyframes heroBubble {
+    0%, 12%, 100% { transform: scale(1); filter: none; }
+    4% { transform: scale(1.22); filter: drop-shadow(0 0 10px rgba(255,255,255,.95)); }
+    8% { transform: scale(1); filter: none; }
+  }
+}
