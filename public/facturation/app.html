@@ -385,7 +385,9 @@ function seg(id,items,key){var el=$(id);el.innerHTML="";items.forEach(function(i
 function lines(){var el=$("lines");el.innerHTML="";S.lines.forEach(function(l,i){var d=document.createElement("div");d.className="line";d.innerHTML='<div class="f"><label>Description</label><input aria-label="Description" placeholder="Description" value="'+esc(l.d)+'"></div><div class="f"><label>Quantité</label><input aria-label="Quantité" placeholder="1" type="number" min="0" step="any" value="'+esc(l.q)+'"></div><div class="f"><label>Prix unitaire</label><input aria-label="Prix unitaire" placeholder="0" type="number" min="0" step="any" value="'+esc(l.p)+'"></div><button type="button" aria-label="Supprimer la ligne">×</button>';
  var ins=d.querySelectorAll("input");
  ["d","q","p"].forEach(function(k,j){ins[j].oninput=function(){if(j&&+this.value<0)this.value=0;l[k]=this.value;save();draw()};if(SR)mic(ins[j],j>0);});
- d.querySelector("button:last-child").onclick=function(){if(S.lines.length>1)S.lines.splice(i,1);else S.lines=[{d:"",q:"",p:""}];save();lines();draw()};
+ var del=d.querySelector("button:last-child");
+ if(S.lines.length<2){del.hidden=true}  /* une seule ligne : rien à supprimer */
+ else{del.hidden=false;del.title="Supprimer cette ligne";del.onclick=function(){S.lines.splice(i,1);if(!S.lines.length)S.lines=[{d:"",q:"",p:""}];save();lines();draw()}}
  el.appendChild(d)})}
 function fill(){["logo","hi","fi","stamp"].forEach(function(k){if($(k))$(k).value=""});fields.forEach(function(k){if($(k))$(k).value=S[k]==null?"":S[k]});$("nologo").hidden=!S.logo;$("nohi").hidden=!S.hi;$("nofi").hidden=!S.fi;if($("nostamp"))$("nostamp").hidden=!S.stamp;syncTva()}
 function show(){if(S.tpl&&!!RT[S.tpl]!==(S.type==="RECU"))S.type=RT[S.tpl]?"RECU":(S.type==="RECU"?"FACTURE":S.type);var has=!!S.tpl;$("pick").hidden=has;$("app").hidden=!has;if(has){seg("types",TYPES,"type");fill();lines();draw()}}
