@@ -30,8 +30,10 @@ export default function ProPage() {
         <EspacePro />
       </section>
 
-      <p className="mt-10 text-center text-muted">Pas besoin de compte pour les outils gratuits — <Link href="/" className="font-medium text-brand underline">commencer maintenant</Link>.</p>
-      <PlanPreview />
+      <HideWhenPro>
+        <p className="mt-10 text-center text-muted">Pas besoin de compte pour les outils gratuits — <Link href="/" className="font-medium text-brand underline">commencer maintenant</Link>.</p>
+        <PlanPreview />
+      </HideWhenPro>
     </>
   );
 }
