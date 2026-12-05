@@ -195,5 +195,19 @@ const DICT: Record<string, string> = {
   "Pensé pour vous": "Built for you",
   "En français, en GNF, paiement Mobile Money, support par e-mail.": "In French, in GNF, Mobile Money payment, email support.",
   "Votre Espace Pro": "Your Pro Area",
+  // --- Mise en forme manuelle (carte, visuels…) ---
+  "Mise en forme manuelle": "Manual formatting",
+  "Police": "Font",
+  "Taille du texte": "Text size",
+  "Petit": "Small",
+  "Normal": "Normal",
+  "Grand": "Large",
+  "Classique": "Classic",
+  "Système": "System",
+  "Élégante": "Elegant",
+  "Moderne": "Modern",
+  "Machine à écrire": "Typewriter",
+  "Couleur personnalisée": "Custom color",
+  "Couleur": "Color",
 };
 export default DICT;

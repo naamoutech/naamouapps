@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { load, save } from "@/lib/storage";
 import { download } from "@/lib/format";
+import { FONTS, SCALES, DEFAULT_FONT } from "@/lib/formatting";
 
 // Créateur de visuels : 50 modèles originaux (5 mises en page × 10 palettes), formats réseaux + banderoles.
 type Layout = "classique" | "centre" | "bandeau" | "cadre" | "cote";
@@ -33,8 +34,8 @@ const LAYOUTS: Layout[] = ["classique", "centre", "bandeau", "cadre", "cote"];
 // 50 modèles = chaque palette déclinée sur les 5 mises en page.
 const TEMPLATES = PALETTES.flatMap((_, pi) => LAYOUTS.map((lay) => ({ pi, lay }))).map((t, i) => ({ ...t, id: i + 1 }));
 
-interface Data { fmt: string; layout: Layout; bgType: "degrade" | "couleur" | "image"; c1: string; c2: string; accent: string; light: boolean; image: string; overlay: number; eyebrow: string; title: string; subtitle: string; bullets: string; cta: string; footer: string; logo: string }
-const DEF: Data = { fmt: "carre", layout: "classique", bgType: "degrade", c1: PALETTES[0].c1, c2: PALETTES[0].c2, accent: PALETTES[0].accent, light: true, image: "", overlay: 0.4, eyebrow: "", title: "", subtitle: "", bullets: "", cta: "", footer: "", logo: "" };
+interface Data { fmt: string; layout: Layout; bgType: "degrade" | "couleur" | "image"; c1: string; c2: string; accent: string; light: boolean; image: string; overlay: number; eyebrow: string; title: string; subtitle: string; bullets: string; cta: string; footer: string; logo: string; font: string; textScale: number }
+const DEF: Data = { fmt: "carre", layout: "classique", bgType: "degrade", c1: PALETTES[0].c1, c2: PALETTES[0].c2, accent: PALETTES[0].accent, light: true, image: "", overlay: 0.4, eyebrow: "", title: "", subtitle: "", bullets: "", cta: "", footer: "", logo: "", font: DEFAULT_FONT, textScale: 1 };
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const contrast = (hex: string) => { const h = hex.replace("#", ""); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111827" : "#ffffff"; };
 function wrap(text: string, maxChars: number): string[] {
@@ -47,7 +48,7 @@ function buildSvg(d: Data, exportMode = false): string {
   const { w, h } = FORMATS[d.fmt]; const pad = Math.round(w * 0.08);
   const ink = d.light ? "#ffffff" : "#111827"; const sub = d.light ? "rgba(255,255,255,0.88)" : "#374151";
   const tall = h / w > 1.6;
-  const titleSize = Math.round(w * (tall ? 0.11 : d.fmt === "banniereweb" ? 0.07 : 0.085));
+  const titleSize = Math.round(w * (tall ? 0.11 : d.fmt === "banniereweb" ? 0.07 : 0.085) * (d.textScale || 1));
   const lh = titleSize * 1.12;
   const innerX = d.layout === "cote" ? Math.round(w * 0.16) + pad : pad;
   const contentW = d.layout === "cote" ? w - innerX - pad : w - pad * 2;
@@ -96,7 +97,7 @@ function buildSvg(d: Data, exportMode = false): string {
   if (d.footer) extras.push(`<text x="${pad}" y="${h - pad * 0.55}" font-size="${Math.round(titleSize * 0.34)}" fill="${sub}">${esc(d.footer)}</text>`);
   if (d.logo) { const ls = Math.round(w * 0.16); extras.push(`<image href="${d.logo}" x="${w - pad - ls}" y="${pad * 0.5}" width="${ls}" height="${ls}" preserveAspectRatio="xMidYMid meet"/>`); }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Helvetica, sans-serif">${bg}${deco.join("")}${body}${extras.join("")}${exportMode ? "" : ""}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${d.font || "Arial, Helvetica, sans-serif"}">${bg}${deco.join("")}${body}${extras.join("")}${exportMode ? "" : ""}</svg>`;
 }
 
 function thumb(pi: number, lay: Layout): string {
@@ -150,6 +151,19 @@ export default function SocialVisual() {
           </select>
         </div>
         <div><p className="label">Mise en page</p><div className="grid grid-cols-5 gap-1">{LAYOUTS.map((l) => <button key={l} onClick={() => up({ layout: l })} className={`rounded-md border px-1 py-1.5 text-xs capitalize ${d.layout === l ? "border-brand bg-brand-soft font-semibold" : "border-line bg-white"}`}>{l}</button>)}</div></div>
+        <div className="rounded-xl border border-line bg-paper p-3">
+          <p className="label">Mise en forme manuelle</p>
+          <div className="mt-1 grid gap-3 sm:grid-cols-2">
+            <label className="block"><span className="text-xs text-muted">Police</span>
+              <select className="field mt-1" value={d.font} onChange={(e) => up({ font: e.target.value })} style={{ fontFamily: d.font }}>
+                {FONTS.map(([lab, val]) => <option key={val} value={val} style={{ fontFamily: val }}>{lab}</option>)}
+              </select>
+            </label>
+            <div><span className="text-xs text-muted">Taille du texte</span>
+              <div className="mt-1 flex gap-1">{SCALES.map(([lab, val]) => <button key={lab} onClick={() => up({ textScale: val })} className={`flex-1 rounded-lg border px-2 py-2 text-xs ${(d.textScale || 1) === val ? "border-brand bg-brand-soft font-semibold text-brand-dark" : "border-line bg-white"}`}>{lab}</button>)}</div>
+            </div>
+          </div>
+        </div>
         <div><p className="label">Fond</p>
           <div className="mb-2 flex gap-2">{([["degrade", "Dégradé"], ["couleur", "Couleur"], ["image", "Photo"]] as const).map(([k, l]) => <button key={k} onClick={() => up({ bgType: k })} className={`rounded-lg border px-3 py-1.5 text-sm ${d.bgType === k ? "border-brand bg-brand-soft font-semibold" : "border-line bg-white"}`}>{l}</button>)}</div>
           {d.bgType !== "image" && <div className="flex flex-wrap gap-2">{PALETTES.map((p, i) => <button key={i} onClick={() => up({ c1: p.c1, c2: p.c2, accent: p.accent, light: p.light })} className={`h-8 w-8 rounded-full border-2 ${d.c1 === p.c1 ? "border-brand ring-2 ring-brand/30" : "border-line"}`} style={{ background: `linear-gradient(135deg,${p.c1},${p.c2})` }} />)}</div>}

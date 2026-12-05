@@ -4,25 +4,28 @@ import QRCode from "qrcode";
 import { load, save } from "@/lib/storage";
 import { download } from "@/lib/format";
 import { usePlan, isPremium } from "@/lib/plan";
+import { FONTS, SCALES, DEFAULT_FONT } from "@/lib/formatting";
 import Link from "next/link";
 
 // Carte de visite : plusieurs modèles originaux, QR vCard, export HD.
-interface Card { name: string; job: string; company: string; phone: string; whatsapp: string; email: string; address: string; website: string; color: string; template: string }
-const DEF: Card = { name: "", job: "", company: "", phone: "", whatsapp: "", email: "", address: "", website: "", color: "#0a4aa3", template: "classique" };
+interface Card { name: string; job: string; company: string; phone: string; whatsapp: string; email: string; address: string; website: string; color: string; template: string; font: string; textScale: number }
+const DEF: Card = { name: "", job: "", company: "", phone: "", whatsapp: "", email: "", address: "", website: "", color: "#0a4aa3", template: "classique", font: "Arial, Helvetica, sans-serif", textScale: 1 };
 const COLORS = ["#0a4aa3", "#111827", "#14532d", "#7c2d12", "#5b21b6", "#be123c", "#b45309", "#0f766e"];
+const sc = (c: Card) => c.textScale || 1;
 
 const vcard = (c: Card) => ["BEGIN:VCARD", "VERSION:3.0", `N:${c.name}`, `FN:${c.name}`, c.company && `ORG:${c.company}`, c.job && `TITLE:${c.job}`, c.phone && `TEL;TYPE=CELL:${c.phone}`, c.whatsapp && `TEL;TYPE=WhatsApp:${c.whatsapp}`, c.email && `EMAIL:${c.email}`, c.website && `URL:${c.website}`, c.address && `ADR:;;${c.address};;;;`, "END:VCARD"].filter(Boolean).join("\n");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const W = 1012, H = 588;
 
 const initials = (n: string) => { const p = (n || "").trim().split(/\s+/).filter(Boolean); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || "●"; };
-const nameBlock = (c: Card, x: number, y: number, nf: string, jf: string, anchor = "start") =>
-  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="46" font-weight="800" fill="${nf}">${esc(c.name || "Votre nom")}</text>
-   <text x="${x}" y="${y + 44}" text-anchor="${anchor}" font-size="26" fill="${jf}">${esc(c.job || "Votre activité")}</text>
-   ${c.company ? `<text x="${x}" y="${y + 82}" text-anchor="${anchor}" font-size="22" fill="${jf}" opacity="0.85">${esc(c.company)}</text>` : ""}`;
+const nameBlock = (c: Card, x: number, y: number, nf: string, jf: string, anchor = "start") => { const s = sc(c); return
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${46 * s}" font-weight="800" fill="${nf}">${esc(c.name || "Votre nom")}</text>
+   <text x="${x}" y="${y + 44 * s}" text-anchor="${anchor}" font-size="${26 * s}" fill="${jf}">${esc(c.job || "Votre activité")}</text>
+   ${c.company ? `<text x="${x}" y="${y + 82 * s}" text-anchor="${anchor}" font-size="${22 * s}" fill="${jf}" opacity="0.85">${esc(c.company)}</text>` : ""}`; };
 const contacts = (c: Card, x: number, y: number, fill: string, anchor = "start") => {
+  const s = sc(c);
   const items = [c.phone && `Tél : ${c.phone}`, c.whatsapp && `WhatsApp : ${c.whatsapp}`, c.email && `Email : ${c.email}`, c.address && c.address, c.website && c.website].filter(Boolean) as string[];
-  return items.map((t, i) => `<text x="${x}" y="${y + i * 42}" text-anchor="${anchor}" font-size="24" fill="${fill}">${esc(t)}</text>`).join("");
+  return items.map((t, i) => `<text x="${x}" y="${y + i * 42 * s}" text-anchor="${anchor}" font-size="${24 * s}" fill="${fill}">${esc(t)}</text>`).join("");
 };
 const qrImg = (qr: string, x: number, y: number, s = 190) => qr ? `<image x="${x}" y="${y}" width="${s}" height="${s}" href="${qr}"/>` : "";
 const brand = (fill: string) => `<text x="60" y="${H - 26}" font-size="18" fill="${fill}">Carte créée avec NaamouApps</text>`;
@@ -71,7 +74,7 @@ export default function BusinessCard() {
   const activeId = premium ? c.template : (FREE_IDS.includes(c.template) ? c.template : FREE_IDS[0]);
   const tpl = TEMPLATES.find((t) => t.id === activeId) || TEMPLATES[0];
 
-  const svg = (scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W * scale}" height="${H * scale}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif">
+  const svg = (scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W * scale}" height="${H * scale}" viewBox="0 0 ${W} ${H}" font-family="${c.font || "Arial, Helvetica, sans-serif"}">
     <defs><clipPath id="rc"><rect width="${W}" height="${H}" rx="28"/></clipPath></defs>
     <g clip-path="url(#rc)"><rect width="${W}" height="${H}" fill="#ffffff"/>${tpl.draw(c, qr)}</g>
     <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="28" fill="none" stroke="#e5e7eb"/></svg>`;
@@ -110,7 +113,23 @@ export default function BusinessCard() {
         {field("email", "E-mail")}
         {field("address", "Adresse / ville")}
         {field("website", "Site ou page (facultatif)")}
-        <div><p className="label">Couleur</p><div className="flex flex-wrap gap-2">{COLORS.map((col) => <button key={col} onClick={() => up({ color: col })} className={`h-8 w-8 rounded-full border-2 ${c.color === col ? "border-brand ring-2 ring-brand/30" : "border-line"}`} style={{ background: col }} aria-label={col} />)}</div></div>
+        <div><p className="label">Couleur</p><div className="flex flex-wrap items-center gap-2">{COLORS.map((col) => <button key={col} onClick={() => up({ color: col })} className={`h-8 w-8 rounded-full border-2 ${c.color === col ? "border-brand ring-2 ring-brand/30" : "border-line"}`} style={{ background: col }} aria-label={col} />)}
+          <label className="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-line text-xs" title="Couleur personnalisée">🎨<input type="color" value={c.color} onChange={(e) => up({ color: e.target.value })} className="absolute h-0 w-0 opacity-0" /></label>
+        </div></div>
+
+        <div className="rounded-xl border border-line bg-paper p-3">
+          <p className="label">Mise en forme manuelle</p>
+          <div className="mt-1 grid gap-3 sm:grid-cols-2">
+            <label className="block"><span className="text-xs text-muted">Police</span>
+              <select className="field mt-1" value={c.font} onChange={(e) => up({ font: e.target.value })} style={{ fontFamily: c.font }}>
+                {FONTS.map(([lab, val]) => <option key={val} value={val} style={{ fontFamily: val }}>{lab}</option>)}
+              </select>
+            </label>
+            <div><span className="text-xs text-muted">Taille du texte</span>
+              <div className="mt-1 flex gap-1">{SCALES.map(([lab, val]) => <button key={lab} onClick={() => up({ textScale: val })} className={`flex-1 rounded-lg border px-2 py-2 text-xs ${sc(c) === val ? "border-brand bg-brand-soft font-semibold text-brand-dark" : "border-line bg-white"}`}>{lab}</button>)}</div>
+            </div>
+          </div>
+        </div>
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <div className="overflow-hidden rounded-xl border border-line shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg(1) }} style={{ width: "100%" }} />
