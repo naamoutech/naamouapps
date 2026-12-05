@@ -119,7 +119,7 @@ export default function Home() {
         <HeroBanner />
         <div className="relative mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
           <a href="#solutions" onClick={reveal} className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
-          <Link href="/pro/" onClick={reveal} className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
+          <Link href="/pro/" onClick={reveal} className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro</Link>
         </div>
       </section>
 
