@@ -176,6 +176,15 @@ export const tools: Tool[] = [
     icon: "🧾",
   },
   {
+    slug: "facturation-pro",
+    category: "commerce",
+    name: "Facturation Pro (50 modèles)",
+    short: "50 modèles de factures, devis, proforma et reçus de caisse.",
+    description: "Factures, devis, proformas et reçus de caisse sur 50 modèles élégants, avec TVA, remise, devise, signature électronique et export PDF. Version Pro : logo, en-tête et pied de page, cachet, envoi par e-mail et WhatsApp, fichier clients et articles. Gratuit : 5 modèles de facture + 1 reçu, téléchargement PDF et signature.",
+    keywords: ["facture", "facturation", "devis", "proforma", "reçu", "recu", "reçu de caisse", "modèle", "pdf", "tva", "cachet", "signature", "logo", "client", "vente"],
+    icon: "📄",
+  },
+  {
     slug: "marge-prix-de-vente",
     category: "finance",
     name: "Marge et prix de vente",

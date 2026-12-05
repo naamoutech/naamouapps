@@ -23,6 +23,7 @@ const modules: Record<string, React.ComponentType> = {
   "compresser": dynamic(() => import("@/tools/Compress"), { ssr: false, loading: Loading }),
   "qr-code": dynamic(() => import("@/tools/QrCode"), { ssr: false, loading: Loading }),
   "facture-rapide": dynamic(() => import("@/tools/Invoice"), { ssr: false, loading: Loading }),
+  "facturation-pro": dynamic(() => import("@/tools/Facturation"), { ssr: false, loading: Loading }),
   "marge-prix-de-vente": dynamic(() => import("@/tools/Margin"), { ssr: false, loading: Loading }),
   "tva-ht-ttc": dynamic(() => import("@/tools/Vat"), { ssr: false, loading: Loading }),
   "pret-mensualites": dynamic(() => import("@/tools/Loan"), { ssr: false, loading: Loading }),
