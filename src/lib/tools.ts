@@ -24,12 +24,11 @@ export const categories: Category[] = [
   { id: "bureau", name: "Bureau", description: "CV, lettres, contrats et quittances, réunions et présence, inspection HSE, paie, VPN, et vos fichiers PDF, Word, Excel.", icon: "🗂️" },
   { id: "finance", name: "Finance", description: "Convertir les monnaies et les unités, calculer la TVA, la marge, un prêt et partager des dépenses.", icon: "💱" },
   { id: "commerce", name: "Commerce", description: "Factures et reçus, ardoise clients, caisse, factures impayées, fret, QR code et tontine.", icon: "📦" },
-  { id: "image", name: "Image et design", description: "Studio com : visuels pour les réseaux (50 modèles), messages, planning, logo, détourage, retouche et filigrane.", icon: "🎨" },
-  { id: "evenementiel", name: "Événementiel", description: "Carte d'invitation à partager : RSVP, photos, programme, dress code.", icon: "🎉" },
+  { id: "evenementiel", name: "Event & Daily", description: "Invitations, billetterie, badges, tirages, discours — et le studio design : visuels (50 modèles), messages, planning, logo, détourage, retouche et filigrane.", icon: "🎉" },
 ];
 
 // Anciennes adresses (avant le regroupement des menus) : redirigées vers la nouvelle place
-export const LEGACY_CATEGORIES: Record<string, string> = { gestion: "bureau", documents: "bureau", pratique: "", argent: "finance", fichiers: "bureau" };
+export const LEGACY_CATEGORIES: Record<string, string> = { gestion: "bureau", documents: "bureau", pratique: "", argent: "finance", fichiers: "bureau", image: "evenementiel" };
 export const LEGACY_TOOLS: [string, string][] = [
   ["documents", "cv-lettre-motivation"], ["documents", "lettres-attestations"], ["gestion", "gestionnaire-taches"],
   ["gestion", "tontine-journaliere"], ["commerce", "marge-prix-de-vente"], ["pratique", "qr-code"],
@@ -38,12 +37,16 @@ export const LEGACY_TOOLS: [string, string][] = [
   ["argent", "pret-mensualites"], ["argent", "tva-ht-ttc"],
   ["fichiers", "lecteur-fichiers"], ["fichiers", "compresser"], ["fichiers", "fusionner-pdf"],
   ["fichiers", "photos-en-pdf"], ["fichiers", "extraire-pages-pdf"],
+  // Anciennes adresses /image/… → désormais dans Événementiel
+  ["image", "createur-logo"], ["image", "detourage-photo"], ["image", "retouche-photo"],
+  ["image", "texte-en-image"], ["image", "convertisseur-images"], ["image", "createur-visuels"],
+  ["image", "modeles-messages"], ["image", "planning-publication"], ["image", "filigrane"],
 ];
 
 export const tools: Tool[] = [
   {
     slug: "createur-logo",
-    category: "image",
+    category: "evenementiel",
     name: "Créateur de logo",
     short: "Un logo professionnel en quelques clics, gratuit.",
     description: "Choisissez un modèle, écrivez le nom de votre entreprise, ajustez couleurs et symbole, puis téléchargez votre logo en haute qualité (PNG et SVG).",
@@ -88,7 +91,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "detourage-photo",
-    category: "image",
+    category: "evenementiel",
     name: "Détourage photo HD",
     short: "Retirez l'arrière-plan d'une photo, en haute qualité.",
     description: "Retirez automatiquement l'arrière-plan d'une photo (personne, produit, objet) et gardez la taille d'origine. Fond transparent, blanc, couleur ou image. Tout se fait dans votre appareil.",
@@ -97,7 +100,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "retouche-photo",
-    category: "image",
+    category: "evenementiel",
     name: "Retouche et réparation photo",
     short: "Effacez rayures, taches et petits défauts.",
     description: "Peignez la partie abîmée ou à effacer : elle est reconstruite à partir des pixels voisins, sans dénaturer la photo. Luminosité, contraste et couleurs inclus.",
@@ -155,7 +158,7 @@ export const tools: Tool[] = [
   },
   {
     slug: "texte-en-image",
-    category: "image",
+    category: "evenementiel",
     name: "Texte en image",
     short: "Transformez un texte en image propre à partager.",
     description:
@@ -302,7 +305,7 @@ export const tools: Tool[] = [
     keywords: ["paie", "salaire", "bulletin", "fiche", "net", "employé", "reçu", "prime"], icon: "🧾",
   },
   {
-    slug: "convertisseur-images", category: "image", name: "Convertisseur d'images",
+    slug: "convertisseur-images", category: "evenementiel", name: "Convertisseur d'images",
     short: "Alléger, redimensionner, changer JPG/PNG/WebP.",
     description: "Réduisez le poids d'une photo, changez sa taille et son format (JPG, PNG, WebP) pour WhatsApp, Facebook ou vos documents. Plusieurs images à la fois.",
     keywords: ["image", "photo", "convertir", "compresser", "redimensionner", "jpg", "png", "webp", "alléger"], icon: "🖼️",
@@ -356,13 +359,13 @@ export const tools: Tool[] = [
     keywords: ["tableau", "réunion", "projet", "kanban", "colonnes", "cartes", "tâches", "organisation", "équipe"], icon: "📋",
   },
   {
-    slug: "createur-visuels", category: "image", name: "Créateur de visuels",
+    slug: "createur-visuels", category: "evenementiel", name: "Créateur de visuels",
     short: "Post, story, bannière, flyer : visuels prêts pour les réseaux.",
     description: "Créez des visuels pour Facebook, WhatsApp et Instagram : post carré, story, bannière ou flyer. Fond couleur, dégradé ou photo, titre, texte, bouton, logo, puis export en image HD.",
     keywords: ["visuel", "post", "story", "bannière", "flyer", "affiche", "publicité", "infographie", "réseaux", "facebook", "instagram", "design"], icon: "🎨",
   },
   {
-    slug: "modeles-messages", category: "image", name: "Modèles de messages",
+    slug: "modeles-messages", category: "evenementiel", name: "Modèles de messages",
     short: "Promo, nouveauté, recrutement… textes prêts + hashtags.",
     description: "Rédigez vos publications en quelques secondes : promotion, nouveau produit, ouverture, recrutement, événement, remerciement. Texte prêt avec hashtags, à copier ou partager sur WhatsApp.",
     keywords: ["message", "publication", "post", "texte", "promo", "annonce", "recrutement", "publicité", "communication", "hashtag", "communauté"], icon: "✏️",
@@ -386,13 +389,13 @@ export const tools: Tool[] = [
     keywords: ["idée", "suggestion", "proposition", "remarque", "avis", "feedback", "contact", "amélioration"], icon: "💡",
   },
   {
-    slug: "planning-publication", category: "image", name: "Planning de publication",
+    slug: "planning-publication", category: "evenementiel", name: "Planning de publication",
     short: "Quoi poster chaque jour de la semaine, par réseau.",
     description: "Planifiez vos publications de la semaine : jour, heure, réseau (WhatsApp, Facebook, Instagram, TikTok) et contenu à publier, avec suivi « fait ». Planning imprimable en PDF.",
     keywords: ["planning", "publication", "calendrier", "réseaux", "community", "post", "semaine", "contenu", "programmer"], icon: "📅",
   },
   {
-    slug: "filigrane", category: "image", name: "Filigrane sur photo",
+    slug: "filigrane", category: "evenementiel", name: "Filigrane sur photo",
     short: "Protégez vos photos avec un texte ou logo en filigrane.",
     description: "Ajoutez un filigrane (texte ou logo) sur vos photos pour les protéger : transparence, taille, position ou mosaïque qui couvre toute l'image. Export en PNG, tout dans votre appareil.",
     keywords: ["filigrane", "watermark", "protéger", "photo", "logo", "marque", "copyright", "mosaïque"], icon: "🔏",
