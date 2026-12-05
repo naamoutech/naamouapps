@@ -17,7 +17,7 @@ export default function HeaderBanner() {
   const ad = ads.length ? ads[Math.floor(Math.random() * ads.length)] : null;
 
   return (
-    <div className="relative mx-2 hidden h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border border-line bg-paper md:flex">
+    <div className="relative mx-2 hidden h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border border-line bg-paper 2xl:flex">
       <span className="absolute left-2 top-0.5 z-10 text-[8px] uppercase tracking-wide text-muted">Publicité</span>
       {ad ? (
         <a href={ad.link || "#"} target="_blank" rel="noopener sponsored" className="flex h-full w-full items-center justify-center">
