@@ -36,7 +36,7 @@ export default function PublishPlanner() {
   const del = (j: string, id: string) => up({ days: { ...d.days, [j]: d.days[j].filter((x) => x.id !== id) } });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,460px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
       <div className="space-y-3">
         <label className="block"><span className="label">Semaine</span><input className="field" value={d.semaine} onChange={(e) => up({ semaine: e.target.value })} placeholder="Ex. Semaine du 8 au 14 décembre" /></label>
         <div className="rounded-lg bg-brand-soft p-2 text-xs text-ink/80"><b>Idées :</b> {IDEES.join(" · ")}</div>

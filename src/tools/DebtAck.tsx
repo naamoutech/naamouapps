@@ -37,7 +37,7 @@ export default function DebtAck() {
   const up = (p: Partial<Data>) => { const n = { ...d, ...p }; setD(n); save("reconnaissance-dette", n); };
   const f = (k: keyof Data, label: string, ph = "", numeric = false) => <label className="block"><span className="label">{label}</span><input className="field" inputMode={numeric ? "numeric" : undefined} value={d[k]} onChange={(e) => up({ [k]: e.target.value } as Partial<Data>)} placeholder={ph} /></label>;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <div className="space-y-3">
         {f("debiteur", "Débiteur (qui doit)", "Nom de l'emprunteur")}
         <label className="block"><span className="label">Coordonnées / pièce (facultatif)</span><textarea className="field h-14" value={d.debiteurInfo} onChange={(e) => up({ debiteurInfo: e.target.value })} placeholder="CNI n°, adresse, téléphone…" /></label>

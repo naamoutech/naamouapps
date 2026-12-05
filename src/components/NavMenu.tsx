@@ -29,7 +29,7 @@ export function MobileMenu() {
   useEffect(() => setOpen(false), [pathname]);
   return (
     <div className="lg:hidden">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-ghost whitespace-nowrap px-3 py-2 text-sm max-[380px]:px-2 sm:px-4 sm:text-base">{open ? "✕ Fermer" : "☰ Menu"}</button>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-ghost whitespace-nowrap px-3 py-2 text-sm max-[380px]:px-2 sm:px-4 sm:text-base">{open ? "✕" : "☰"}<span className="hidden min-[430px]:inline"> {open ? "Fermer" : "Menu"}</span></button>
       {open && (
         <>
           <div className="fixed inset-0 top-[4.6rem] z-20 bg-black/20" onClick={() => setOpen(false)} />

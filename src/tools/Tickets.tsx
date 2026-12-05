@@ -60,7 +60,7 @@ export default function Tickets() {
       </div>
 
       {tab === "billets" ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           <div className="space-y-3">
             <label className="block"><span className="label">Événement</span><input className="field" value={d.nom} onChange={(e) => up({ nom: e.target.value })} placeholder="Ex. Concert, mariage, conférence" /></label>
             <div className="grid grid-cols-2 gap-3"><label className="block"><span className="label">Date</span><input className="field" value={d.date} onChange={(e) => up({ date: e.target.value })} /></label><label className="block"><span className="label">Lieu</span><input className="field" value={d.lieu} onChange={(e) => up({ lieu: e.target.value })} /></label></div>

@@ -114,7 +114,7 @@ export default function Payslip() {
   const admin = d.template === "administratif";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
       <div className="space-y-3">
         <div><p className="label">Modèle</p>
           <div className="grid grid-cols-2 gap-2">

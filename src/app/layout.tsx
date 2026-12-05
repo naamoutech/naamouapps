@@ -33,11 +33,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <DesktopMenu />
             <div className="ml-auto flex items-center gap-2"><GlobalSearch /><MobileMenu />
             <Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold max-[380px]:px-2 sm:px-4 sm:py-2.5 sm:text-base text-white hover:bg-brand">
-              Espace Pro
+              <span className="min-[430px]:hidden">Pro</span><span className="hidden min-[430px]:inline">Espace Pro</span>
             </Link></div>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <main className="mx-auto max-w-6xl overflow-x-hidden px-4 py-8">{children}</main>
         <footer className="mt-16 border-t border-line/70 bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted md:flex-row md:justify-between">
             <div><p>© {new Date().getFullYear()} NaamouApps — by TOD — un service Naamou Group.</p><p className="mt-1"><Link href="/conditions-utilisation/" className="hover:text-brand hover:underline">Conditions d&apos;utilisation</Link> · <Link href="/confidentialite/" className="hover:text-brand hover:underline">Politique de confidentialité</Link> · <Link href="/bureau/boite-idees/" className="hover:text-brand hover:underline">Boîte à idées</Link></p></div>

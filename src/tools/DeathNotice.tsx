@@ -49,7 +49,7 @@ export default function DeathNotice() {
   const f = (k: keyof Data, label: string, ph = "") => <label className="block"><span className="label">{label}</span><input className="field" value={d[k]} onChange={(e) => up({ [k]: e.target.value })} placeholder={ph} /></label>;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <div className="space-y-3">
         <label className="block"><span className="label">Formule</span><select className="field" value={d.formule} onChange={(e) => up({ formule: e.target.value })}>{Object.keys(PHRASE).map((x) => <option key={x}>{x}</option>)}</select></label>
         {f("annonce", "Annoncé par (famille)", "Ex. La famille Diallo")}

@@ -47,7 +47,7 @@ export default function Badges() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <div className="space-y-3">
         <label className="block"><span className="label">Nom de l&apos;événement</span><input className="field" value={d.event} onChange={(e) => up({ event: e.target.value })} placeholder="Ex. Forum des entrepreneurs" /></label>
         <div className="grid grid-cols-2 gap-3">

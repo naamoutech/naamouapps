@@ -113,7 +113,7 @@ export default function BusinessCard() {
         <div><p className="label">Couleur</p><div className="flex flex-wrap gap-2">{COLORS.map((col) => <button key={col} onClick={() => up({ color: col })} className={`h-8 w-8 rounded-full border-2 ${c.color === col ? "border-brand ring-2 ring-brand/30" : "border-line"}`} style={{ background: col }} aria-label={col} />)}</div></div>
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="overflow-hidden rounded-xl border border-line shadow-sm" dangerouslySetInnerHTML={{ __html: svg(1) }} style={{ width: "100%" }} />
+        <div className="overflow-hidden rounded-xl border border-line shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg(1) }} style={{ width: "100%" }} />
         <div className="mt-3 flex flex-wrap gap-2">
           <button className="btn" onClick={downloadCard}>⬇ Carte HD (PNG)</button>
           <button className="btn-ghost" onClick={downloadVcf}>⬇ Contact (.vcf)</button>

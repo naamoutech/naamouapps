@@ -41,7 +41,7 @@ export default function ContribReceipt() {
   const up = (p: Partial<Data>) => { const n = { ...d, ...p }; setD(n); save("recu-cotisation", n); };
   const f = (k: keyof Data, label: string, ph = "", numeric = false) => <label className="block"><span className="label">{label}</span><input className="field" inputMode={numeric ? "numeric" : undefined} value={d[k]} onChange={(e) => up({ [k]: e.target.value } as Partial<Data>)} placeholder={ph} /></label>;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <div className="space-y-3">
         {f("orga", "Organisation / association", "Nom du groupe")}
         <label className="block"><span className="label">Coordonnées (en-tête)</span><textarea className="field h-14" value={d.orgaInfo} onChange={(e) => up({ orgaInfo: e.target.value })} placeholder="Adresse, téléphone…" /></label>

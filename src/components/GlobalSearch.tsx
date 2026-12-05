@@ -71,9 +71,9 @@ export default function GlobalSearch() {
     <>
       <div className="flex items-center gap-1">
         <button onClick={() => setOpen(true)} aria-label="Rechercher un outil" className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-muted hover:border-brand hover:text-brand">
-          <span>🔍</span><span className="hidden lg:inline">Rechercher un outil…</span>
+          <span>🔍</span><span className="hidden xl:inline">Rechercher un outil…</span>
         </button>
-        <button onClick={openAndSpeak} aria-label="Rechercher par la voix" title="Rechercher par la voix" className="rounded-lg border border-line bg-paper px-2.5 py-2 text-base hover:border-brand hover:bg-brand-soft">🎤</button>
+        <button onClick={openAndSpeak} aria-label="Rechercher par la voix" title="Rechercher par la voix" className="hidden rounded-lg border border-line bg-paper px-2.5 py-2 text-base hover:border-brand hover:bg-brand-soft xl:inline-flex">🎤</button>
       </div>
 
       {open && (

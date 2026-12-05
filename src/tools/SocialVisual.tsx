@@ -127,7 +127,7 @@ export default function SocialVisual() {
   const groups = Array.from(new Set(Object.values(FORMATS).map((x) => x.group)));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,370px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)]">
       <div className="space-y-3">
         <div className="flex gap-2">
           <button className="btn flex-1" onClick={() => setGallery((v) => !v)}>🎨 Modèles (50)</button>
@@ -164,7 +164,7 @@ export default function SocialVisual() {
         <label className="block"><span className="label">Logo (facultatif)</span><input type="file" accept="image/*" className="text-sm" onChange={(e) => upImg(e.target.files?.[0], "logo")} />{d.logo && <button className="ml-2 text-xs underline" onClick={() => up({ logo: "" })}>Retirer</button>}</label>
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="mx-auto overflow-hidden rounded-xl border border-line shadow-sm" style={{ maxWidth: h / w > 1.3 ? 340 : "100%" }} dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="mx-auto overflow-hidden rounded-xl border border-line shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" style={{ maxWidth: h / w > 1.3 ? 340 : "100%" }} dangerouslySetInnerHTML={{ __html: svg }} />
         <div className="mt-3"><button className="btn" onClick={dl}>⬇ Télécharger le visuel (PNG HD)</button></div>
         <p className="mt-2 text-xs text-muted">Formats réseaux et banderoles d&apos;impression. Pour une banderole, gardez le texte court et gros.</p>
       </div>

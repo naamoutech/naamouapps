@@ -43,7 +43,7 @@ export default function Watermark() {
   const dl = () => { cv.current!.toBlob((b) => b && download(b, "image-filigrane.png"), "image/png"); };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <div className="space-y-3">
         <label className="block"><span className="label">Votre photo</span><input type="file" accept="image/*" className="text-sm" onChange={(e) => loadImg(e.target.files?.[0], "base")} /></label>
         <div><p className="label">Filigrane</p><div className="flex gap-2">{([[false, "Texte"], [true, "Logo"]] as const).map(([v, l]) => <button key={l} onClick={() => setUseLogo(v)} className={`rounded-lg border px-3 py-1.5 text-sm ${useLogo === v ? "border-brand bg-brand-soft font-semibold" : "border-line bg-white"}`}>{l}</button>)}</div></div>

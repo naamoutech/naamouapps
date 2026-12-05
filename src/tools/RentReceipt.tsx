@@ -38,7 +38,7 @@ export default function RentReceipt() {
   const up = (p: Partial<Data>) => { const n = { ...d, ...p }; setD(n); save("quittance-loyer", n); };
   const f = (k: keyof Data, label: string, ph = "", numeric = false) => <label className="block"><span className="label">{label}</span><input className="field" inputMode={numeric ? "numeric" : undefined} value={d[k]} onChange={(e) => up({ [k]: e.target.value } as Partial<Data>)} placeholder={ph} /></label>;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <div className="space-y-3">
         {f("bailleur", "Bailleur (propriétaire)", "Nom du propriétaire")}
         <label className="block"><span className="label">Coordonnées bailleur</span><textarea className="field h-16" value={d.bailleurInfo} onChange={(e) => up({ bailleurInfo: e.target.value })} placeholder="Adresse, téléphone…" /></label>
