@@ -38,6 +38,7 @@ export default function Dashboard() {
   const [users, setUsers] = useState<User[] | null>(null);
   const [am, setAm] = useState(1);
   const [promos, setPromos] = useState<Promo[] | null>(null);
+  const [resets, setResets] = useState<{ login: string; name?: string; reset_code: string; reset_expires: string }[]>([]);
   const [np, setNp] = useState({ text: "", link: "", price: "", old_price: "", cta: "" });
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
@@ -61,6 +62,8 @@ export default function Dashboard() {
       if (ru.ok) { const d = await ru.json(); setUsers(Array.isArray(d.users) ? d.users : []); }
       const rp = await fetch(b2 + "/admin/promos", { headers: { "x-admin-key": key } });
       if (rp.ok) { const d = await rp.json(); setPromos(Array.isArray(d.promos) ? d.promos : []); }
+      const rr = await fetch(b2 + "/admin/resets", { headers: { "x-admin-key": key } });
+      if (rr.ok) { const d = await rr.json(); setResets(Array.isArray(d.resets) ? d.resets : []); }
       setState("idle");
     } catch (e) { setState("error"); setErr(e instanceof Error ? e.message : "Erreur. Vérifiez que le serveur (VPS) est en ligne."); }
   };
@@ -200,6 +203,20 @@ export default function Dashboard() {
       {promos && (
         <div className="rounded-xl border border-line p-4">
           <p className="mb-2 text-sm font-semibold">📣 Barre promo du haut (pub produits)</p>
+          {resets.length > 0 && (
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+              <p className="text-sm font-semibold text-amber-800">🔑 Mots de passe oubliés — codes à transmettre</p>
+              <p className="mt-0.5 text-xs text-amber-800/80">Si l&apos;e-mail automatique n&apos;est pas configuré, envoie le code au client (WhatsApp/e-mail). Valable 30 min.</p>
+              <div className="mt-2 space-y-1">
+                {resets.map((r) => (
+                  <div key={r.login} className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-white px-2 py-1 text-sm">
+                    <span className="min-w-0 truncate">{r.login}</span>
+                    <span className="font-mono text-base font-bold tracking-widest">{r.reset_code}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid gap-2 sm:grid-cols-2">
             <input className="field" value={np.text} onChange={(e) => setNp({ ...np, text: e.target.value })} placeholder="Nom du produit (ex. Orange Nola Fun)" />
             <input className="field" value={np.link} onChange={(e) => setNp({ ...np, link: e.target.value })} placeholder="Lien du bouton (site, WhatsApp…) — facultatif" />
