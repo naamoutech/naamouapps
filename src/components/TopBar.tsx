@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
 import { usePlan, isPremium } from "@/lib/plan";
 
-interface Promo { id: number; text: string; link: string }
+interface Promo { id: number; text: string; link: string; price?: string; old_price?: string; cta?: string }
 
 export default function TopBar() {
   const premium = isPremium(usePlan());
@@ -24,15 +24,23 @@ export default function TopBar() {
 
   if (premium || promos.length === 0) return null;
   const p = promos[i % promos.length];
+  const hasPrice = !!(p.price || p.old_price);
 
   return (
     <div className="bg-ink text-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-center px-6 py-2 text-center text-sm">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-sm">
+        <span className="font-semibold text-accent">{p.text}</span>
+        {hasPrice && (
+          <span className="inline-flex items-center gap-2">
+            {p.price && <span className="font-bold">{p.price}</span>}
+            {p.old_price && <span className="text-white/60 line-through">{p.old_price}</span>}
+          </span>
+        )}
         {p.link ? (
-          <a href={p.link} target="_blank" rel="noopener sponsored" className="inline-flex max-w-full items-center gap-1.5 truncate font-medium hover:underline">
-            <span className="truncate">{p.text}</span><span aria-hidden>→</span>
+          <a href={p.link} target="_blank" rel="noopener sponsored" className="inline-flex items-center gap-1 rounded-md bg-accent px-3 py-1 text-xs font-bold text-white hover:brightness-110">
+            {p.cta || "Acheter"} <span aria-hidden>→</span>
           </a>
-        ) : <span className="truncate font-medium">{p.text}</span>}
+        ) : hasPrice ? null : <span aria-hidden>→</span>}
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ interface Stats { days: number; visitors: number; pageViews: number; byDay: { da
 interface Msg { id: number; type: string; name: string; email: string; message: string; created_at: string }
 interface Code { code: string; months: number; note: string; plan?: string; created_at: string; used_by: number | null; used_at: string | null }
 interface User { id: number; login: string; name: string; plan: string; validated: boolean; created_at: string; trial_ends_at: string; pro_until: string | null }
-interface Promo { id: number; text: string; link: string; active: boolean }
+interface Promo { id: number; text: string; link: string; price?: string; old_price?: string; cta?: string; active: boolean }
 const toolName = (slug: string) => tools.find((t) => t.slug === slug)?.name || slug;
 
 function Bars({ rows, label }: { rows: { name: string; v: number }[]; label: string }) {
@@ -37,7 +37,7 @@ export default function Dashboard() {
   const [users, setUsers] = useState<User[] | null>(null);
   const [am, setAm] = useState(1);
   const [promos, setPromos] = useState<Promo[] | null>(null);
-  const [np, setNp] = useState({ text: "", link: "" });
+  const [np, setNp] = useState({ text: "", link: "", price: "", old_price: "", cta: "" });
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
 
@@ -98,7 +98,7 @@ export default function Dashboard() {
     if (!np.text.trim()) return;
     const b2 = base.replace(/\/$/, "");
     await fetch(b2 + "/admin/promos", { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify(np) });
-    setNp({ text: "", link: "" }); reloadPromos();
+    setNp({ text: "", link: "", price: "", old_price: "", cta: "" }); reloadPromos();
   };
   const togglePromo = async (id: number) => { const b2 = base.replace(/\/$/, ""); await fetch(b2 + `/admin/promos/${id}/toggle`, { method: "POST", headers: { "x-admin-key": key } }); reloadPromos(); };
   const delPromo = async (id: number) => { const b2 = base.replace(/\/$/, ""); await fetch(b2 + `/admin/promos/${id}`, { method: "DELETE", headers: { "x-admin-key": key } }); reloadPromos(); };
@@ -173,17 +173,21 @@ export default function Dashboard() {
       {promos && (
         <div className="rounded-xl border border-line p-4">
           <p className="mb-2 text-sm font-semibold">📣 Barre promo du haut (pub produits)</p>
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <input className="field" value={np.text} onChange={(e) => setNp({ ...np, text: e.target.value })} placeholder="Message (ex. PROMO : -20% sur…)" />
-            <input className="field" value={np.link} onChange={(e) => setNp({ ...np, link: e.target.value })} placeholder="Lien au clic (facultatif)" />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input className="field" value={np.text} onChange={(e) => setNp({ ...np, text: e.target.value })} placeholder="Nom du produit (ex. Orange Nola Fun)" />
+            <input className="field" value={np.link} onChange={(e) => setNp({ ...np, link: e.target.value })} placeholder="Lien du bouton (site, WhatsApp…) — facultatif" />
+            <input className="field" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} placeholder="Prix (ex. 400 000 GNF)" />
+            <input className="field" value={np.old_price} onChange={(e) => setNp({ ...np, old_price: e.target.value })} placeholder="Ancien prix barré (ex. 800 000 GNF) — facultatif" />
+            <input className="field" value={np.cta} onChange={(e) => setNp({ ...np, cta: e.target.value })} placeholder="Bouton (défaut : Acheter)" />
             <button className="btn" onClick={addPromo}>Ajouter</button>
           </div>
+          <p className="mt-1 text-xs text-muted">Comment ça marche : tu ajoutes un produit ici → il s&apos;affiche en haut du site pour tous les visiteurs (pas les abonnés Pro). Plusieurs produits défilent toutes les 5 s. « Désactiver » le cache sans le supprimer.</p>
           {promos.length > 0 && (
             <div className="mt-3 space-y-2">
               {promos.map((pr) => (
                 <div key={pr.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-2 text-sm">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${pr.active ? "bg-green-100 text-green-700" : "bg-stone-100 text-stone-500"}`}>{pr.active ? "actif" : "inactif"}</span>
-                  <span className="min-w-0 flex-1 truncate">{pr.text}{pr.link && <span className="text-muted"> · {pr.link}</span>}</span>
+                  <span className="min-w-0 flex-1 truncate">{pr.text}{pr.price && <span className="font-semibold"> · {pr.price}</span>}{pr.old_price && <span className="text-muted line-through"> {pr.old_price}</span>}{pr.link && <span className="text-muted"> · {pr.link}</span>}</span>
                   <button onClick={() => togglePromo(pr.id)} className="rounded border border-line px-2 py-1 text-xs hover:bg-paper">{pr.active ? "Désactiver" : "Activer"}</button>
                   <button onClick={() => delPromo(pr.id)} className="rounded border border-line px-2 py-1 text-xs text-red-600 hover:bg-red-50">Supprimer</button>
                 </div>

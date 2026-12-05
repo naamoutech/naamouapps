@@ -57,7 +57,7 @@ app.get("/health", async () => ({ ok: true }));
 app.get("/plans", async () => ({ plans: PLANS, currency: "GNF" }));
 // Barre promo du haut (public) : messages actifs, défilés sur le site
 app.get("/promos", async () => {
-  const { rows } = await pool.query("SELECT id,text,link FROM promos WHERE active=true ORDER BY created_at DESC LIMIT 20");
+  const { rows } = await pool.query("SELECT id,text,link,price,old_price,cta FROM promos WHERE active=true ORDER BY created_at DESC LIMIT 20");
   return { promos: rows };
 });
 
@@ -209,8 +209,11 @@ app.get("/admin/promos", { preHandler: admin }, async () => { const { rows } = a
 app.post("/admin/promos", { preHandler: admin }, async (req) => {
   const text = String(req.body?.text || "").trim().slice(0, 200);
   const link = String(req.body?.link || "").trim().slice(0, 400);
+  const price = String(req.body?.price || "").trim().slice(0, 40);
+  const oldPrice = String(req.body?.old_price || "").trim().slice(0, 40);
+  const cta = (String(req.body?.cta || "").trim().slice(0, 30)) || "Acheter";
   if (!text) return { ok: false };
-  const { rows } = await pool.query("INSERT INTO promos(text,link) VALUES($1,$2) RETURNING *", [text, link]);
+  const { rows } = await pool.query("INSERT INTO promos(text,link,price,old_price,cta) VALUES($1,$2,$3,$4,$5) RETURNING *", [text, link, price, oldPrice, cta]);
   return { promo: rows[0] };
 });
 app.post("/admin/promos/:id/toggle", { preHandler: admin }, async (req) => { const { rows } = await pool.query("UPDATE promos SET active=NOT active WHERE id=$1 RETURNING *", [req.params.id]); return { promo: rows[0] }; });

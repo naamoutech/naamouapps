@@ -97,8 +97,15 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS validate_token TEXT;
 -- Barre promo du haut : messages/pubs produits gérés par l'admin (contenu dynamique, défilant)
 CREATE TABLE IF NOT EXISTS promos (
   id         BIGSERIAL PRIMARY KEY,
-  text       TEXT NOT NULL,            -- le message affiché (ex. « PROMO -20% sur… »)
+  text       TEXT NOT NULL,            -- nom du produit / message (ex. « Orange Nola Fun »)
   link       TEXT DEFAULT '',          -- lien au clic (site, WhatsApp…) ; vide = non cliquable
+  price      TEXT DEFAULT '',          -- prix actuel (ex. « 400 000 GNF »)
+  old_price  TEXT DEFAULT '',          -- ancien prix barré (ex. « 800 000 GNF »)
+  cta        TEXT DEFAULT 'Acheter',   -- libellé du bouton
   active     BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Migration pour les bases déjà créées (sans erreur si la colonne existe)
+ALTER TABLE promos ADD COLUMN IF NOT EXISTS price     TEXT DEFAULT '';
+ALTER TABLE promos ADD COLUMN IF NOT EXISTS old_price TEXT DEFAULT '';
+ALTER TABLE promos ADD COLUMN IF NOT EXISTS cta       TEXT DEFAULT 'Acheter';
