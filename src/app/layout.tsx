@@ -8,7 +8,7 @@ import Analytics from "@/components/Analytics";
 import ExitGuard from "@/components/ExitGuard";
 import Translator from "@/components/Translator";
 import LangSwitch from "@/components/LangSwitch";
-import HideOnHome from "@/components/HideOnHome";
+import HideOnHome, { HideOnHomeAndPro } from "@/components/HideOnHome";
 import HeaderBanner from "@/components/HeaderBanner";
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <HeaderBanner />
             <HideOnHome><div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><MobileMenu /></div></HideOnHome>
             <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch />
-            <HideOnHome><Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-brand max-[380px]:px-2 sm:px-4 sm:py-2.5"><span className="lg:hidden">Pro</span><span className="hidden lg:inline">Espace Pro</span></Link></HideOnHome></div>
+            <HideOnHomeAndPro><Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-brand max-[380px]:px-2 sm:px-4 sm:py-2.5"><span className="lg:hidden">Pro</span><span className="hidden lg:inline">Espace Pro</span></Link></HideOnHomeAndPro></div>
           </div>
         </header>
         <main className="mx-auto max-w-6xl overflow-x-hidden px-4 py-8">{children}</main>
