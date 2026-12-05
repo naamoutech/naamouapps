@@ -116,12 +116,11 @@ export default function Home() {
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-accent/20" />
         <h1 className="relative mx-auto text-3xl font-extrabold leading-tight md:text-4xl xl:text-[2.75rem]">Plusieurs applis, une solution pour chaque problème.</h1>
-        <p className="relative mx-auto mt-2 max-w-5xl text-base text-white/90 lg:max-w-none lg:whitespace-nowrap lg:text-[clamp(0.8rem,1.15vw,1.15rem)]">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
-        <HeroBanner />
-        <div className="relative mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
+        <div className="relative mx-auto mt-4 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
           <a href="#solutions" onClick={reveal} className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
           <Link href="/pro/" onClick={reveal} className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro</Link>
         </div>
+        <HeroBanner />
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pt-8">
