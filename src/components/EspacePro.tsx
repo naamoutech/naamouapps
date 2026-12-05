@@ -46,7 +46,7 @@ export default function EspacePro() {
 
   // Connecté : compte
   if (status) {
-    const until = status.proUntil || status.trialEndsAt;
+    const until = status.proUntil || (status.inTrial ? status.trialEndsAt : null);
     return (
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">

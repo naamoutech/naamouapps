@@ -29,7 +29,7 @@ const sign = (u) => jwt.sign({ id: u.id, login: u.login }, JWT_SECRET, { expires
 function status(u) {
   const now = Date.now();
   const pro = u.pro_until && new Date(u.pro_until).getTime() > now;
-  const trial = !pro && new Date(u.trial_ends_at).getTime() > now;
+  const trial = false; // pas d'essai : gratuit ou Pro (par code), rien d'autre
   const plan = pro ? (u.plan && u.plan !== "gratuit" ? u.plan : "pro") : "gratuit";
   const devices = Array.isArray(u.devices) ? u.devices : [];
   return {
@@ -67,12 +67,12 @@ app.get("/ads", async () => {
   return { ads: rows };
 });
 
-// Inscription : crée le compte avec 10 jours d'essai sans pub
+// Inscription : crée un compte gratuit (pas d'essai) ; Pro uniquement par code
 app.post("/auth/signup", async (req, reply) => {
   const login = normLogin(req.body?.login), password = String(req.body?.password || ""), name = String(req.body?.name || "").trim();
   if (login.length < 4 || password.length < 6) return reply.code(400).send({ error: "Identifiant (4+) et mot de passe (6+) requis." });
   const hash = await bcrypt.hash(password, 10);
-  const trial = new Date(Date.now() + TRIAL_DAYS * DAY);
+  const trial = new Date(0); // pas d'essai
   const vtok = randToken();
   try {
     const { rows } = await pool.query("INSERT INTO users(login,name,pass_hash,trial_ends_at,validate_token) VALUES($1,$2,$3,$4,$5) RETURNING *", [login, name, hash, trial, vtok]);
