@@ -1,8 +1,17 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import DICT from "@/lib/dict-en";
+import DICT_BASE from "@/lib/dict-en";
+import DICT_TOOLS from "@/lib/dict-en-tools";
 import { getLang } from "@/lib/i18n";
+
+// Normalise apostrophes et espaces pour que la correspondance marche quelle que soit la source.
+function norm(s: string): string {
+  return s.replace(/[’‘ʼ]/g, "'").replace(/[    ⁠]/g, " ").replace(/\s+/g, " ").trim();
+}
+const RAW: Record<string, string> = { ...DICT_BASE, ...DICT_TOOLS };
+const DICT: Record<string, string> = {};
+for (const k in RAW) DICT[norm(k)] = RAW[k];
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEXTAREA", "INPUT", "OPTION"]);
 const MARK = "__naamou_en";
@@ -21,7 +30,8 @@ const RULES: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
 ];
 
 function lookup(s: string): string | null {
-  if (Object.prototype.hasOwnProperty.call(DICT, s)) return DICT[s];
+  const k = norm(s);
+  if (Object.prototype.hasOwnProperty.call(DICT, k)) return DICT[k];
   for (const [re, fn] of RULES) {
     const m = s.match(re);
     if (m) return fn(m);
@@ -89,7 +99,8 @@ export default function Translator() {
     const lang = getLang();
     document.documentElement.lang = lang;
     // Tout changement de langue recharge la page : montage propre dans la bonne langue.
-    const onLang = () => location.reload();
+    // On signale un rechargement volontaire pour ne pas déclencher le popup de fermeture.
+    const onLang = () => { (window as unknown as { __naamouReload?: boolean }).__naamouReload = true; location.reload(); };
     window.addEventListener("naamou-lang", onLang);
     if (lang !== "en") return () => window.removeEventListener("naamou-lang", onLang);
 

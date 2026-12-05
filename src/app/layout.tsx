@@ -9,6 +9,7 @@ import ExitGuard from "@/components/ExitGuard";
 import Translator from "@/components/Translator";
 import LangSwitch from "@/components/LangSwitch";
 import HideOnHome from "@/components/HideOnHome";
+import HeaderBanner from "@/components/HeaderBanner";
 
 export const metadata: Metadata = {
   title: { default: "NaamouApps — Plusieurs applis, une solution pour chaque problème", template: "%s · NaamouApps" },
@@ -37,16 +38,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="text-xl font-extrabold italic tracking-tight max-[380px]:text-lg max-[350px]:hidden sm:text-2xl"><span className="text-brand-dark">Naamou</span><span className="text-accent">Apps</span></span>
             </Link>
             <HideOnHome><DesktopMenu /></HideOnHome>
-            <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch /><HideOnHome><MobileMenu /></HideOnHome>
-            <Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold max-[380px]:px-2 sm:px-4 sm:py-2.5 sm:text-base text-white hover:bg-brand">
-              <span className="min-[430px]:hidden">Pro</span><span className="hidden min-[430px]:inline">Espace Pro</span>
-            </Link></div>
+            <HeaderBanner />
+            <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch /><HideOnHome><MobileMenu /></HideOnHome></div>
           </div>
         </header>
         <main className="mx-auto max-w-6xl overflow-x-hidden px-4 py-8">{children}</main>
         <footer className="mt-16 border-t border-line/70 bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted md:flex-row md:justify-between">
-            <div><p>© {new Date().getFullYear()} NaamouApps — by TOD — un service Naamou Group.</p><p className="mt-1"><Link href="/conditions-utilisation/" className="hover:text-brand hover:underline">Conditions d&apos;utilisation</Link> · <Link href="/confidentialite/" className="hover:text-brand hover:underline">Politique de confidentialité</Link> · <Link href="/bureau/boite-idees/" className="hover:text-brand hover:underline">Boîte à idées</Link></p></div>
+            <div><p>© {new Date().getFullYear()} NaamouApps — by TOD — un service Naamou Group.</p><p className="mt-1"><Link href="/conditions-utilisation/" className="hover:text-brand hover:underline">Conditions d&apos;utilisation</Link> · <Link href="/confidentialite/" className="hover:text-brand hover:underline">Politique de confidentialité</Link> · <Link href="/bureau/boite-idees/" className="hover:text-brand hover:underline">Boîte à idées</Link> · <Link href="/pro/" className="hover:text-brand hover:underline">Espace Pro</Link></p></div>
             <p className="md:text-right">Gratuit, sans inscription. Vos fichiers restent dans votre appareil.<br />Besoin d&apos;un outil sur mesure : <a href="mailto:contact@naamougroup.com" className="font-semibold text-brand hover:underline">contact@naamougroup.com</a></p>
           </div>
         </footer>
