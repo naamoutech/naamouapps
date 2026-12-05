@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), STORE="vei_event_v1", GUESTS="vei_guests_v
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Modèle générique affiché par défaut (jamais le dernier couple saisi).
-const DEFAULTS={names:"Monsieur & Mme",welcome:"votre Message",date:"NOTRE MARIAGE",introTitle:"Le début d'une belle histoire",introText:"Votre présence rendra cette journée encore plus précieuse.",venue:"Conakry, Guinée",map:"https://www.google.com/maps/search/?api=1&query=Conakry%2C%20Guin%C3%A9e",dressText:"",schedule:"",colors:"",whatsapp:""};
+const DEFAULTS={names:"Monsieur & Mme",welcome:"votre Message",date:"NOTRE MARIAGE",introTitle:"Le début d'une belle histoire",introText:"Votre présence rendra cette journée encore plus précieuse.",venue:"Conakry, Guinée",map:"https://www.google.com/maps/search/?api=1&query=Conakry%2C%20Guin%C3%A9e",dressText:"",schedule:"",colors:"",whatsapp:"",titleFont:""};
 const GIFT_DEFAULT={text:"Votre présence est notre plus beau cadeau.",url:"",qr:""};
 // draft = brouillon de l'organisateur sur CET appareil (alimente le formulaire et le lien), séparé de l'affichage public.
 let draft=read(STORE,{}), giftDraft=read(GIFT,{});
@@ -17,7 +17,9 @@ let event = shared&&shared.e ? {...DEFAULTS,...shared.e} : {...DEFAULTS};
 let gift  = shared&&shared.g ? {...GIFT_DEFAULT,...shared.g} : {...GIFT_DEFAULT};
 function shareLink(){const e={...DEFAULTS,...draft};const g={text:giftDraft.text||GIFT_DEFAULT.text,url:giftDraft.url||""};return location.origin+location.pathname+"#d="+encodeURIComponent(b64e(JSON.stringify({e,g})))}
 function onlyDigits(s){return String(s||"").replace(/[^0-9]/g,"")}
+const TITLE_FONTS={"":'"Playfair Display",Georgia,serif',moderne:'"DM Sans",Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',script:'"Segoe Script","Brush Script MT",cursive'};
 function render(){
+ document.documentElement.style.setProperty('--title-font',TITLE_FONTS[event.titleFont]||TITLE_FONTS[""]);
  const names=event.names||DEFAULTS.names;$("#coupleNames").textContent=names;$("#footerNames").textContent="Avec amour, "+names;
  $("#welcomeText").textContent=event.welcome||DEFAULTS.welcome;
  $("#eventDate").textContent=event.date||DEFAULTS.date;
@@ -34,7 +36,7 @@ function render(){
  $("#giftPayment").innerHTML=(gift.url?`<a class="outline-button" href="${esc(gift.url)}" target="_blank" rel="noopener">Ouvrir le lien de paiement</a>`:"")+(gift.qr?`<img src="${gift.qr}" alt="QR code de paiement">`:"");
  $("#year").textContent=new Date().getFullYear();
 }
-function fillSettings(){const f=$("#settingsForm");for(const k of ["names","whatsapp","date","welcome","introTitle","introText","venue","map","schedule","dressText","colors"])if(f.elements[k])f.elements[k].value=draft[k]||"";refreshShare();}
+function fillSettings(){const f=$("#settingsForm");for(const k of ["names","whatsapp","date","welcome","introTitle","introText","venue","map","schedule","dressText","colors","titleFont"])if(f.elements[k])f.elements[k].value=draft[k]||"";refreshShare();}
 function qrSrc(link){return "https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=12&data="+encodeURIComponent(link)}
 function refreshShare(){const el=$("#shareLink");if(el)el.value=shareLink();const q=$("#shareQr");if(q)q.src=qrSrc(shareLink());}
 async function qrFile(){const r=await fetch(qrSrc(shareLink()));const b=await r.blob();return new File([b],"invitation-qr.png",{type:"image/png"})}
