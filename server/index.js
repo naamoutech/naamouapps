@@ -55,6 +55,12 @@ const code6 = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.
 app.get("/health", async () => ({ ok: true }));
 // Grille des offres (pour la page « Passer à Pro »)
 app.get("/plans", async () => ({ plans: PLANS, currency: "GNF" }));
+// Barre promo du haut (public) : messages actifs, défilés sur le site
+app.get("/promos", async () => {
+  const { rows } = await pool.query("SELECT id,text,link FROM promos WHERE active=true ORDER BY created_at DESC LIMIT 20");
+  return { promos: rows };
+});
+
 // Bannières actives à afficher (public) : actives et dans la période
 app.get("/ads", async () => {
   const { rows } = await pool.query("SELECT id,title,image,link FROM ads WHERE active=true AND (starts IS NULL OR starts<=now()) AND (ends IS NULL OR ends>=now()) ORDER BY created_at DESC LIMIT 20");
@@ -190,6 +196,18 @@ app.post("/admin/ads", { preHandler: admin }, async (req) => {
 });
 app.post("/admin/ads/:id/toggle", { preHandler: admin }, async (req) => { const { rows } = await pool.query("UPDATE ads SET active=NOT active WHERE id=$1 RETURNING *", [req.params.id]); return { ad: rows[0] }; });
 app.delete("/admin/ads/:id", { preHandler: admin }, async (req) => { await pool.query("DELETE FROM ads WHERE id=$1", [req.params.id]); return { ok: true }; });
+
+// Barre promo du haut — gestion admin
+app.get("/admin/promos", { preHandler: admin }, async () => { const { rows } = await pool.query("SELECT * FROM promos ORDER BY created_at DESC"); return { promos: rows }; });
+app.post("/admin/promos", { preHandler: admin }, async (req) => {
+  const text = String(req.body?.text || "").trim().slice(0, 200);
+  const link = String(req.body?.link || "").trim().slice(0, 400);
+  if (!text) return { ok: false };
+  const { rows } = await pool.query("INSERT INTO promos(text,link) VALUES($1,$2) RETURNING *", [text, link]);
+  return { promo: rows[0] };
+});
+app.post("/admin/promos/:id/toggle", { preHandler: admin }, async (req) => { const { rows } = await pool.query("UPDATE promos SET active=NOT active WHERE id=$1 RETURNING *", [req.params.id]); return { promo: rows[0] }; });
+app.delete("/admin/promos/:id", { preHandler: admin }, async (req) => { await pool.query("DELETE FROM promos WHERE id=$1", [req.params.id]); return { ok: true }; });
 
 // --- Boîte à idées ---
 // Reçoit un message (public), l'enregistre, et l'envoie par e-mail si le SMTP est configuré.

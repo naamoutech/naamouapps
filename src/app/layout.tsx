@@ -10,6 +10,7 @@ import Translator from "@/components/Translator";
 import LangSwitch from "@/components/LangSwitch";
 import HideOnHome, { HideOnHomeAndPro } from "@/components/HideOnHome";
 import HeaderBanner from "@/components/HeaderBanner";
+import TopBar from "@/components/TopBar";
 
 export const metadata: Metadata = {
   title: { default: "NaamouApps — Plusieurs applis, une solution pour chaque problème", template: "%s · NaamouApps" },
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Analytics />
         <ExitGuard />
         <Translator />
+        <TopBar />
         <header className="sticky top-0 z-20 border-b border-line/70 bg-white/85 shadow-sm backdrop-blur-md">
           <div className="relative mx-auto flex h-[4.6rem] max-w-7xl items-center gap-2 px-3 sm:px-4 lg:gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-2.5 text-lg font-bold">

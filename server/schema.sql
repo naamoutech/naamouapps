@@ -93,3 +93,12 @@ CREATE TABLE IF NOT EXISTS feedback (
 -- Validation du compte à l'inscription (lien de validation + activation par l'admin)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS validated      BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS validate_token TEXT;
+
+-- Barre promo du haut : messages/pubs produits gérés par l'admin (contenu dynamique, défilant)
+CREATE TABLE IF NOT EXISTS promos (
+  id         BIGSERIAL PRIMARY KEY,
+  text       TEXT NOT NULL,            -- le message affiché (ex. « PROMO -20% sur… »)
+  link       TEXT DEFAULT '',          -- lien au clic (site, WhatsApp…) ; vide = non cliquable
+  active     BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

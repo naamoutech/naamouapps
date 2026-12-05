@@ -7,6 +7,7 @@ interface Stats { days: number; visitors: number; pageViews: number; byDay: { da
 interface Msg { id: number; type: string; name: string; email: string; message: string; created_at: string }
 interface Code { code: string; months: number; note: string; plan?: string; created_at: string; used_by: number | null; used_at: string | null }
 interface User { id: number; login: string; name: string; plan: string; validated: boolean; created_at: string; trial_ends_at: string; pro_until: string | null }
+interface Promo { id: number; text: string; link: string; active: boolean }
 const toolName = (slug: string) => tools.find((t) => t.slug === slug)?.name || slug;
 
 function Bars({ rows, label }: { rows: { name: string; v: number }[]; label: string }) {
@@ -35,6 +36,8 @@ export default function Dashboard() {
   const [g, setG] = useState({ plan: "pro", months: 1, count: 5, note: "" });
   const [users, setUsers] = useState<User[] | null>(null);
   const [am, setAm] = useState(1);
+  const [promos, setPromos] = useState<Promo[] | null>(null);
+  const [np, setNp] = useState({ text: "", link: "" });
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
 
@@ -55,6 +58,8 @@ export default function Dashboard() {
       if (rc.ok) { const d = await rc.json(); setCodes(Array.isArray(d.codes) ? d.codes : []); }
       const ru = await fetch(b2 + "/admin/users", { headers: { "x-admin-key": key } });
       if (ru.ok) { const d = await ru.json(); setUsers(Array.isArray(d.users) ? d.users : []); }
+      const rp = await fetch(b2 + "/admin/promos", { headers: { "x-admin-key": key } });
+      if (rp.ok) { const d = await rp.json(); setPromos(Array.isArray(d.promos) ? d.promos : []); }
       setState("idle");
     } catch (e) { setState("error"); setErr(e instanceof Error ? e.message : "Erreur. Vérifiez que le serveur (VPS) est en ligne."); }
   };
@@ -87,6 +92,16 @@ export default function Dashboard() {
     } catch { setErr("Serveur injoignable."); setState("error"); }
   };
   const copyFresh = () => { navigator.clipboard?.writeText(fresh.join("\n")).catch(() => {}); };
+
+  const reloadPromos = async () => { const b2 = base.replace(/\/$/, ""); const r = await fetch(b2 + "/admin/promos", { headers: { "x-admin-key": key } }); if (r.ok) { const d = await r.json(); setPromos(Array.isArray(d.promos) ? d.promos : []); } };
+  const addPromo = async () => {
+    if (!np.text.trim()) return;
+    const b2 = base.replace(/\/$/, "");
+    await fetch(b2 + "/admin/promos", { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify(np) });
+    setNp({ text: "", link: "" }); reloadPromos();
+  };
+  const togglePromo = async (id: number) => { const b2 = base.replace(/\/$/, ""); await fetch(b2 + `/admin/promos/${id}/toggle`, { method: "POST", headers: { "x-admin-key": key } }); reloadPromos(); };
+  const delPromo = async (id: number) => { const b2 = base.replace(/\/$/, ""); await fetch(b2 + `/admin/promos/${id}`, { method: "DELETE", headers: { "x-admin-key": key } }); reloadPromos(); };
 
   const devMobile = data?.devices.find((d) => d.device === "mobile")?.cnt || 0;
   const devDesktop = data?.devices.find((d) => d.device === "desktop")?.cnt || 0;
@@ -152,6 +167,30 @@ export default function Dashboard() {
             </div>
           )}
           {codes && codes.length === 0 && <p className="mt-2 text-sm text-muted">Aucun code pour l&apos;instant. Générez-en ci-dessus.</p>}
+        </div>
+      )}
+
+      {promos && (
+        <div className="rounded-xl border border-line p-4">
+          <p className="mb-2 text-sm font-semibold">📣 Barre promo du haut (pub produits)</p>
+          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <input className="field" value={np.text} onChange={(e) => setNp({ ...np, text: e.target.value })} placeholder="Message (ex. PROMO : -20% sur…)" />
+            <input className="field" value={np.link} onChange={(e) => setNp({ ...np, link: e.target.value })} placeholder="Lien au clic (facultatif)" />
+            <button className="btn" onClick={addPromo}>Ajouter</button>
+          </div>
+          {promos.length > 0 && (
+            <div className="mt-3 space-y-2">
+              {promos.map((pr) => (
+                <div key={pr.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-2 text-sm">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${pr.active ? "bg-green-100 text-green-700" : "bg-stone-100 text-stone-500"}`}>{pr.active ? "actif" : "inactif"}</span>
+                  <span className="min-w-0 flex-1 truncate">{pr.text}{pr.link && <span className="text-muted"> · {pr.link}</span>}</span>
+                  <button onClick={() => togglePromo(pr.id)} className="rounded border border-line px-2 py-1 text-xs hover:bg-paper">{pr.active ? "Désactiver" : "Activer"}</button>
+                  <button onClick={() => delPromo(pr.id)} className="rounded border border-line px-2 py-1 text-xs text-red-600 hover:bg-red-50">Supprimer</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-muted">Les messages actifs défilent en haut du site (cachés pour les abonnés Pro).</p>
         </div>
       )}
 
