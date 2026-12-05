@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
 import * as acc from "@/lib/account";
 import type { Status } from "@/lib/account";
+import { tools, categories, toolPath } from "@/lib/tools";
+import { load } from "@/lib/storage";
+
+const DAY = 86400000;
 
 function Badge({ plan }: { plan: string }) {
   const map: Record<string, string> = { gratuit: "bg-line text-ink", pro: "bg-brand text-white", entreprise: "bg-ink text-white" };
@@ -18,8 +22,10 @@ export default function EspacePro() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
   const [validateLink, setValidateLink] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  const [fav, setFav] = useState<string[]>([]);
 
-  useEffect(() => { setStatus(acc.getStatus()); acc.refreshMe().then((s) => { if (s) setStatus(s); }).finally(() => setReady(true)); }, []);
+  useEffect(() => { setStatus(acc.getStatus()); acc.refreshMe().then((s) => { if (s) setStatus(s); }).finally(() => setReady(true)); setRecent(load<string[]>("recents", [])); setFav(load<string[]>("favoris", [])); }, []);
 
   const wrap = async (fn: () => Promise<Status | null | undefined>, okMsg = "") => { setBusy(true); setErr(""); setOk(""); try { const s = await fn(); if (s) setStatus(s); if (okMsg) setOk(okMsg); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur."); } finally { setBusy(false); } };
   const doAuth = () => wrap(async () => {
@@ -58,6 +64,42 @@ export default function EspacePro() {
               <p className="font-semibold text-green-800">✓ Abonnement {status.plan === "entreprise" ? "Entreprise" : "Pro"} actif</p>
               <p className="mt-1 text-sm text-green-800/90">Toutes les fonctions sont débloquées, sans publicité{until ? `, jusqu'au ${new Date(until).toLocaleDateString("fr-FR")}` : ""}.</p>
             </div>
+
+            {/* Tuiles : état de l'abonnement et activité */}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Jours restants", status.proUntil ? String(Math.max(0, Math.ceil((new Date(status.proUntil).getTime() - Date.now()) / DAY))) : "—"],
+                ["Appareils", `${status.deviceCount} / ${status.maxDevices}`],
+                ["Favoris", String(fav.length)],
+                ["Outils récents", String(recent.length)],
+              ].map(([l, v]) => (
+                <div key={l} className="rounded-xl border border-line p-3 text-center"><p className="text-2xl font-bold text-brand">{v}</p><p className="text-xs text-muted">{l}</p></div>
+              ))}
+            </div>
+
+            {/* Outils récents */}
+            {recent.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-1.5 text-sm font-semibold">Vos outils récents</p>
+                <div className="flex flex-wrap gap-2">
+                  {recent.map((slug) => { const t = tools.find((x) => x.slug === slug); return t ? <Link key={slug} href={toolPath(t)} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm hover:border-brand hover:text-brand">{t.name}</Link> : null; })}
+                </div>
+              </div>
+            )}
+
+            {/* Accès rapide aux menus */}
+            <div className="mt-4">
+              <p className="mb-1.5 text-sm font-semibold">Accès rapide</p>
+              <div className="flex flex-wrap gap-2">
+                {categories.map((c) => <Link key={c.id} href={`/${c.id}/`} className="rounded-lg bg-brand-soft px-3 py-2 text-sm font-semibold text-brand-dark hover:brightness-95">{c.icon} {c.name}</Link>)}
+                {status.isAdmin && <Link href="/tableau-de-bord/" className="rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:brightness-110">📊 Tableau de bord</Link>}
+              </div>
+            </div>
+
+            {status.plan === "entreprise" && (
+              <p className="mt-4 rounded-lg bg-paper p-3 text-xs text-muted">Offre Entreprise : chaque membre a son compte et ses appareils.{status.isAdmin ? " Les statistiques d'utilisation de l'équipe et la gestion des comptes sont dans le Tableau de bord." : " Les statistiques de l'équipe sont visibles par l'administrateur du compte."}</p>
+            )}
+
             <details className="mt-3 text-sm">
               <summary className="cursor-pointer text-muted hover:text-ink">Prolonger / renouveler avec un code</summary>
               <div className="mt-2 flex gap-2"><input className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code (ex. ABCDE-12345)" /><button className="btn" disabled={busy || !code.trim()} onClick={doRedeem}>Prolonger</button></div>
