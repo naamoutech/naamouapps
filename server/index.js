@@ -33,7 +33,7 @@ function status(u) {
   const plan = pro ? (u.plan && u.plan !== "gratuit" ? u.plan : "pro") : "gratuit";
   const devices = Array.isArray(u.devices) ? u.devices : [];
   return {
-    name: u.name || "", login: u.login, isAdmin: !!u.is_admin, validated: !!u.validated,
+    name: u.name || "", login: u.login, isAdmin: !!u.is_admin, validated: !!u.validated, state: u.state || "actif",
     plan, isPro: !!pro, proUntil: u.pro_until,
     inTrial: trial, trialEndsAt: u.trial_ends_at,
     trialDaysLeft: trial ? Math.ceil((new Date(u.trial_ends_at).getTime() - now) / DAY) : 0,
@@ -109,6 +109,7 @@ app.post("/auth/login", async (req, reply) => {
   const login = normLogin(req.body?.login), password = String(req.body?.password || "");
   const { rows } = await pool.query("SELECT * FROM users WHERE login=$1", [login]);
   if (!rows[0] || !(await bcrypt.compare(password, rows[0].pass_hash))) return reply.code(401).send({ error: "Identifiant ou mot de passe incorrect." });
+  if (rows[0].state === "suspendu") return reply.code(403).send({ error: "Ce compte est suspendu. Contactez contact@naamougroup.com." });
   return { token: sign(rows[0]), status: status(rows[0]) };
 });
 
@@ -158,7 +159,7 @@ app.post("/pro/redeem", { preHandler: auth }, async (req, reply) => {
     const base = req.user.pro_until && new Date(req.user.pro_until) > new Date() ? new Date(req.user.pro_until) : new Date();
     const until = new Date(base.getTime()); until.setMonth(until.getMonth() + c.months);
     const newPlan = c.plan && c.plan !== "gratuit" ? c.plan : "pro";
-    await client.query("UPDATE users SET pro_until=$1, plan=$2 WHERE id=$3", [until, newPlan, req.user.id]);
+    await client.query("UPDATE users SET pro_until=$1, plan=$2, state='actif' WHERE id=$3", [until, newPlan, req.user.id]);
     await client.query("UPDATE activation_codes SET used_by=$1, used_at=now() WHERE code=$2", [req.user.id, code]);
     await client.query("INSERT INTO activations(user_id,code,months) VALUES($1,$2,$3)", [req.user.id, code, c.months]);
     await client.query("COMMIT");
@@ -169,7 +170,7 @@ app.post("/pro/redeem", { preHandler: auth }, async (req, reply) => {
 
 // Résiliation par l'utilisateur : retour à l'offre gratuite, à tout moment
 app.post("/pro/cancel", { preHandler: auth }, async (req) => {
-  await pool.query("UPDATE users SET plan='gratuit', pro_until=NULL WHERE id=$1", [req.user.id]);
+  await pool.query("UPDATE users SET plan='gratuit', pro_until=NULL, state='resilie' WHERE id=$1", [req.user.id]);
   const { rows } = await pool.query("SELECT * FROM users WHERE id=$1", [req.user.id]);
   return { ok: true, status: status(rows[0]) };
 });
@@ -211,7 +212,7 @@ app.get("/admin/codes", { preHandler: admin }, async () => { const { rows } = aw
 
 // Inscrits : liste, validation du compte et activation directe d'une offre
 app.get("/admin/users", { preHandler: admin }, async () => {
-  const { rows } = await pool.query("SELECT id,login,name,plan,validated,created_at,trial_ends_at,pro_until FROM users ORDER BY created_at DESC LIMIT 500");
+  const { rows } = await pool.query("SELECT id,login,name,plan,validated,state,created_at,trial_ends_at,pro_until FROM users ORDER BY created_at DESC LIMIT 500");
   return { users: rows };
 });
 // Demandes de réinitialisation en cours (codes à transmettre si l'e-mail n'est pas configuré)
@@ -251,10 +252,19 @@ app.post("/admin/users/:id/plan", { preHandler: admin }, async (req) => {
   const months = Math.max(0, Math.min(60, Number(req.body?.months) || 1));
   const { rows } = await pool.query("SELECT pro_until FROM users WHERE id=$1", [req.params.id]);
   if (!rows[0]) return { ok: false };
-  if (plan === "gratuit") { await pool.query("UPDATE users SET plan='gratuit', pro_until=NULL WHERE id=$1", [req.params.id]); return { ok: true }; }
+  if (plan === "gratuit") { await pool.query("UPDATE users SET plan='gratuit', pro_until=NULL, state='actif' WHERE id=$1", [req.params.id]); return { ok: true }; }
   const base = rows[0].pro_until && new Date(rows[0].pro_until) > new Date() ? new Date(rows[0].pro_until) : new Date();
   base.setMonth(base.getMonth() + months);
-  await pool.query("UPDATE users SET plan=$1, pro_until=$2, validated=true WHERE id=$3", [plan, base, req.params.id]);
+  await pool.query("UPDATE users SET plan=$1, pro_until=$2, validated=true, state='actif' WHERE id=$3", [plan, base, req.params.id]);
+  return { ok: true };
+});
+// Suspendre / réactiver un compte (jamais un administrateur)
+app.post("/admin/users/:id/state", { preHandler: admin }, async (req, reply) => {
+  const st = ["actif", "suspendu"].includes(String(req.body?.state)) ? req.body.state : null;
+  if (!st) return reply.code(400).send({ error: "État invalide." });
+  const { rows } = await pool.query("SELECT is_admin FROM users WHERE id=$1", [req.params.id]);
+  if (rows[0]?.is_admin) return reply.code(400).send({ error: "Impossible de suspendre un administrateur." });
+  await pool.query("UPDATE users SET state=$1 WHERE id=$2", [st, req.params.id]);
   return { ok: true };
 });
 app.get("/admin/stats", { preHandler: admin }, async () => {

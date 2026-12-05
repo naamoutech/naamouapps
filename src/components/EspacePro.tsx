@@ -41,7 +41,10 @@ export default function EspacePro() {
   const doForgot = () => wrap(async () => { if (!emailOk(loginV)) throw new Error("Entrez votre e-mail pour recevoir un code."); await acc.forgotPassword(loginV); setRSent(true); return null; }, "Si ce compte existe, un code à 6 chiffres a été envoyé à cet e-mail.");
   const doReset = () => wrap(async () => { await acc.resetPassword(loginV, rCode.trim(), rPass); setForgot(false); setRSent(false); setRCode(""); setRPass(""); setPass(""); setMode("login"); return null; }, "Mot de passe mis à jour. Connectez-vous.");
   const doLogout = () => { acc.logout(); setStatus(null); setOk(""); setErr(""); };
-  const doCancel = () => { if (typeof window !== "undefined" && !window.confirm("Résilier votre abonnement maintenant ? Vous repassez à l'offre gratuite et perdez le temps Pro restant. Vous pourrez réactiver à tout moment avec un code.")) return; wrap(() => acc.cancelPlan(), "Abonnement résilié. Vous êtes repassé à l'offre gratuite."); };
+  const doCancel = () => {
+    if (typeof window !== "undefined" && !window.confirm("Résilier votre abonnement maintenant ? Vous repassez à l'offre gratuite et perdez le temps Pro restant. Vous pourrez réactiver à tout moment avec un code.")) return;
+    wrap(async () => { await acc.cancelPlan(); return null; }).then(() => { if (typeof window !== "undefined") window.location.href = "/"; });
+  };
 
   if (!API_BASE) return (
     <div className="rounded-2xl border border-line bg-paper p-5 text-sm text-ink/80">

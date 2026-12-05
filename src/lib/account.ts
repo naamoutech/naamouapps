@@ -26,9 +26,10 @@ export function logout() { save("auth", {}); notifyPlanChange(); }
 
 async function api(path: string, opt: { method?: string; body?: unknown; auth?: boolean } = {}) {
   if (!API_BASE) throw new Error("Espace Pro bientôt disponible (serveur en cours d'installation).");
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {};
+  if (opt.body !== undefined) headers["Content-Type"] = "application/json";
   if (opt.auth) headers.Authorization = "Bearer " + getToken();
-  const r = await fetch(API_BASE + path, { method: opt.method || "GET", headers, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const r = await fetch(API_BASE + path, { method: opt.method || "GET", headers, body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Erreur du serveur.");
   return d;

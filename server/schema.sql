@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
 -- Réinitialisation du mot de passe par code (migration sans erreur si déjà présent)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code    TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_expires TIMESTAMPTZ;
+-- État du compte : actif | resilie | suspendu
+ALTER TABLE users ADD COLUMN IF NOT EXISTS state TEXT NOT NULL DEFAULT 'actif';
 
 -- Codes d'activation : tu en génères, tu les remets au client après paiement Mobile Money
 CREATE TABLE IF NOT EXISTS activation_codes (

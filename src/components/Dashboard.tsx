@@ -6,7 +6,7 @@ import { tools } from "@/lib/tools";
 interface Stats { days: number; visitors: number; pageViews: number; byDay: { day: string; views: number; visitors: number }[]; topTools: { path: string; views: number }[]; topPages: { path: string; views: number }[]; devices: { device: string; cnt: number }[] }
 interface Msg { id: number; type: string; name: string; email: string; message: string; created_at: string }
 interface Code { code: string; months: number; note: string; plan?: string; created_at: string; used_by: number | null; used_at: string | null }
-interface User { id: number; login: string; name: string; plan: string; validated: boolean; created_at: string; trial_ends_at: string; pro_until: string | null }
+interface User { id: number; login: string; name: string; plan: string; validated: boolean; state?: string; created_at: string; trial_ends_at: string; pro_until: string | null }
 interface Promo { id: number; text: string; link: string; price?: string; old_price?: string; cta?: string; active: boolean }
 const toolName = (slug: string) => tools.find((t) => t.slug === slug)?.name || slug;
 
@@ -82,6 +82,11 @@ export default function Dashboard() {
   const activateUser = async (id: number, plan: string, months: number) => {
     const b2 = base.replace(/\/$/, "");
     await fetch(b2 + `/admin/users/${id}/plan`, { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ plan, months }) });
+    reloadUsers();
+  };
+  const setUserState = async (id: number, state: string) => {
+    const b2 = base.replace(/\/$/, "");
+    await fetch(b2 + `/admin/users/${id}/state`, { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ state }) });
     reloadUsers();
   };
   const rejectUser = async (id: number, label: string) => {
@@ -273,11 +278,12 @@ export default function Dashboard() {
           {users.length === 0 ? <p className="text-sm text-muted">Aucun inscrit pour l&apos;instant.</p> : (
             <div className="max-h-80 overflow-auto rounded-lg border border-line">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-paper text-left text-muted"><tr><th className="p-2">Compte</th><th className="p-2">Offre</th><th className="p-2">Compte validé</th><th className="p-2">Actions</th></tr></thead>
+                <thead className="sticky top-0 bg-paper text-left text-muted"><tr><th className="p-2">Compte</th><th className="p-2">Offre</th><th className="p-2">État</th><th className="p-2">Validé</th><th className="p-2">Actions</th></tr></thead>
                 <tbody>{users.map((u) => (
                   <tr key={u.id} className="border-t border-line align-top">
                     <td className="p-2"><div className="font-semibold">{u.login}</div>{u.name && <div className="text-xs text-muted">{u.name}</div>}<div className="text-xs text-muted">{new Date(u.created_at).toLocaleDateString("fr-FR")}</div></td>
                     <td className="p-2"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${u.plan === "gratuit" ? "bg-stone-100 text-stone-600" : "bg-brand-soft text-brand-dark"}`}>{u.plan}</span>{u.pro_until && new Date(u.pro_until) > new Date() && <div className="mt-1 text-xs text-muted">jusqu&apos;au {new Date(u.pro_until).toLocaleDateString("fr-FR")}</div>}</td>
+                    <td className="p-2">{(() => { const s = u.state || "actif"; const map: Record<string, string> = { actif: "bg-green-100 text-green-700", resilie: "bg-amber-100 text-amber-700", suspendu: "bg-red-100 text-red-700" }; const lab: Record<string, string> = { actif: "Actif", resilie: "Résilié", suspendu: "Suspendu" }; return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${map[s] || "bg-stone-100 text-stone-600"}`}>{lab[s] || s}</span>; })()}</td>
                     <td className="p-2">{u.validated ? <span className="font-semibold text-green-700">✓ oui</span> : <span className="text-amber-700">en attente</span>}</td>
                     <td className="p-2">
                       <div className="flex flex-wrap gap-1">
@@ -285,6 +291,9 @@ export default function Dashboard() {
                         <button onClick={() => activateUser(u.id, "pro", am)} className="rounded bg-brand px-2 py-1 text-xs font-semibold text-white hover:brightness-110">Activer Pro</button>
                         <button onClick={() => activateUser(u.id, "entreprise", am)} className="rounded bg-ink px-2 py-1 text-xs font-semibold text-white hover:brightness-110">Entreprise</button>
                         {u.plan !== "gratuit" && <button onClick={() => activateUser(u.id, "gratuit", 0)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:bg-paper">Repasser gratuit</button>}
+                        {(u.state || "actif") === "suspendu"
+                          ? <button onClick={() => setUserState(u.id, "actif")} className="rounded border border-green-300 px-2 py-1 text-xs font-semibold text-green-700 hover:bg-green-50">Réactiver</button>
+                          : <button onClick={() => setUserState(u.id, "suspendu")} className="rounded border border-amber-300 px-2 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-50">Suspendre</button>}
                         <button onClick={() => rejectUser(u.id, u.name || u.login)} className="rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Rejeter</button>
                       </div>
                     </td>
