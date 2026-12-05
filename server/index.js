@@ -51,6 +51,9 @@ async function auth(req, reply) {
 }
 const admin = async (req, reply) => { if ((req.headers["x-admin-key"] || "") !== ADMIN_KEY) reply.code(403).send({ error: "Accès refusé" }); };
 const code6 = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.from({ length: 10 }, () => a[Math.floor(Math.random() * a.length)]).join("").replace(/(.{5})/, "$1-"); };
+// Email réel exigé à l'inscription (pas de faux comptes) : format valide + domaine non jetable
+const DISPOSABLE = new Set(["mailinator.com","yopmail.com","guerrillamail.com","10minutemail.com","tempmail.com","temp-mail.org","trashmail.com","throwawaymail.com","getnada.com","maildrop.cc","sharklasers.com","fakeinbox.com","dispostable.com","mohmal.com","emailondeck.com","moakt.com","mintemail.com","spam4.me","grr.la"]);
+const isRealEmail = (s) => { const e = String(s || "").trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) return false; const dom = e.split("@")[1]; if (DISPOSABLE.has(dom)) return false; if (dom.split(".").some((p) => !p)) return false; return true; };
 
 app.get("/health", async () => ({ ok: true }));
 // Grille des offres (pour la page « Passer à Pro »)
@@ -70,7 +73,8 @@ app.get("/ads", async () => {
 // Inscription : crée un compte gratuit (pas d'essai) ; Pro uniquement par code
 app.post("/auth/signup", async (req, reply) => {
   const login = normLogin(req.body?.login), password = String(req.body?.password || ""), name = String(req.body?.name || "").trim();
-  if (login.length < 4 || password.length < 6) return reply.code(400).send({ error: "Identifiant (4+) et mot de passe (6+) requis." });
+  if (!isRealEmail(login)) return reply.code(400).send({ error: "Un e-mail valide est requis (Gmail ou e-mail d'entreprise). Les adresses jetables ne sont pas acceptées." });
+  if (password.length < 6) return reply.code(400).send({ error: "Mot de passe de 6 caractères minimum." });
   const hash = await bcrypt.hash(password, 10);
   const trial = new Date(0); // pas d'essai
   const vtok = randToken();

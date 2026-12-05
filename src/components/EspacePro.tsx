@@ -28,8 +28,10 @@ export default function EspacePro() {
   useEffect(() => { setStatus(acc.getStatus()); acc.refreshMe().then((s) => { if (s) setStatus(s); }).finally(() => setReady(true)); setRecent(load<string[]>("recents", [])); setFav(load<string[]>("favoris", [])); }, []);
 
   const wrap = async (fn: () => Promise<Status | null | undefined>, okMsg = "") => { setBusy(true); setErr(""); setOk(""); try { const s = await fn(); if (s) setStatus(s); if (okMsg) setOk(okMsg); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur."); } finally { setBusy(false); } };
+  const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s.trim());
   const doAuth = () => wrap(async () => {
     if (mode === "login") return acc.login(loginV, pass);
+    if (!emailOk(loginV)) throw new Error("Entrez un e-mail valide (Gmail ou e-mail d'entreprise).");
     const s = await acc.signup(loginV, pass, name);
     if (acc.lastValidateLink) setValidateLink(acc.lastValidateLink);
     return s;
@@ -145,9 +147,9 @@ export default function EspacePro() {
       <p className="mb-3 text-xs text-muted">Un compte sert uniquement aux offres <b>Pro</b> et <b>Entreprise</b>. Les outils gratuits ne demandent aucun compte.</p>
       <div className="space-y-3">
         {mode === "signup" && <label className="block"><span className="label">Nom / entreprise</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>}
-        <label className="block"><span className="label">Identifiant ou e-mail</span><input className="field" value={loginV} onChange={(e) => setLoginV(e.target.value)} autoComplete="username" /></label>
+        <label className="block"><span className="label">{mode === "signup" ? "E-mail (Gmail ou entreprise)" : "E-mail"}</span><input className="field" type="email" value={loginV} onChange={(e) => setLoginV(e.target.value)} placeholder="ex. vous@gmail.com" autoComplete="username" /></label>
         <label className="block"><span className="label">Mot de passe</span><input className="field" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
-        <button className="btn w-full" disabled={busy || !loginV || !pass} onClick={doAuth}>{busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte (essai 10 jours)"}</button>
+        <button className="btn w-full" disabled={busy || !loginV || !pass} onClick={doAuth}>{busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}</button>
         {err && <p className="text-sm text-red-600">{err}</p>}
         {validateLink && (
           <div className="rounded-lg bg-brand-soft p-3 text-sm">
@@ -156,7 +158,7 @@ export default function EspacePro() {
             <a href={validateLink} target="_blank" rel="noopener" className="mt-1 block break-all text-xs font-medium text-brand underline">{validateLink}</a>
           </div>
         )}
-        {ready && mode === "signup" && <p className="text-xs text-muted">En créant un compte, vous démarrez un essai de 10 jours des fonctions Pro.</p>}
+        {ready && mode === "signup" && <p className="text-xs text-muted">Un e-mail valide (Gmail ou entreprise) est requis. Les outils gratuits restent accessibles sans compte.</p>}
       </div>
     </div>
   );
