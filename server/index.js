@@ -5,8 +5,10 @@ import cors from "@fastify/cors";
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { randomUUID } from "crypto";
 
-const { DATABASE_URL, JWT_SECRET, ADMIN_KEY, PORT = 8080, TRIAL_DAYS = 10, CORS_ORIGIN = "*" } = process.env;
+const { DATABASE_URL, JWT_SECRET, ADMIN_KEY, PORT = 8080, TRIAL_DAYS = 10, CORS_ORIGIN = "*", SITE_URL = "https://naamouapps.com" } = process.env;
+const randToken = () => randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, "");
 if (!DATABASE_URL || !JWT_SECRET || !ADMIN_KEY) { console.error("Variables manquantes : DATABASE_URL, JWT_SECRET, ADMIN_KEY"); process.exit(1); }
 
 const pool = new pg.Pool({ connectionString: DATABASE_URL });
@@ -31,7 +33,7 @@ function status(u) {
   const plan = pro ? (u.plan && u.plan !== "gratuit" ? u.plan : "pro") : "gratuit";
   const devices = Array.isArray(u.devices) ? u.devices : [];
   return {
-    name: u.name || "", login: u.login, isAdmin: !!u.is_admin,
+    name: u.name || "", login: u.login, isAdmin: !!u.is_admin, validated: !!u.validated,
     plan, isPro: !!pro, proUntil: u.pro_until,
     inTrial: trial, trialEndsAt: u.trial_ends_at,
     trialDaysLeft: trial ? Math.ceil((new Date(u.trial_ends_at).getTime() - now) / DAY) : 0,
@@ -65,10 +67,19 @@ app.post("/auth/signup", async (req, reply) => {
   if (login.length < 4 || password.length < 6) return reply.code(400).send({ error: "Identifiant (4+) et mot de passe (6+) requis." });
   const hash = await bcrypt.hash(password, 10);
   const trial = new Date(Date.now() + TRIAL_DAYS * DAY);
+  const vtok = randToken();
   try {
-    const { rows } = await pool.query("INSERT INTO users(login,name,pass_hash,trial_ends_at) VALUES($1,$2,$3,$4) RETURNING *", [login, name, hash, trial]);
-    return { token: sign(rows[0]), status: status(rows[0]) };
+    const { rows } = await pool.query("INSERT INTO users(login,name,pass_hash,trial_ends_at,validate_token) VALUES($1,$2,$3,$4,$5) RETURNING *", [login, name, hash, trial, vtok]);
+    const validateLink = `${req.protocol}://${req.headers.host}/auth/validate?token=${vtok}`;
+    return { token: sign(rows[0]), status: status(rows[0]), validateLink };
   } catch (e) { if (e.code === "23505") return reply.code(409).send({ error: "Ce compte existe déjà. Connectez-vous." }); throw e; }
+});
+
+// Validation du compte par lien (cliqué dans l'e-mail / message reçu)
+app.get("/auth/validate", async (req, reply) => {
+  const t = String(req.query?.token || "");
+  const ok = t && (await pool.query("UPDATE users SET validated=true, validate_token=NULL WHERE validate_token=$1 RETURNING id", [t])).rows[0];
+  reply.type("text/html").send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2;url=${SITE_URL}"></head><body style="font-family:system-ui,Arial,sans-serif;text-align:center;padding:48px;color:#172344"><h2 style="color:#0a4aa3">${ok ? "Compte validé ✓" : "Lien invalide ou déjà utilisé"}</h2><p>Redirection vers NaamouApps…</p><p><a href="${SITE_URL}">Continuer</a></p></body></html>`);
 });
 
 // Connexion
@@ -137,7 +148,28 @@ app.post("/admin/codes", { preHandler: admin }, async (req) => {
   for (let i = 0; i < count; i++) { const code = code6(); await pool.query("INSERT INTO activation_codes(code,months,note,plan) VALUES($1,$2,$3,$4)", [code, months, note, plan]); out.push(code); }
   return { codes: out, months, plan };
 });
-app.get("/admin/codes", { preHandler: admin }, async () => { const { rows } = await pool.query("SELECT code,months,note,created_at,used_by,used_at FROM activation_codes ORDER BY created_at DESC LIMIT 500"); return { codes: rows }; });
+app.get("/admin/codes", { preHandler: admin }, async () => { const { rows } = await pool.query("SELECT code,months,note,plan,created_at,used_by,used_at FROM activation_codes ORDER BY created_at DESC LIMIT 500"); return { codes: rows }; });
+
+// Inscrits : liste, validation du compte et activation directe d'une offre
+app.get("/admin/users", { preHandler: admin }, async () => {
+  const { rows } = await pool.query("SELECT id,login,name,plan,validated,created_at,trial_ends_at,pro_until FROM users ORDER BY created_at DESC LIMIT 500");
+  return { users: rows };
+});
+app.post("/admin/users/:id/validate", { preHandler: admin }, async (req) => {
+  await pool.query("UPDATE users SET validated=true, validate_token=NULL WHERE id=$1", [req.params.id]);
+  return { ok: true };
+});
+app.post("/admin/users/:id/plan", { preHandler: admin }, async (req) => {
+  const plan = ["pro", "entreprise", "gratuit"].includes(String(req.body?.plan)) ? req.body.plan : "pro";
+  const months = Math.max(0, Math.min(60, Number(req.body?.months) || 1));
+  const { rows } = await pool.query("SELECT pro_until FROM users WHERE id=$1", [req.params.id]);
+  if (!rows[0]) return { ok: false };
+  if (plan === "gratuit") { await pool.query("UPDATE users SET plan='gratuit', pro_until=NULL WHERE id=$1", [req.params.id]); return { ok: true }; }
+  const base = rows[0].pro_until && new Date(rows[0].pro_until) > new Date() ? new Date(rows[0].pro_until) : new Date();
+  base.setMonth(base.getMonth() + months);
+  await pool.query("UPDATE users SET plan=$1, pro_until=$2, validated=true WHERE id=$3", [plan, base, req.params.id]);
+  return { ok: true };
+});
 app.get("/admin/stats", { preHandler: admin }, async () => {
   const q = async (s) => (await pool.query(s)).rows[0].n;
   return {

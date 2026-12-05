@@ -17,11 +17,17 @@ export default function EspacePro() {
   const [loginV, setLoginV] = useState(""); const [pass, setPass] = useState(""); const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
+  const [validateLink, setValidateLink] = useState("");
 
   useEffect(() => { setStatus(acc.getStatus()); acc.refreshMe().then((s) => { if (s) setStatus(s); }).finally(() => setReady(true)); }, []);
 
   const wrap = async (fn: () => Promise<Status | null | undefined>, okMsg = "") => { setBusy(true); setErr(""); setOk(""); try { const s = await fn(); if (s) setStatus(s); if (okMsg) setOk(okMsg); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur."); } finally { setBusy(false); } };
-  const doAuth = () => wrap(() => mode === "login" ? acc.login(loginV, pass) : acc.signup(loginV, pass, name));
+  const doAuth = () => wrap(async () => {
+    if (mode === "login") return acc.login(loginV, pass);
+    const s = await acc.signup(loginV, pass, name);
+    if (acc.lastValidateLink) setValidateLink(acc.lastValidateLink);
+    return s;
+  });
   const doRedeem = () => wrap(() => acc.redeem(code.trim()), "Offre activée. Merci !").then(() => setCode(""));
   const doLogout = () => { acc.logout(); setStatus(null); setOk(""); setErr(""); };
 
@@ -83,6 +89,13 @@ export default function EspacePro() {
         <label className="block"><span className="label">Mot de passe</span><input className="field" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
         <button className="btn w-full" disabled={busy || !loginV || !pass} onClick={doAuth}>{busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte (essai 10 jours)"}</button>
         {err && <p className="text-sm text-red-600">{err}</p>}
+        {validateLink && (
+          <div className="rounded-lg bg-brand-soft p-3 text-sm">
+            <p className="font-semibold text-brand-dark">Validez votre compte</p>
+            <p className="mt-1 text-xs text-ink/80">Ouvrez ce lien pour confirmer votre compte :</p>
+            <a href={validateLink} target="_blank" rel="noopener" className="mt-1 block break-all text-xs font-medium text-brand underline">{validateLink}</a>
+          </div>
+        )}
         {ready && mode === "signup" && <p className="text-xs text-muted">En créant un compte, vous démarrez un essai de 10 jours des fonctions Pro.</p>}
       </div>
     </div>

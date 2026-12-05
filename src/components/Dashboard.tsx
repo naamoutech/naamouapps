@@ -6,6 +6,7 @@ import { tools } from "@/lib/tools";
 interface Stats { days: number; visitors: number; pageViews: number; byDay: { day: string; views: number; visitors: number }[]; topTools: { path: string; views: number }[]; topPages: { path: string; views: number }[]; devices: { device: string; cnt: number }[] }
 interface Msg { id: number; type: string; name: string; email: string; message: string; created_at: string }
 interface Code { code: string; months: number; note: string; plan?: string; created_at: string; used_by: number | null; used_at: string | null }
+interface User { id: number; login: string; name: string; plan: string; validated: boolean; created_at: string; trial_ends_at: string; pro_until: string | null }
 const toolName = (slug: string) => tools.find((t) => t.slug === slug)?.name || slug;
 
 function Bars({ rows, label }: { rows: { name: string; v: number }[]; label: string }) {
@@ -32,6 +33,8 @@ export default function Dashboard() {
   const [codes, setCodes] = useState<Code[] | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const [g, setG] = useState({ plan: "pro", months: 1, count: 5, note: "" });
+  const [users, setUsers] = useState<User[] | null>(null);
+  const [am, setAm] = useState(1);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [err, setErr] = useState("");
 
@@ -50,8 +53,26 @@ export default function Dashboard() {
       if (rf.ok) { const d = await rf.json(); setMsgs(Array.isArray(d.feedback) ? d.feedback : []); }
       const rc = await fetch(b2 + "/admin/codes", { headers: { "x-admin-key": key } });
       if (rc.ok) { const d = await rc.json(); setCodes(Array.isArray(d.codes) ? d.codes : []); }
+      const ru = await fetch(b2 + "/admin/users", { headers: { "x-admin-key": key } });
+      if (ru.ok) { const d = await ru.json(); setUsers(Array.isArray(d.users) ? d.users : []); }
       setState("idle");
     } catch (e) { setState("error"); setErr(e instanceof Error ? e.message : "Erreur. Vérifiez que le serveur (VPS) est en ligne."); }
+  };
+
+  const reloadUsers = async () => {
+    const b2 = base.replace(/\/$/, "");
+    const ru = await fetch(b2 + "/admin/users", { headers: { "x-admin-key": key } });
+    if (ru.ok) { const d = await ru.json(); setUsers(Array.isArray(d.users) ? d.users : []); }
+  };
+  const validateUser = async (id: number) => {
+    const b2 = base.replace(/\/$/, "");
+    await fetch(b2 + `/admin/users/${id}/validate`, { method: "POST", headers: { "x-admin-key": key } });
+    reloadUsers();
+  };
+  const activateUser = async (id: number, plan: string, months: number) => {
+    const b2 = base.replace(/\/$/, "");
+    await fetch(b2 + `/admin/users/${id}/plan`, { method: "POST", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ plan, months }) });
+    reloadUsers();
   };
 
   const genCodes = async () => {
@@ -131,6 +152,40 @@ export default function Dashboard() {
             </div>
           )}
           {codes && codes.length === 0 && <p className="mt-2 text-sm text-muted">Aucun code pour l&apos;instant. Générez-en ci-dessus.</p>}
+        </div>
+      )}
+
+      {users && (
+        <div className="rounded-xl border border-line p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold">👥 Inscrits <span className="text-muted">({users.length})</span></p>
+            <label className="flex items-center gap-2 text-sm text-muted">Durée à l&apos;activation
+              <select className="field w-auto py-1" value={am} onChange={(e) => setAm(Number(e.target.value))}>{[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m} mois</option>)}</select>
+            </label>
+          </div>
+          {users.length === 0 ? <p className="text-sm text-muted">Aucun inscrit pour l&apos;instant.</p> : (
+            <div className="max-h-80 overflow-auto rounded-lg border border-line">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 bg-paper text-left text-muted"><tr><th className="p-2">Compte</th><th className="p-2">Offre</th><th className="p-2">Compte validé</th><th className="p-2">Actions</th></tr></thead>
+                <tbody>{users.map((u) => (
+                  <tr key={u.id} className="border-t border-line align-top">
+                    <td className="p-2"><div className="font-semibold">{u.login}</div>{u.name && <div className="text-xs text-muted">{u.name}</div>}<div className="text-xs text-muted">{new Date(u.created_at).toLocaleDateString("fr-FR")}</div></td>
+                    <td className="p-2"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${u.plan === "gratuit" ? "bg-stone-100 text-stone-600" : "bg-brand-soft text-brand-dark"}`}>{u.plan}</span>{u.pro_until && new Date(u.pro_until) > new Date() && <div className="mt-1 text-xs text-muted">jusqu&apos;au {new Date(u.pro_until).toLocaleDateString("fr-FR")}</div>}</td>
+                    <td className="p-2">{u.validated ? <span className="font-semibold text-green-700">✓ oui</span> : <span className="text-amber-700">en attente</span>}</td>
+                    <td className="p-2">
+                      <div className="flex flex-wrap gap-1">
+                        {!u.validated && <button onClick={() => validateUser(u.id)} className="rounded border border-line px-2 py-1 text-xs hover:bg-paper">Valider</button>}
+                        <button onClick={() => activateUser(u.id, "pro", am)} className="rounded bg-brand px-2 py-1 text-xs font-semibold text-white hover:brightness-110">Activer Pro</button>
+                        <button onClick={() => activateUser(u.id, "entreprise", am)} className="rounded bg-ink px-2 py-1 text-xs font-semibold text-white hover:brightness-110">Entreprise</button>
+                        {u.plan !== "gratuit" && <button onClick={() => activateUser(u.id, "gratuit", 0)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:bg-paper">Repasser gratuit</button>}
+                      </div>
+                    </td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+          <p className="mt-2 text-xs text-muted">Un compte est validé automatiquement si l&apos;inscrit clique sur son lien de validation, ou manuellement avec « Valider ». « Activer Pro/Entreprise » accorde l&apos;offre pour la durée choisie (après paiement Mobile Money).</p>
         </div>
       )}
 

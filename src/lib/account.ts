@@ -37,7 +37,8 @@ async function api(path: string, opt: { method?: string; body?: unknown; auth?: 
 function deviceId() { let v = load<string>("deviceid", ""); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); save("deviceid", v); } return v; }
 const deviceLabel = () => { const ua = typeof navigator !== "undefined" ? navigator.userAgent : ""; const mob = /Mobi|Android|iPhone|iPad/.test(ua); return (mob ? "Téléphone" : "Ordinateur") + " · " + new Date().toLocaleDateString("fr-FR"); };
 
-export async function signup(login: string, password: string, name: string) { const d = await api("/auth/signup", { method: "POST", body: { login, password, name } }); setAuth(d.token, d.status); await registerDevice().catch(() => {}); return d.status as Status; }
+export let lastValidateLink = "";
+export async function signup(login: string, password: string, name: string) { const d = await api("/auth/signup", { method: "POST", body: { login, password, name } }); setAuth(d.token, d.status); lastValidateLink = d.validateLink || ""; await registerDevice().catch(() => {}); return d.status as Status; }
 export async function login(login: string, password: string) { const d = await api("/auth/login", { method: "POST", body: { login, password } }); setAuth(d.token, d.status); await registerDevice().catch(() => {}); return d.status as Status; }
 export async function refreshMe() { if (!getToken() || !API_BASE) return null; try { const d = await api("/me", { auth: true }); setAuth(getToken(), d.status); return d.status as Status; } catch (e) { if (String(e).toLowerCase().includes("connect")) logout(); return null; } }
 export async function redeem(code: string) { const d = await api("/pro/redeem", { method: "POST", auth: true, body: { code } }); setAuth(getToken(), d.status); return d.status as Status; }

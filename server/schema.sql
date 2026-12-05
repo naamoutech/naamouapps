@@ -89,3 +89,7 @@ CREATE TABLE IF NOT EXISTS feedback (
   message    TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Validation du compte à l'inscription (lien de validation + activation par l'admin)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS validated      BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS validate_token TEXT;
