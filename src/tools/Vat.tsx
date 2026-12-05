@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { money, num } from "@/lib/format";
+import PdfButton from "@/components/PdfButton";
 
 export default function Vat() {
   const [amount, setAmount] = useState("");
@@ -34,6 +35,7 @@ export default function Vat() {
           </div>
         ))}
       </div>
+      <PdfButton data={() => a > 0 ? ({ title: "Calcul de TVA", subtitle: new Date().toLocaleDateString("fr-FR"), sections: [{ heading: "Résultat", rows: [["Taux de TVA", (num(rate) || 0) + " %"], ["Hors taxe (HT)", money(ht, 2)], ["TVA", money(ttc - ht, 2)], ["Toutes taxes (TTC)", money(ttc, 2)]] }], filename: "calcul-tva" }) : null} />
       <p className="text-xs text-muted">Le taux varie d'un pays à l'autre (par exemple 18 % en Guinée, au Sénégal ou en Côte d'Ivoire). Vérifiez le taux qui s'applique dans votre pays et à votre activité.</p>
     </div>
   );

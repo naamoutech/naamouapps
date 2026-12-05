@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { money, num } from "@/lib/format";
+import PdfButton from "@/components/PdfButton";
 
 export default function Margin() {
   const [cost, setCost] = useState("");
@@ -50,6 +51,14 @@ export default function Margin() {
           <div className="flex justify-between border-t border-line pt-2"><dt className="font-semibold">Bénéfice total</dt><dd className={`text-lg font-bold ${profit < 0 ? "text-red-600" : "text-brand-dark"}`}>{money(profit * q)}</dd></div>
         </dl>
         {p > 0 && profit < 0 && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Attention : à ce prix, vous vendez à perte.</p>}
+        <PdfButton data={() => unitCost > 0 ? ({
+          title: "Marge et prix de vente", subtitle: new Date().toLocaleDateString("fr-FR"),
+          sections: [
+            { heading: "Coûts", rows: [["Prix d'achat unitaire", money(num(cost))], ["Frais unitaires", money(num(fees))], ["Coût de revient unitaire", money(unitCost)]] },
+            { heading: "Prix de vente", rows: [["Marge voulue", (num(target) || 0) + " %"], ["Prix de vente conseillé", money(suggested)]] },
+            ...(p > 0 ? [{ heading: "Analyse de votre prix", rows: [["Votre prix de vente", money(p)], ["Bénéfice par unité", money(profit)], ["Marge réelle", money(marginReal, 1) + " %"], ["Quantité vendue", String(q)], ["Bénéfice total", money(profit * q)]] as [string, string][] }] : []),
+          ], filename: "marge-prix-de-vente",
+        }) : null} />
       </div>
     </div>
   );

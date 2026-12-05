@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { money, num } from "@/lib/format";
+import PdfButton from "@/components/PdfButton";
 
 export default function Loan() {
   const [amount, setAmount] = useState("");
@@ -40,7 +41,17 @@ export default function Loan() {
       </div>
       {ready && (
         <>
-          <button className="btn-ghost" onClick={() => setShow(!show)}>{show ? "Masquer" : "Voir"} le tableau de remboursement</button>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-ghost" onClick={() => setShow(!show)}>{show ? "Masquer" : "Voir"} le tableau de remboursement</button>
+            <PdfButton ghost data={() => ({
+              title: "Simulation de prêt", subtitle: new Date().toLocaleDateString("fr-FR"),
+              sections: [
+                { heading: "Paramètres", rows: [["Montant emprunté", money(P)], ["Taux annuel", (num(rate) || 0) + " %"], ["Durée", n + " mois"]] },
+                { heading: "Résultat", rows: [["Mensualité", money(pay)], ["Coût des intérêts", money(total - P)], ["Total remboursé", money(total)]] },
+                { heading: "Tableau de remboursement", lines: rows.map((x) => `Mois ${x.m} — Intérêts ${money(x.interest)} · Capital ${money(x.principal)} · Reste dû ${money(x.rest)}`) },
+              ], filename: "simulation-pret",
+            })} />
+          </div>
           {show && (
             <div className="max-h-96 overflow-auto rounded-lg border border-line">
               <table className="w-full text-sm">

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import PdfButton from "@/components/PdfButton";
 
 // Tirage au sort et roue de cadeaux pour les événements.
 const COLORS = ["#0a4aa3", "#f5b301", "#14532d", "#be123c", "#5b21b6", "#0f766e", "#b45309", "#111827"];
@@ -68,6 +69,13 @@ export default function Lottery() {
           <div className="mt-5 w-full rounded-2xl border-2 border-accent bg-amber-50 p-5 text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-amber-700">🎉 {winners.length > 1 ? "Gagnants" : "Gagnant"}</p>
             {winners.map((w) => <p key={w} className="mt-1 text-2xl font-extrabold text-ink">{w}</p>)}
+            <div className="mt-3"><PdfButton ghost label="⬇ Procès-verbal en PDF" data={() => winners.length ? ({
+              title: "Tirage au sort — procès-verbal", subtitle: new Date().toLocaleString("fr-FR"),
+              sections: [
+                { heading: `Participants (${names.length})`, lines: [names.join(", ")] },
+                { heading: winners.length > 1 ? "Gagnants" : "Gagnant", lines: winners },
+              ], filename: "tirage-au-sort",
+            }) : null} /></div>
           </div>
         )}
       </div>

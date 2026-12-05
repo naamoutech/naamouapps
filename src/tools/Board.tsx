@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { load, save } from "@/lib/storage";
+import PdfButton from "@/components/PdfButton";
 
 // Tableau de réunion / projet : colonnes + cartes à déplacer (kanban), hors-ligne.
 interface Card { id: string; text: string }
@@ -37,6 +38,11 @@ export default function Board() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <button className="btn" onClick={addCol}>+ Colonne</button>
+        <PdfButton ghost data={() => cols.some((c) => c.cards.length) ? ({
+          title: "Tableau", subtitle: new Date().toLocaleDateString("fr-FR"),
+          sections: cols.map((c) => ({ heading: `${c.title} (${c.cards.length})`, lines: c.cards.length ? c.cards.map((k) => "• " + (k.text || "—")) : ["(vide)"] })),
+          filename: "tableau",
+        }) : null} />
         <span className="text-xs text-muted">Déplacez une carte par glisser-déposer, ou avec les flèches ◀ ▶. Tout reste dans votre appareil.</span>
       </div>
       <div className="flex gap-3 overflow-x-auto pb-2">

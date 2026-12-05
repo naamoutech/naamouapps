@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { load, save } from "@/lib/storage";
 import { money, num } from "@/lib/format";
 import { moneyLabel, MONEYS } from "@/lib/africa";
+import PdfButton from "@/components/PdfButton";
 
 // Partage de dépenses de groupe : qui a payé quoi, qui doit à qui.
 interface Exp { id: string; label: string; payer: string; amount: number }
@@ -78,6 +79,15 @@ export default function SplitExpenses() {
               {settle.map((s, i) => <li key={i}><b>{s.from}</b> doit <b>{money(s.amt)} {cur}</b> à <b>{s.to}</b></li>)}
             </ul>
           )}
+          <div className="mt-3"><PdfButton data={() => st.exps.length ? ({
+            title: "Partage de dépenses", subtitle: new Date().toLocaleDateString("fr-FR"),
+            sections: [
+              { heading: "Participants", lines: [st.people.join(", ")] },
+              { heading: "Dépenses", rows: st.exps.map((e) => [`${e.label} — payé par ${e.payer}`, `${money(e.amount)} ${cur}`] as [string, string]) },
+              { heading: "Bilan", rows: [["Total", `${money(total)} ${cur}`], [`Part par personne (${st.people.length})`, `${money(share)} ${cur}`]] },
+              { heading: "Qui rembourse qui", lines: settle.length ? settle.map((s) => `${s.from} doit ${money(s.amt)} ${cur} à ${s.to}`) : ["Tout est équilibré."] },
+            ], filename: "partage-depenses",
+          }) : null} /></div>
         </div>
       )}
       {st.people.length < 2 && <p className="mt-4 text-sm text-muted">Ajoutez au moins deux participants pour répartir les dépenses.</p>}
