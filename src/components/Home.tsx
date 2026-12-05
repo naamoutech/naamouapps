@@ -10,9 +10,9 @@ function Illustration({ id }: { id: CategoryId }) {
     case "finance":
       return (
         <div className={frame}>
-          <div className="rounded-xl bg-paper p-4 text-2xl font-bold">100 €</div>
+          <div className="rounded-xl bg-paper p-4 text-2xl font-bold">1 000 000 GNF</div>
           <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-            {[["🌍 FCFA", "65 600"], ["🇬🇳 GNF", "1 011 600"], ["🇳🇬 NGN", "180 400"], ["🇰🇪 KES", "15 000"]].map(([a, b]) => (
+            {[["🌍 FCFA", "64 900"], ["🇪🇺 EUR", "99"], ["🇳🇬 NGN", "178 000"], ["🇰🇪 KES", "14 800"]].map(([a, b]) => (
               <div key={a} className="rounded-lg bg-brand-soft p-3"><p className="text-xs text-muted">{a}</p><p className="text-lg font-bold text-brand-dark">{b}</p></div>
             ))}
           </div>
@@ -26,7 +26,7 @@ function Illustration({ id }: { id: CategoryId }) {
             <div className="grid grid-cols-[1fr_40px_80px] bg-brand px-3 py-2 font-semibold text-white"><span>Désignation</span><span>Qté</span><span className="text-right">Montant</span></div>
             {[["Sac de riz 50 kg", "3", "1 350 000"], ["Livraison", "1", "50 000"]].map((r) => <div key={r[0]} className="grid grid-cols-[1fr_40px_80px] border-t border-line px-3 py-2"><span>{r[0]}</span><span>{r[1]}</span><span className="text-right">{r[2]}</span></div>)}
           </div>
-          <div className="mt-3 ml-auto w-44 rounded-lg bg-brand px-3 py-2 text-right text-sm font-bold text-white">1 400 000 FCFA</div>
+          <div className="mt-3 ml-auto w-44 rounded-lg bg-brand px-3 py-2 text-right text-sm font-bold text-white">1 400 000 GNF</div>
         </div>
       );
     case "bureau":
@@ -34,7 +34,7 @@ function Illustration({ id }: { id: CategoryId }) {
         <div className={`${frame} grid grid-cols-[70px_1fr] gap-0 overflow-hidden p-0`}>
           <div className="bg-brand p-3"><div className="mx-auto h-12 w-12 rounded-full bg-white/80" /><div className="mt-3 space-y-1.5">{[1, 2, 3, 4].map((i) => <div key={i} className="h-1.5 rounded bg-white/60" />)}</div></div>
           <div className="p-4">
-            <p className="text-lg font-extrabold">Aïssatou Bah</p><p className="text-sm font-semibold text-brand">Comptable confirmée</p>
+            <p className="text-lg font-extrabold">Nom &amp; Prénoms</p><p className="text-sm font-semibold text-brand">Titre / fonction</p>
             {["PROFIL", "EXPÉRIENCE", "FORMATION"].map((s) => <div key={s} className="mt-3"><p className="border-b border-brand text-[10px] font-bold tracking-widest text-brand">{s}</p><div className="mt-1.5 space-y-1"><div className="h-1.5 w-full rounded bg-line" /><div className="h-1.5 w-4/5 rounded bg-line" /></div></div>)}
           </div>
         </div>

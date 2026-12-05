@@ -35,7 +35,7 @@ const DICT: Record<string, string> = {
   "Finance": "Finance",
   "Commerce": "Business",
   "Event & Daily": "Event & Daily",
-  "CV, lettres, contrats et quittances, réunions et présence, inspection HSE, paie, VPN, et vos fichiers PDF, Word, Excel.": "Résumés, letters, contracts and receipts, meetings and attendance, HSE inspection, payroll, VPN, and your PDF, Word, Excel files.",
+  "Réunions et présence, contrats et quittances, inspection HSE, paie, lettres et CV, VPN, et vos fichiers PDF, Word, Excel.": "Meetings and attendance, contracts and receipts, HSE inspection, payroll, letters and résumés, VPN, and your PDF, Word, Excel files.",
   "Convertir les monnaies et les unités, calculer la TVA, la marge, un prêt et partager des dépenses.": "Convert currencies and units, compute VAT, margin, a loan and split expenses.",
   "Factures et reçus, ardoise clients, caisse, factures impayées, fret, QR code et tontine.": "Invoices and receipts, customer credit, cash book, unpaid invoices, freight, QR code and tontine.",
   "Invitations, billetterie, badges, tirages, discours — et le studio design : visuels (50 modèles), messages, planning, logo, détourage, retouche et filigrane.": "Invitations, ticketing, badges, draws, speeches — plus the design studio: visuals (50 templates), messages, schedule, logo, background removal, retouch and watermark.",
