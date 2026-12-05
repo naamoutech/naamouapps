@@ -45,9 +45,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="mx-auto max-w-6xl overflow-x-hidden px-4 py-8">{children}</main>
         <footer className="mt-16 text-white" style={{ background: "linear-gradient(135deg,#6fb62d 0%,#3f8c17 48%,#5aa524 100%)" }}>
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-white/85 md:flex-row md:justify-between">
-            <div><p>© {new Date().getFullYear()} NaamouApps — by TOD — un service Naamou Group.</p><p className="mt-1"><Link href="/conditions-utilisation/" className="hover:text-white hover:underline">Conditions d&apos;utilisation</Link> · <Link href="/confidentialite/" className="hover:text-white hover:underline">Politique de confidentialité</Link> · <Link href="/bureau/boite-idees/" className="hover:text-white hover:underline">Boîte à idées</Link> · <Link href="/pro/" className="hover:text-white hover:underline">Espace Pro</Link></p></div>
-            <p className="md:text-right">Gratuit, sans inscription. Vos fichiers restent dans votre appareil.<br />Besoin d&apos;un outil sur mesure : <a href="mailto:contact@naamougroup.com" className="font-semibold text-white underline">contact@naamougroup.com</a></p>
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-5 text-sm text-white/90 md:flex-row md:justify-between md:gap-4">
+            <p className="md:text-left">© {new Date().getFullYear()} NaamouApps @by TOD, un service Naamou Group.</p>
+            <p className="text-center"><Link href="/conditions-utilisation/" className="hover:text-white hover:underline">Conditions d&apos;utilisation</Link> · <Link href="/confidentialite/" className="hover:text-white hover:underline">Politique de confidentialité</Link></p>
+            <p className="md:text-right">Besoin d&apos;un outil sur mesure : <a href="mailto:contact@naamougroup.com" className="font-semibold text-white underline">contact@naamougroup.com</a></p>
           </div>
         </footer>
         <RegisterSW />
