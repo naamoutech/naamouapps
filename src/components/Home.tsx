@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { categories, tools, searchTools, toolsIn, toolPath, type CategoryId } from "@/lib/tools";
+import { reveal } from "@/components/HideOnHome";
 
 // Illustrations dessinées pour chaque catégorie (aperçus stylisés des outils)
 function Illustration({ id }: { id: CategoryId }) {
@@ -120,8 +121,8 @@ export default function Home() {
         <p className="relative mx-auto mt-2 max-w-5xl text-base text-white/90 lg:max-w-none lg:whitespace-nowrap lg:text-[clamp(0.8rem,1.15vw,1.15rem)]">Des outils simples pour les particuliers et les entreprises : argent, commerce, documents, images, fichiers… Gratuits, sans inscription, en français.</p>
         <HeroBanner />
         <div className="relative mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
-          <a href="#solutions" className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
-          <Link href="/pro/" className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
+          <a href="#solutions" onClick={reveal} className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
+          <Link href="/pro/" onClick={reveal} className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
         <div className="relative z-10 w-full sm:w-96">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Vous cherchez quelque chose de précis ? Ex. : facture, PDF, logo…"
             className="w-full rounded-xl border-0 bg-white px-5 py-3 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
