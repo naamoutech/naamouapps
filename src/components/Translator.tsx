@@ -3,13 +3,14 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import DICT_BASE from "@/lib/dict-en";
 import DICT_TOOLS from "@/lib/dict-en-tools";
+import DICT_TOOLS2 from "@/lib/dict-en-tools2";
 import { getLang } from "@/lib/i18n";
 
 // Normalise apostrophes et espaces pour que la correspondance marche quelle que soit la source.
 function norm(s: string): string {
   return s.replace(/[’‘ʼ]/g, "'").replace(/[    ⁠]/g, " ").replace(/\s+/g, " ").trim();
 }
-const RAW: Record<string, string> = { ...DICT_BASE, ...DICT_TOOLS };
+const RAW: Record<string, string> = { ...DICT_BASE, ...DICT_TOOLS, ...DICT_TOOLS2 };
 const DICT: Record<string, string> = {};
 for (const k in RAW) DICT[norm(k)] = RAW[k];
 

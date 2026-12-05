@@ -1,7 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
 import Link from "next/link";
-import { categories, tools, searchTools, toolsIn, toolPath, type CategoryId } from "@/lib/tools";
+import { categories, tools, toolsIn, toolPath, type CategoryId } from "@/lib/tools";
 import { reveal } from "@/components/HideOnHome";
 
 // Illustrations dessinées pour chaque catégorie (aperçus stylisés des outils)
@@ -108,8 +107,6 @@ function HeroBanner() {
 }
 
 export default function Home() {
-  const [q, setQ] = useState("");
-  const results = useMemo(() => (q.trim() ? searchTools(q) : []), [q]);
 
   return (
     <div className="page-full">
@@ -123,19 +120,6 @@ export default function Home() {
         <div className="relative mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-center gap-3">
           <a href="#solutions" onClick={reveal} className="rounded-xl bg-accent px-6 py-3 font-bold text-white shadow-lg hover:brightness-110">Explorez, votre solution est sûrement ici ↓</a>
           <Link href="/pro/" onClick={reveal} className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white hover:bg-white/10">Espace Pro pour entreprises</Link>
-        <div className="relative z-10 w-full sm:w-96">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Vous cherchez quelque chose de précis ? Ex. : facture, PDF, logo…"
-            className="w-full rounded-xl border-0 bg-white px-5 py-3 text-base text-ink shadow-lg outline-none focus:ring-4 focus:ring-accent/50" aria-label="Rechercher une solution" />
-          {q && (
-            <div className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl bg-white text-left text-ink shadow-xl">
-              {results.length ? results.slice(0, 6).map((t) => (
-                <Link key={t.slug} href={toolPath(t)} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-paper">
-                  <span className="grid h-6 w-6 place-items-center text-xl">{t.icon.startsWith("/") ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.icon} alt="" className="h-5 w-5 object-contain" /> : t.icon}</span><span><b className="block text-sm">{t.name}</b><span className="text-xs text-muted">{t.short}</span></span>
-                </Link>
-              )) : <p className="px-4 py-3 text-sm text-muted">Aucune solution trouvée. Parcourez les catégories ci-dessous.</p>}
-            </div>
-          )}
-        </div>
         </div>
       </section>
 
