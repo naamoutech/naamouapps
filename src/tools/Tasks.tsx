@@ -13,11 +13,12 @@ interface Task {
 interface Project { id: string; name: string; color: string }
 interface Store { projects: Project[]; tasks: Task[] }
 
-const STATUS: { id: Status; name: string; color: string }[] = [
-  { id: "todo", name: "À faire", color: "#a8a29e" },
-  { id: "doing", name: "En cours", color: "#f59e0b" },
-  { id: "done", name: "Terminé", color: "#0a4aa3" },
+const STATUS: { id: Status; name: string; color: string; tint: string }[] = [
+  { id: "todo", name: "À faire", color: "#f59e0b", tint: "#fff7ed" },
+  { id: "doing", name: "En cours", color: "#3b82f6", tint: "#eff6ff" },
+  { id: "done", name: "Terminé", color: "#16a34a", tint: "#f0fdf4" },
 ];
+const ini = (n: string) => { const p = (n || "").trim().split(/\s+/).filter(Boolean); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || "?"; };
 const PRIO: Record<Prio, { name: string; cls: string }> = {
   haute: { name: "Haute", cls: "bg-red-100 text-red-700" },
   normale: { name: "Normale", cls: "bg-stone-100 text-stone-700" },
@@ -156,22 +157,28 @@ export default function Tasks() {
   const exportJson = () => download(new Blob([JSON.stringify(st, null, 2)], { type: "application/json" }), `taches-${TODAY()}.json`);
   const importJson = (f?: File) => { if (!f) return; f.text().then((t) => { try { const s = JSON.parse(t); if (s.projects && s.tasks) setSt(s); } catch { alert("Fichier invalide."); } }); };
 
-  const Card = ({ t }: { t: Task }) => (
-    <div draggable onDragStart={() => setDrag(t.id)} onClick={() => setOpen(t.id)}
-      className={`cursor-pointer rounded-lg border bg-white p-3 shadow-sm hover:border-brand ${late(t) ? "border-red-300" : "border-line"}`}>
-      <div className="flex items-start gap-2">
-        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: proj(t.project)?.color }} />
-        <p className={`flex-1 text-sm font-medium ${t.status === "done" ? "text-muted line-through" : ""}`}>{t.title}</p>
+  const Card = ({ t }: { t: Task }) => {
+    const pc = proj(t.project)?.color || "#0a4aa3";
+    return (
+      <div draggable onDragStart={() => setDrag(t.id)} onClick={() => setOpen(t.id)}
+        className={`group cursor-pointer overflow-hidden rounded-lg border bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${late(t) ? "border-red-300" : "border-line"}`}>
+        <div className="h-1" style={{ background: pc }} />
+        <div className="p-3">
+          <div className="mb-1.5 flex items-center gap-2">
+            <span className="truncate rounded px-1.5 py-0.5 text-[11px] font-semibold" style={{ background: pc + "1f", color: pc }}>{proj(t.project)?.name || "Projet"}</span>
+            {t.who && <span className="ml-auto grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white" style={{ background: pc }} title={`@${t.who}`}>{ini(t.who)}</span>}
+          </div>
+          <p className={`text-sm font-semibold leading-snug ${t.status === "done" ? "text-muted line-through" : "text-ink"}`}>{t.title}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className={`rounded-full px-2 py-0.5 font-medium ${PRIO[t.prio].cls}`}>{PRIO[t.prio].name}</span>
+            {t.due && <span className={`rounded-full px-2 py-0.5 font-medium ${late(t) ? "bg-red-600 text-white" : "bg-stone-100 text-stone-600"}`}>📅 {fr(t.due)}</span>}
+            {t.checks.length > 0 && <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600">☑ {t.checks.filter((c) => c.done).length}/{t.checks.length}</span>}
+          </div>
+          <div className="mt-2.5 flex items-center gap-2"><Bar value={pct(t)} color={pc} /><span className="w-9 text-right text-xs font-semibold text-muted">{pct(t)}%</span></div>
+        </div>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-        <span className={`rounded px-1.5 py-0.5 ${PRIO[t.prio].cls}`}>{PRIO[t.prio].name}</span>
-        {t.due && <span className={`rounded px-1.5 py-0.5 ${late(t) ? "bg-red-600 text-white" : "bg-stone-100"}`}>📅 {fr(t.due)}</span>}
-        {t.who && <span className="rounded bg-brand-soft px-1.5 py-0.5 text-brand-dark">@{t.who}</span>}
-        {t.checks.length > 0 && <span className="text-muted">☑ {t.checks.filter((c) => c.done).length}/{t.checks.length}</span>}
-      </div>
-      <div className="mt-2 flex items-center gap-2"><Bar value={pct(t)} color={STATUS.find((s) => s.id === t.status)!.color} /><span className="w-9 text-right text-xs font-semibold">{pct(t)}%</span></div>
-    </div>
-  );
+    );
+  };
 
   // Planning (diagramme de Gantt simplifié)
   const plan = visible.filter((t) => t.due).sort((a, b) => (a.start || a.due).localeCompare(b.start || b.due));
@@ -250,15 +257,21 @@ export default function Tasks() {
       </div>
 
       {view === "tableau" && (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid items-start gap-4 md:grid-cols-3">
           {STATUS.map((s) => {
             const list = visible.filter((t) => t.status === s.id);
             return (
               <div key={s.id} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) upTask(drag, { status: s.id, ...(s.id === "done" ? { progress: 100 } : {}) }); setDrag(null); }}
-                className="min-h-48 rounded-xl bg-paper p-3">
-                <div className="mb-3 flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} /><b>{s.name}</b><span className="ml-auto rounded-full bg-white px-2 text-sm text-muted">{list.length}</span></div>
-                <div className="space-y-2">{list.map((t) => <Card key={t.id} t={t} />)}</div>
-                {list.length === 0 && <p className="py-6 text-center text-sm text-muted">Glissez une tâche ici</p>}
+                className={`flex flex-col overflow-hidden rounded-xl border shadow-sm transition ${drag ? "border-dashed border-brand/60" : "border-line"}`}>
+                <div className="flex items-center gap-2 px-3 py-2.5 text-white" style={{ background: s.color }}>
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/90" />
+                  <b className="text-sm font-bold">{s.name}</b>
+                  <span className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-white/25 px-1.5 text-sm font-bold">{list.length}</span>
+                </div>
+                <div className="min-h-32 flex-1 space-y-2.5 p-3" style={{ background: s.tint }}>
+                  {list.map((t) => <Card key={t.id} t={t} />)}
+                  {list.length === 0 && <p className="rounded-lg border border-dashed border-stone-300 py-6 text-center text-sm text-muted">Glissez une tâche ici</p>}
+                </div>
               </div>
             );
           })}

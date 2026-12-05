@@ -39,7 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <HideOnHome><DesktopMenu /></HideOnHome>
             <HeaderBanner />
-            <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch /><HideOnHome><MobileMenu /></HideOnHome></div>
+            <div className="ml-auto flex items-center gap-2"><HideOnHome><GlobalSearch /></HideOnHome><LangSwitch /><HideOnHome><MobileMenu /></HideOnHome>
+            <Link href="/pro/" className="whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-brand max-[380px]:px-2 sm:px-4 sm:py-2.5"><span className="min-[430px]:hidden">Pro</span><span className="hidden min-[430px]:inline">Espace Pro</span></Link></div>
           </div>
         </header>
         <main className="mx-auto max-w-6xl overflow-x-hidden px-4 py-8">{children}</main>
